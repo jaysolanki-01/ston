@@ -19,6 +19,7 @@ import { formatCurrency, formatDate } from '../../utils/timezone';
 import { localDateStr } from '../../utils/dates';
 import { PRIORITY_RANK, STAGES, priorityBadge, stageMeta } from '../../utils/stages';
 import { QuickLogModal } from '../common/QuickLogModal';
+import { usePersistentState } from '../../utils/usePersistentState';
 import { LeadDrawer } from './LeadDrawer';
 
 interface LeadsListViewProps {
@@ -38,17 +39,32 @@ const SORTS: { key: SortKey; label: string }[] = [
 
 const STATUSES = ['New Lead','Contacted','Interested','Highly Interested','Waiting for Response','Meeting Pending','Meeting Completed','Proposal Sent','Price Discussion','Negotiation','Decision Pending','Won','Lost','On Hold'];
 
+const FilterTag: React.FC<{ label: string; onRemove: () => void }> = ({ label, onRemove }) => (
+  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light text-brand border border-brand/20 pl-3 pr-1.5 py-1 text-xs font-semibold max-w-full">
+    <span className="truncate">{label}</span>
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={`Remove filter ${label}`}
+      className="p-0.5 rounded-full hover:bg-brand/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <X className="w-3 h-3" aria-hidden="true" />
+    </button>
+  </span>
+);
+
 export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAddLead }) => {
   const { accessibleLeads } = useCRMData();
   const { isAdmin, users } = useAuth();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [stageFilter, setStageFilter] = useState<string>('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [priorityFilter, setPriorityFilter] = useState('ALL');
-  const [employeeFilter, setEmployeeFilter] = useState('ALL');
-  const [sortKey, setSortKey] = useState<SortKey>('recent');
-  const [showMore, setShowMore] = useState(false);
+  // Filters persist while you open leads and come back; they only clear when you cancel them.
+  const [searchQuery, setSearchQuery] = usePersistentState('ston.leads.search', '');
+  const [stageFilter, setStageFilter] = usePersistentState<string>('ston.leads.stage', 'ALL');
+  const [statusFilter, setStatusFilter] = usePersistentState('ston.leads.status', 'ALL');
+  const [priorityFilter, setPriorityFilter] = usePersistentState('ston.leads.priority', 'ALL');
+  const [employeeFilter, setEmployeeFilter] = usePersistentState('ston.leads.rep', 'ALL');
+  const [sortKey, setSortKey] = usePersistentState<SortKey>('ston.leads.sort', 'recent');
+  const [showMore, setShowMore] = usePersistentState('ston.leads.showMore', false);
 
   const [drawerLeadId, setDrawerLeadId] = useState<string | null>(null);
   const [quickLog, setQuickLog] = useState<{ lead: Lead; channel: 'CALL' | 'WHATSAPP' | 'NOTE' } | null>(null);
@@ -264,10 +280,27 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
           })}
           {activeFilters > 0 && (
             <button type="button" onClick={resetFilters} className="shrink-0 btn btn-ghost btn-sm text-slate-600">
-              <X className="w-3.5 h-3.5" aria-hidden="true" /> Clear
+              <X className="w-3.5 h-3.5" aria-hidden="true" /> Clear all
             </button>
           )}
         </div>
+
+        {/* Active filter tags: stay until you cancel them with the ✕ */}
+        {(searchQuery.trim() || extraFilters > 0) && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+            {searchQuery.trim() && (
+              <FilterTag label={`Search: “${searchQuery.trim()}”`} onRemove={() => setSearchQuery('')} />
+            )}
+            {statusFilter !== 'ALL' && <FilterTag label={`Status: ${statusFilter}`} onRemove={() => setStatusFilter('ALL')} />}
+            {priorityFilter !== 'ALL' && <FilterTag label={`Priority: ${priorityFilter}`} onRemove={() => setPriorityFilter('ALL')} />}
+            {employeeFilter !== 'ALL' && (
+              <FilterTag
+                label={`Rep: ${users.find((u) => u.id === employeeFilter)?.name || employeeFilter}`}
+                onRemove={() => setEmployeeFilter('ALL')}
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {/* Desktop table */}

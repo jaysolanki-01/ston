@@ -33,20 +33,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // The query is kept after the modal closes (e.g. after opening a result) and only
+  // cleared manually with the ✕ button. On reopen the text is selected so typing replaces it.
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
-      setQuery('');
+      setTimeout(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }, 50);
     }
   }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        if (isOpen) onClose();
-      }
+      // ⌘K / Ctrl+K is handled (toggled) by the app shell; handling it here too
+      // closed the modal in the same keypress that opened it.
       if (e.key === 'Escape' && isOpen) {
         onClose();
       }
@@ -88,8 +89,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
-              className="p-1 rounded-md text-slate-500 hover:text-slate-600"
+              onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+              aria-label="Clear search"
+              className="p-1 rounded-md text-slate-500 hover:text-slate-700 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

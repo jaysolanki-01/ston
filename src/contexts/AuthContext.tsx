@@ -2,8 +2,14 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole, UserStatus } from '../types';
 import { INITIAL_USERS } from '../data/mockData';
 import { generateTempPassword, hashPassword, passwordProblem, verifyPassword } from '../utils/password';
+import { isSupabaseEnabled } from '../lib/supabase';
+import { SupabaseAuthProvider } from './SupabaseAuthProvider';
 
-interface AuthContextType {
+export interface AuthContextType {
+  /** true while the saved session is being restored (Supabase mode) */
+  authLoading?: boolean;
+  /** admin "view as user" only works in local mode (Supabase access rules are enforced by the database) */
+  canImpersonate?: boolean;
   currentUser: User | null;
   users: User[];
   pendingUsers: User[];
@@ -18,8 +24,8 @@ interface AuthContextType {
     title: string;
     password: string;
   }) => Promise<{ success: boolean; message?: string; error?: string }>;
-  approveUser: (userId: string) => void;
-  rejectUser: (userId: string) => void;
+  approveUser: (userId: string) => void | Promise<void>;
+  rejectUser: (userId: string) => void | Promise<void>;
   /** Admin-only: view the app as another active user (support / testing). */
   switchUser: (userId: string) => void;
   updateUserCredentials: (
@@ -49,12 +55,12 @@ interface AuthContextType {
   /** Admin-only: issue a new random temporary password (returned once; user must change it at next sign-in). */
   resetPassword: (userId: string) => Promise<string | null>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
-  deleteUser: (userId: string) => void;
-  updateCurrentUserProfile: (profile: Partial<User>) => void;
-  logout: () => void;
+  deleteUser: (userId: string) => void | Promise<void>;
+  updateCurrentUserProfile: (profile: Partial<User>) => void | Promise<void>;
+  logout: () => void | Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const ATTEMPTS_KEY = 'ston_login_attempts';
 const MAX_ATTEMPTS = 5;
@@ -68,7 +74,7 @@ const writeAttempts = (a: Attempts) => localStorage.setItem(ATTEMPTS_KEY, JSON.s
 
 const GENERIC_LOGIN_ERROR = 'Invalid email or password.';
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const LocalAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(() => {
     const saved = localStorage.getItem('sarvopaya_users');
     if (!saved) return INITIAL_USERS;
@@ -357,6 +363,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <AuthContext.Provider
       value={{
+        canImpersonate: true,
         currentUser,
         users,
         pendingUsers,
@@ -380,6 +387,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   );
 };
+
+/** Supabase accounts when VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are set, otherwise the original browser-only accounts. */
+export const AuthProvider = isSupabaseEnabled ? SupabaseAuthProvider : LocalAuthProvider;
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

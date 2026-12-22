@@ -22,6 +22,8 @@ import {
 import { useAuth } from './AuthContext';
 import { EmailNotificationService } from '../services/emailNotificationService';
 import { DiscordNotificationService } from '../services/discordNotificationService';
+import { isSupabaseEnabled } from '../lib/supabase';
+import { useSupabaseSync } from '../lib/supabaseSync';
 
 interface CRMDataContextType {
   // Leads
@@ -77,36 +79,43 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Load from local storage or mock
   const [leads, setLeads] = useState<Lead[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_leads');
     return saved ? JSON.parse(saved) : INITIAL_LEADS;
   });
 
   const [pricingHistory, setPricingHistory] = useState<PricingEntry[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_pricing');
     return saved ? JSON.parse(saved) : INITIAL_PRICING_HISTORY;
   });
 
   const [followUps, setFollowUps] = useState<FollowUp[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_followups');
     return saved ? JSON.parse(saved) : INITIAL_FOLLOW_UPS;
   });
 
   const [meetings, setMeetings] = useState<Meeting[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_meetings');
     return saved ? JSON.parse(saved) : INITIAL_MEETINGS;
   });
 
   const [activities, setActivities] = useState<Activity[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_activities');
     return saved ? JSON.parse(saved) : INITIAL_ACTIVITIES;
   });
 
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_audit_logs');
     return saved ? JSON.parse(saved) : INITIAL_AUDIT_LOGS;
   });
 
   const [notifications, setNotifications] = useState<Notification[]>(() => {
+    if (isSupabaseEnabled) return [];
     const saved = localStorage.getItem('sarvopaya_notifications');
     return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
   });
@@ -115,32 +124,42 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Sync to local storage
   useEffect(() => {
-    localStorage.setItem('sarvopaya_leads', JSON.stringify(leads));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_leads', JSON.stringify(leads));
   }, [leads]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_pricing', JSON.stringify(pricingHistory));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_pricing', JSON.stringify(pricingHistory));
   }, [pricingHistory]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_followups', JSON.stringify(followUps));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_followups', JSON.stringify(followUps));
   }, [followUps]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_meetings', JSON.stringify(meetings));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_meetings', JSON.stringify(meetings));
   }, [meetings]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_activities', JSON.stringify(activities));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_activities', JSON.stringify(activities));
   }, [activities]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_audit_logs', JSON.stringify(auditLogs));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_audit_logs', JSON.stringify(auditLogs));
   }, [auditLogs]);
 
   useEffect(() => {
-    localStorage.setItem('sarvopaya_notifications', JSON.stringify(notifications));
+    if (!isSupabaseEnabled) localStorage.setItem('sarvopaya_notifications', JSON.stringify(notifications));
   }, [notifications]);
+
+  // Supabase mode: mirror every state array to its table (no-op in local mode).
+  const syncOn = isSupabaseEnabled && !!authUser && authUser.status === 'ACTIVE';
+  useSupabaseSync<Lead>({ table: 'leads', ownerOf: (l) => l.ownerId }, leads, setLeads, syncOn);
+  useSupabaseSync<FollowUp>({ table: 'follow_ups', ownerOf: (f) => f.userId, leadOf: (f) => f.leadId }, followUps, setFollowUps, syncOn);
+  useSupabaseSync<Meeting>({ table: 'meetings', ownerOf: (m) => m.userId, leadOf: (m) => m.leadId }, meetings, setMeetings, syncOn);
+  useSupabaseSync<Activity>({ table: 'activities', ownerOf: (a) => a.userId, leadOf: (a) => a.leadId }, activities, setActivities, syncOn);
+  useSupabaseSync<Notification>({ table: 'notifications', ownerOf: (n) => n.userId }, notifications, setNotifications, syncOn);
+  useSupabaseSync<AuditLog>({ table: 'audit_logs', ownerOf: (a) => a.userId, appendOnly: true }, auditLogs, setAuditLogs, syncOn);
+  useSupabaseSync<PricingEntry>({ table: 'pricing_history', ownerOf: () => null, leadOf: (p) => p.leadId }, pricingHistory, setPricingHistory, syncOn);
 
   // STRICT RBAC FILTERING:
   // If user is ADMIN: accesses according to adminLeadFilter

@@ -66,7 +66,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSelectLead,
   children,
 }) => {
-  const { currentUser, isAdmin, users, switchUser, logout } = useAuth();
+  const { currentUser, isAdmin, users, switchUser, logout, canImpersonate } = useAuth();
   const { unreadCount, notifications, markNotificationRead, accessibleLeads, accessibleFollowUps } = useCRMData();
 
   // Nav badge: pending follow-ups due today or overdue
@@ -262,7 +262,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <div className="text-xs text-slate-500 truncate">{activeUser.email}</div>
                 </div>
 
-                {isAdmin && (
+                {isAdmin && canImpersonate && (
                 <div className="p-1.5">
                   <div className="px-2 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
                     View as user

@@ -38,7 +38,7 @@ const PageSkeleton: React.FC = () => (
 const ADMIN_ONLY_VIEWS = ['team', 'integrations', 'audit'];
 
 const CRMAppContent: React.FC = () => {
-  const { currentUser, isAdmin, isAuthenticated } = useAuth();
+  const { currentUser, isAdmin, isAuthenticated, authLoading } = useAuth();
   const { accessibleLeads } = useCRMData();
   const { route, navigate } = useHashRoute();
 
@@ -53,6 +53,7 @@ const CRMAppContent: React.FC = () => {
     if (blocked) navigate('dashboard');
   }, [blocked, navigate]);
 
+  if (authLoading) return <PageSkeleton />;
   if (!isAuthenticated || !currentUser) {
     return <LoginScreen />;
   }

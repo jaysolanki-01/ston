@@ -551,7 +551,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
               userId: currentUser.id,
               userName: currentUser.name,
               type: 'FOLLOW_UP',
-              title: `Follow-up Completed: ${fu.action}`,
+              title: `Follow-up Completed: ${(fu as any).actionType ?? (fu as any).action ?? ''}`,
               description: notes || 'Completed as scheduled.',
               createdAt: new Date().toISOString(),
             },

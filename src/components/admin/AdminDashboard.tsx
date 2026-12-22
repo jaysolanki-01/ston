@@ -33,6 +33,7 @@ import {
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatCurrency, formatDate } from '../../utils/timezone';
+import { localDateStr } from '../../utils/dates';
 import { PipelineStage } from '../../types';
 import { AllClientsMap } from '../dashboard/AllClientsMap';
 import { CommandCenterDateExportBar, DateFilterPreset } from '../dashboard/CommandCenterDateExportBar';
@@ -101,7 +102,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     totalLeads > 0 ? Math.round((wonLeads.length / (wonLeads.length + lostLeads.length || 1)) * 100) : 0;
   const avgDealValue = totalLeads > 0 ? Math.round(totalPipelineValue / (activeOpportunities.length || 1)) : 0;
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateStr();
   const followUpsDueToday = followUps.filter((f) => f.dueDate === todayStr && f.status === 'PENDING').length;
   const overdueFollowUps = followUps.filter((f) => f.dueDate < todayStr && f.status !== 'COMPLETED').length;
   const upcomingMeetingsCount = meetings.filter((m) => m.date >= todayStr && m.status === 'Scheduled').length;

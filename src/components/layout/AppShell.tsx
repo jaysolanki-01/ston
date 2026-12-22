@@ -28,6 +28,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
 import { toHash } from '../../router';
+import { localDateStr } from '../../utils/dates';
 
 interface AppShellProps {
   currentView: string;
@@ -68,7 +69,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   // Nav badge: pending follow-ups due today or overdue
   const dueFollowUps = accessibleFollowUps.filter(
-    (f) => f.status === 'PENDING' && f.dueDate <= new Date().toISOString().slice(0, 10)
+    (f) => f.status === 'PENDING' && f.dueDate <= localDateStr()
   ).length;
   const badges: Record<string, number> = { followups: dueFollowUps };
 

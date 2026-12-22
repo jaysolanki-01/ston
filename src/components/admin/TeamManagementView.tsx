@@ -191,7 +191,7 @@ export const TeamManagementView: React.FC = () => {
         </div>
         {isAdmin && (
           <button onClick={() => setShowAddUserModal(true)} className="btn btn-dark btn-md self-start sm:self-auto">
-            <UserPlus className="w-4 h-4 text-[#E53935]" />
+            <UserPlus className="w-4 h-4 text-brand" />
             Add User
           </button>
         )}
@@ -202,7 +202,7 @@ export const TeamManagementView: React.FC = () => {
         <button
           onClick={() => setActiveTab('roster')}
           className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'roster' ? 'border-[#E53935] text-[#E53935]' : 'border-transparent text-slate-500 hover:text-slate-800'
+            activeTab === 'roster' ? 'border-brand text-brand' : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           Team ({activeUsers.length})
@@ -210,12 +210,12 @@ export const TeamManagementView: React.FC = () => {
         <button
           onClick={() => setActiveTab('pending')}
           className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-            activeTab === 'pending' ? 'border-[#E53935] text-[#E53935]' : 'border-transparent text-slate-500 hover:text-slate-800'
+            activeTab === 'pending' ? 'border-brand text-brand' : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           Pending Approval
           {pendingUsers.length > 0 && (
-            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">
               {pendingUsers.length}
             </span>
           )}
@@ -251,7 +251,7 @@ export const TeamManagementView: React.FC = () => {
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full inline-block mb-1">
+                      <span className="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full inline-block mb-1">
                         Requires Your Approval
                       </span>
                       <h3 className="text-sm font-bold text-slate-900">{p.name}</h3>
@@ -262,14 +262,14 @@ export const TeamManagementView: React.FC = () => {
 
                   <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs text-slate-700 border border-slate-200">
                     <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-[#E53935]" />
+                      <Mail className="w-3.5 h-3.5 text-brand" />
                       <span>Corporate Email: <strong>{p.email}</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-slate-400" />
+                      <Phone className="w-3.5 h-3.5 text-slate-500" />
                       <span>Phone: {p.phone}</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 pt-1 border-t border-slate-200">
+                    <div className="text-xs text-slate-500 pt-1 border-t border-slate-200">
                       Requested on: {p.requestedAt ? formatDate(p.requestedAt) : 'Recently'}
                     </div>
                   </div>
@@ -323,10 +323,10 @@ export const TeamManagementView: React.FC = () => {
                         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                           <span>{u.name}</span>
                           {u.id === currentUser?.id && (
-                            <span className="text-[10px] text-emerald-600 font-semibold">(You)</span>
+                            <span className="text-xs text-emerald-600 font-semibold">(You)</span>
                           )}
                           {u.status === 'INACTIVE' && (
-                            <span className="text-[10px] text-red-600 bg-red-50 px-1.5 py-0.5 rounded font-bold">
+                            <span className="text-xs text-red-600 bg-red-50 px-1.5 py-0.5 rounded font-bold">
                               Suspended
                             </span>
                           )}
@@ -334,7 +334,7 @@ export const TeamManagementView: React.FC = () => {
                         <p className="text-xs text-slate-500">{u.title}</p>
                         <div className="flex items-center gap-1.5 mt-1">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                            className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                               u.role === 'ADMIN'
                                 ? 'bg-red-50 text-red-700 border border-red-200'
                                 : 'bg-slate-100 text-slate-700'
@@ -342,7 +342,7 @@ export const TeamManagementView: React.FC = () => {
                           >
                             {u.role === 'ADMIN' ? '👑 Administrator' : 'Sales Executive'}
                           </span>
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                             ✓ Authorized
                           </span>
                         </div>
@@ -366,7 +366,7 @@ export const TeamManagementView: React.FC = () => {
                                 deleteUser(u.id);
                               }
                             }}
-                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                             title="Delete User"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -380,12 +380,12 @@ export const TeamManagementView: React.FC = () => {
                   <div className="mt-3.5 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
                     <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/70">
                       <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <Key className="w-3.5 h-3.5 text-[#E53935]" />
+                        <Key className="w-3.5 h-3.5 text-brand" />
                         Official Login Credentials
                       </span>
                       <button
                         onClick={() => handleCopyCredentials(u)}
-                        className="text-[10px] font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 cursor-pointer"
                         title="Copy credentials text"
                       >
                         {copiedId === u.id ? (
@@ -404,28 +404,28 @@ export const TeamManagementView: React.FC = () => {
 
                     <div className="space-y-1.5 text-xs">
                       <div>
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">
+                        <span className="text-xs text-slate-500 font-bold uppercase block">
                           Required Login Email
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-slate-400" />
+                          <Mail className="w-3.5 h-3.5 text-slate-500" />
                           <span className="font-mono font-bold text-slate-900 select-all">{u.email}</span>
                         </div>
                       </div>
 
                       <div className="pt-1">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block flex items-center justify-between">
+                        <span className="text-xs text-slate-500 font-bold uppercase block flex items-center justify-between">
                           <span>Password</span>
                           <button
                             type="button"
                             onClick={() => togglePasswordVisibility(u.id)}
-                            className="text-slate-400 hover:text-slate-700"
+                            className="text-slate-500 hover:text-slate-700"
                           >
                             {isPassVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                           </button>
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 text-slate-400" />
+                          <Lock className="w-3.5 h-3.5 text-slate-500" />
                           <span className="font-mono font-semibold text-slate-800">
                             {isPassVisible ? u.password || 'Sarvopaya@2026' : '••••••••••••'}
                           </span>
@@ -433,7 +433,7 @@ export const TeamManagementView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-1 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200/50">
+                    <div className="pt-1 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200/50">
                       <span>Phone: {u.phone}</span>
                       <span>Last login: {u.lastLogin ? formatDate(u.lastLogin) : 'Pending first sign-in'}</span>
                     </div>
@@ -443,13 +443,13 @@ export const TeamManagementView: React.FC = () => {
                 {/* Rep Pipeline Scope Stats */}
                 <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-xs">
                   <div className="p-2.5 bg-slate-50 rounded-xl">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    <span className="text-xs uppercase font-bold text-slate-500 block">
                       {u.role === 'ADMIN' ? 'Company Pipeline' : 'Assigned Pipeline'}
                     </span>
                     <span className="font-mono font-bold text-slate-900">{formatCurrency(repPipeline)}</span>
                   </div>
                   <div className="p-2.5 bg-emerald-50 rounded-xl">
-                    <span className="text-[10px] uppercase font-bold text-emerald-800 block">
+                    <span className="text-xs uppercase font-bold text-emerald-800 block">
                       {u.role === 'ADMIN' ? 'Total Won' : 'Rep Won Deals'}
                     </span>
                     <span className="font-mono font-bold text-emerald-800">{formatCurrency(repWonRev)}</span>
@@ -541,7 +541,7 @@ export const TeamManagementView: React.FC = () => {
                   <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Karan Kapoor" className="input" />
                 </div>
                 <div>
-                  <label className="label-sm">Corporate Email * <span className="text-slate-400">(login identifier)</span></label>
+                  <label className="label-sm">Corporate Email * <span className="text-slate-500">(login identifier)</span></label>
                   <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="karan@sarvopaya.com" className="input font-mono" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">

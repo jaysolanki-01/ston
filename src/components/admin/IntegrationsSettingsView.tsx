@@ -214,13 +214,13 @@ export const IntegrationsSettingsView: React.FC = () => {
       <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#E53935] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-brand flex items-center justify-center font-bold">
               <Mail className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <span>Firebase Cloud Functions: Automated Email Notification Engine</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0F1115] text-white">
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#0F1115] text-white">
                   Active Triggers
                 </span>
               </h3>
@@ -245,7 +245,7 @@ export const IntegrationsSettingsView: React.FC = () => {
               disabled={isSimulatingFunction}
               className="px-3 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
-              <Send className="w-3.5 h-3.5 text-[#E53935]" />
+              <Send className="w-3.5 h-3.5 text-brand" />
               <span>Test "Lead Assigned" Trigger</span>
             </button>
 
@@ -265,12 +265,12 @@ export const IntegrationsSettingsView: React.FC = () => {
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between font-bold text-slate-800">
               <span>Trigger 1: morningDailyBrief</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">Daily Cron (08:30 AM)</span>
+              <span className="text-xs px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">Daily Cron (08:30 AM)</span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Scans today&apos;s meetings, pending follow-ups, and urgent leads to compile and dispatch an automated morning agenda email.
             </p>
-            <div className="text-[10px] font-mono text-slate-400 pt-1">
+            <div className="text-xs font-mono text-slate-500 pt-1">
               Schedule: 30 8 * * * (Every morning at 08:30 AM)
             </div>
           </div>
@@ -278,12 +278,12 @@ export const IntegrationsSettingsView: React.FC = () => {
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between font-bold text-slate-800">
               <span>Trigger 2: onLeadAssigned</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-100 text-blue-800">Firestore Event</span>
+              <span className="text-xs px-1.5 py-0.2 rounded bg-blue-100 text-blue-800">Firestore Event</span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Fires automatically when a lead is created or ownership is reassigned to any sales representative.
             </p>
-            <div className="text-[10px] font-mono text-slate-400 pt-1">
+            <div className="text-xs font-mono text-slate-500 pt-1">
               Path: /databases/(default)/documents/leads/{'{leadId}'}
             </div>
           </div>
@@ -291,12 +291,12 @@ export const IntegrationsSettingsView: React.FC = () => {
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between font-bold text-slate-800">
               <span>Trigger 3: checkApproachingMeetings</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">Cloud Cron (5m)</span>
+              <span className="text-xs px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">Cloud Cron (5m)</span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Automated scheduler running every 5 minutes to dispatch reminders 15 minutes before scheduled meetings.
             </p>
-            <div className="text-[10px] font-mono text-slate-400 pt-1">
+            <div className="text-xs font-mono text-slate-500 pt-1">
               Schedule: */5 * * * * (Sync with Google Meet)
             </div>
           </div>
@@ -319,7 +319,7 @@ export const IntegrationsSettingsView: React.FC = () => {
           </div>
 
           {mailQueue.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+            <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-slate-200 text-xs">
               No emails sent yet. Trigger a test alert above to verify delivery.
             </div>
           ) : (
@@ -332,7 +332,7 @@ export const IntegrationsSettingsView: React.FC = () => {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${
                         mail.triggerType === 'LEAD_ASSIGNED'
                           ? 'bg-red-50 text-red-700 border border-red-200'
                           : 'bg-amber-50 text-amber-800 border border-amber-200'
@@ -342,17 +342,17 @@ export const IntegrationsSettingsView: React.FC = () => {
                     </span>
                     <div className="truncate">
                       <div className="font-bold text-slate-900 truncate">{mail.subject}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Recipient: <strong>{mail.recipientName}</strong> &lt;{mail.recipientEmail}&gt;
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold border border-emerald-200">
+                    <span className="text-xs font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold border border-emerald-200">
                       ✓ Dispatched
                     </span>
-                    <span className="text-[11px] text-slate-400 font-mono">
+                    <span className="text-xs text-slate-500 font-mono">
                       {formatDate(mail.sentAt || mail.createdAt)}
                     </span>
                   </div>
@@ -369,7 +369,7 @@ export const IntegrationsSettingsView: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Firebase Cloud Function Dispatched
                 </span>
                 <h3 className="text-sm font-bold text-slate-900 mt-1">{selectedMail.subject}</h3>
@@ -379,7 +379,7 @@ export const IntegrationsSettingsView: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedMail(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 text-sm font-bold"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-700 text-sm font-bold"
               >
                 ✕
               </button>
@@ -414,7 +414,7 @@ export const IntegrationsSettingsView: React.FC = () => {
             </div>
           </div>
           {brevoSyncEnabled && (
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+            <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">
               Active Sync
             </span>
           )}
@@ -424,7 +424,7 @@ export const IntegrationsSettingsView: React.FC = () => {
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Brevo API v3 Key</label>
             <div className="relative">
-              <Key className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+              <Key className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
               <input
                 type="password"
                 value={brevoApiKey}
@@ -433,7 +433,7 @@ export const IntegrationsSettingsView: React.FC = () => {
                 className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg outline-none font-mono"
               />
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">Found in your Brevo Dashboard → SMTP & API.</p>
+            <p className="text-xs text-slate-500 mt-1">Found in your Brevo Dashboard → SMTP & API.</p>
           </div>
 
           <div className="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
@@ -442,7 +442,7 @@ export const IntegrationsSettingsView: React.FC = () => {
               id="brevoSync"
               checked={brevoSyncEnabled}
               onChange={(e) => setBrevoSyncEnabled(e.target.checked)}
-              className="rounded text-[#E53935] focus:ring-[#E53935]"
+              className="rounded text-brand focus:ring-brand"
             />
             <label htmlFor="brevoSync" className="text-xs text-slate-700 font-medium">
               Enable real-time dual sync between Sarvopaya OS and Brevo Contacts
@@ -450,7 +450,7 @@ export const IntegrationsSettingsView: React.FC = () => {
           </div>
 
           {brevoMessage && (
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-[11px] text-blue-800 flex items-center gap-2">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
               <span>{brevoMessage}</span>
             </div>
@@ -475,7 +475,7 @@ export const IntegrationsSettingsView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900">Discord Sales Channel Notifications</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#5865F2]/10 text-[#5865F2]">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#5865F2]/10 text-[#5865F2]">
                   Webhooks
                 </span>
               </div>
@@ -485,7 +485,7 @@ export const IntegrationsSettingsView: React.FC = () => {
             </div>
           </div>
           {discordConfig.enabled && discordConfig.webhookUrl && (
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
               <span>Connected & Active</span>
             </span>
@@ -504,7 +504,7 @@ export const IntegrationsSettingsView: React.FC = () => {
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none font-mono focus:border-[#5865F2] focus:ring-2 focus:ring-[#5865F2]/20"
               />
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               How to get this: In Discord, go to Channel Settings ➔ Integrations ➔ Webhooks ➔ New Webhook ➔ Copy Webhook URL.
             </p>
           </div>
@@ -539,7 +539,7 @@ export const IntegrationsSettingsView: React.FC = () => {
 
           {/* Trigger Toggles */}
           <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/90 space-y-2">
-            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
               Event Trigger Triggers
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -626,14 +626,14 @@ export const IntegrationsSettingsView: React.FC = () => {
             </span>
             <button
               onClick={refreshDiscordLogs}
-              className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer font-semibold"
+              className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer font-semibold"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Refresh</span>
             </button>
           </div>
 
-          <div className="max-h-48 overflow-y-auto space-y-2 font-mono text-[11px] bg-slate-900 text-slate-200 p-3 rounded-xl">
+          <div className="max-h-48 overflow-y-auto space-y-2 font-mono text-xs bg-slate-900 text-slate-200 p-3 rounded-xl">
             {discordLogs.length === 0 ? (
               <p className="text-slate-500 py-3 text-center font-sans text-xs">
                 No Discord dispatches recorded yet. Change any lead status in Pipeline or Leads view to trigger a notification.
@@ -654,11 +654,11 @@ export const IntegrationsSettingsView: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    {log.details && <p className="text-[10px] text-slate-400 truncate">{log.details}</p>}
+                    {log.details && <p className="text-xs text-slate-500 truncate">{log.details}</p>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                      className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         log.status === 'SENT'
                           ? 'bg-emerald-500/20 text-emerald-300'
                           : log.status === 'FAILED'
@@ -668,7 +668,7 @@ export const IntegrationsSettingsView: React.FC = () => {
                     >
                       {log.status}
                     </span>
-                    <span className="text-[10px] text-slate-500">{formatDate(log.timestamp)}</span>
+                    <span className="text-xs text-slate-500">{formatDate(log.timestamp)}</span>
                   </div>
                 </div>
               ))

@@ -64,7 +64,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
           <p className="page-description">Track every touchpoint. Never lose a prospect.</p>
         </div>
         <button onClick={onScheduleFollowUp} className="btn btn-dark btn-md self-start sm:self-auto">
-          <Plus className="w-4 h-4 text-[#E53935]" />
+          <Plus className="w-4 h-4 text-brand" />
           Add Follow-Up
         </button>
       </div>
@@ -82,7 +82,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
             onClick={() => setActiveTab(tab.id)}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
-                ? tab.danger ? 'border-red-500 text-red-600' : 'border-[#E53935] text-[#E53935]'
+                ? tab.danger ? 'border-red-500 text-red-600' : 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -117,7 +117,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
                 </div>
 
                 <div onClick={() => onSelectLead(fu.leadId)}
-                  className="text-sm font-semibold text-slate-900 hover:text-[#E53935] cursor-pointer transition-colors">
+                  className="text-sm font-semibold text-slate-900 hover:text-brand cursor-pointer transition-colors">
                   {fu.leadCompany}
                 </div>
                 <div className="text-xs text-slate-500">

@@ -93,7 +93,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#E53935] bg-red-50 px-2 py-0.5 rounded">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand bg-red-50 px-2 py-0.5 rounded">
                 1-Click Sales Action
               </span>
               <span className="text-xs font-mono text-slate-500 font-bold">{formatCurrency(lead.dealValue, lead.currency)}</span>
@@ -105,7 +105,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -172,7 +172,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
           {/* 1-Click Fast Outcome Presets (P1 feature) */}
           <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700">
+            <div className="flex items-center gap-1 text-xs font-bold text-slate-700">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
               <span>1-Click Fast Presets (Fills Note & Outcome Instantly):</span>
             </div>
@@ -180,28 +180,28 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               <button
                 type="button"
                 onClick={() => applyPreset('CONNECTED', 'Spoke with key contact. Interested in demo/proposal. Requested follow-up.', 'QUALIFIED')}
-                className="px-2 py-1 bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200 rounded-md text-[11px] font-medium text-slate-700 transition-colors"
+                className="px-2 py-1 bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200 rounded-md text-xs font-medium text-slate-700 transition-colors"
               >
                 ⚡ Spoke & Interested
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset('BUSY', 'Client call was busy / unanswered. Will retry outreach.', '')}
-                className="px-2 py-1 bg-white hover:bg-amber-50 hover:text-amber-700 border border-slate-200 rounded-md text-[11px] font-medium text-slate-700 transition-colors"
+                className="px-2 py-1 bg-white hover:bg-amber-50 hover:text-amber-700 border border-slate-200 rounded-md text-xs font-medium text-slate-700 transition-colors"
               >
                 📞 Did Not Answer
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset('LEFT_VOICEMAIL', 'Sent pitch deck & introductory summary via WhatsApp/Email.', '')}
-                className="px-2 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 rounded-md text-[11px] font-medium text-slate-700 transition-colors"
+                className="px-2 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 rounded-md text-xs font-medium text-slate-700 transition-colors"
               >
                 📄 Sent Pitch Info
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset('RESCHEDULED', 'Client is currently in a meeting. Asked to call back later.', '')}
-                className="px-2 py-1 bg-white hover:bg-purple-50 hover:text-purple-700 border border-slate-200 rounded-md text-[11px] font-medium text-slate-700 transition-colors"
+                className="px-2 py-1 bg-white hover:bg-purple-50 hover:text-purple-700 border border-slate-200 rounded-md text-xs font-medium text-slate-700 transition-colors"
               >
                 ⏰ Call Back Later
               </button>
@@ -245,7 +245,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Discussed proposal with Director. Highly receptive to custom CRM integration. Requested demonstration for Tuesday..."
-              className="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+              className="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>
 
@@ -253,7 +253,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="font-bold text-slate-800 block">Move Lead Stage</span>
-              <span className="text-[11px] text-slate-500">Current: {lead.stage.replace(/_/g, ' ')}</span>
+              <span className="text-xs text-slate-500">Current: {lead.stage.replace(/_/g, ' ')}</span>
             </div>
             <select
               value={advanceStage}

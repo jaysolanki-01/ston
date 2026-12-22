@@ -222,7 +222,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
               Export CSV
             </button>
             <button onClick={onAddLead} className="btn btn-dark btn-sm">
-              <Plus className="w-3.5 h-3.5 text-[#E53935]" />
+              <Plus className="w-3.5 h-3.5 text-brand" />
               New Lead
             </button>
           </div>
@@ -230,7 +230,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
@@ -239,7 +239,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
             className="input input-lg pl-9 pr-8"
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+            <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 p-0.5 cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           )}
@@ -318,12 +318,12 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
               filtered.map((lead) => (
                 <tr key={lead.id} onClick={() => onSelectLead(lead.id)} className="cursor-pointer">
                   <td>
-                    <div className="font-semibold text-slate-900 group-hover:text-[#E53935]">{lead.company}</div>
+                    <div className="font-semibold text-slate-900 group-hover:text-brand">{lead.company}</div>
                     <div className="text-xs text-slate-500">{lead.name} · {lead.phone}</div>
                   </td>
                   <td>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#E53935] shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
                       <span className="text-xs text-slate-700">{lead.status}</span>
                     </div>
                   </td>
@@ -335,7 +335,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
                   </td>
                   <td>
                     <div className="text-sm text-slate-700">{lead.city}{lead.state ? `, ${lead.state}` : ''}</div>
-                    <div className="text-xs text-slate-400">{lead.country}</div>
+                    <div className="text-xs text-slate-500">{lead.country}</div>
                   </td>
                   <td>
                     <div className="font-mono font-semibold text-slate-900">{formatCurrency(lead.dealValue, lead.currency)}</div>
@@ -343,7 +343,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
                   </td>
                   <td>
                     <div className="flex items-center gap-1.5">
-                      <UserIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <UserIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       <span className="text-sm text-slate-700">{lead.ownerName}</span>
                     </div>
                   </td>
@@ -421,7 +421,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({
                   onClick={e => { e.stopPropagation(); setQuickLogLead(lead); }}
                   className="btn btn-dark btn-sm text-xs"
                 >
-                  <FileText className="w-3 h-3 text-[#E53935]" />
+                  <FileText className="w-3 h-3 text-brand" />
                   Log
                 </button>
               </div>

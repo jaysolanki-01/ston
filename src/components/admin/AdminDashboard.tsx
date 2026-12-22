@@ -167,25 +167,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="bg-[#0F1115] text-white p-3.5 rounded-xl border border-slate-700 shadow-xl text-xs space-y-1.5 min-w-[200px]">
           <div className="flex items-center justify-between border-b border-slate-700 pb-1">
             <span className="font-bold text-sm text-white">{label}</span>
-            <span className="text-[10px] text-slate-400 font-mono">({data.role})</span>
+            <span className="text-xs text-slate-500 font-mono">({data.role})</span>
           </div>
 
           <div className="flex items-center justify-between pt-0.5">
-            <span className="text-slate-400">Active Pipeline:</span>
+            <span className="text-slate-500">Active Pipeline:</span>
             <span className="font-mono font-bold text-amber-400">{formatCurrency(data.pipelineValue)}</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-400">Closed Won:</span>
+            <span className="text-slate-500">Closed Won:</span>
             <span className="font-mono font-bold text-emerald-400">{formatCurrency(data.wonRevenue)}</span>
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-800 pt-1">
-            <span className="text-slate-400">Win Rate:</span>
-            <span className="font-mono font-black text-[#E53935]">{data.winRate}%</span>
+            <span className="text-slate-500">Win Rate:</span>
+            <span className="font-mono font-black text-brand">{data.winRate}%</span>
           </div>
 
-          <div className="text-[10px] text-slate-400 text-right pt-0.5">
+          <div className="text-xs text-slate-500 text-right pt-0.5">
             {data.wonDeals} Won · {data.lostDeals} Lost · {data.activeDeals} Active
           </div>
         </div>
@@ -212,7 +212,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setShowMorningBriefModal(true)}
             className="btn btn-dark btn-sm"
           >
-            <Mail className="w-3.5 h-3.5 text-[#E53935]" />
+            <Mail className="w-3.5 h-3.5 text-brand" />
             Morning Brief
           </button>
 
@@ -303,10 +303,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Win Rate</span>
             <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
-              <ArrowUpRight className="w-4 h-4 text-[#E53935]" />
+              <ArrowUpRight className="w-4 h-4 text-brand" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-[#E53935] font-mono tracking-tight">
+          <div className="text-2xl font-bold text-brand font-mono tracking-tight">
             {conversionRate}%
           </div>
           <div className="text-xs text-slate-500">
@@ -329,7 +329,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="section-header">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
-              <BarChart3 className="w-4 h-4 text-[#E53935]" />
+              <BarChart3 className="w-4 h-4 text-brand" />
               <h3 className="section-title">Pipeline Value &amp; Win Rate by Rep</h3>
             </div>
             <p className="section-subtitle">Active deal volume (₹ Lakhs) and conversion rates across the sales team.</p>
@@ -388,14 +388,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   orientation="right"
                   domain={[0, 100]}
                   unit="%"
-                  tick={{ fill: '#E53935', fontSize: 11, fontFamily: 'monospace', fontWeight: 700 }}
+                  tick={{ fill: '#0878F9', fontSize: 11, fontFamily: 'monospace', fontWeight: 700 }}
                   axisLine={false}
                   tickLine={false}
                   label={{
                     value: 'Win Conversion (%)',
                     angle: 90,
                     position: 'insideRight',
-                    fill: '#E53935',
+                    fill: '#0878F9',
                     fontSize: 11,
                     fontWeight: 600,
                   }}
@@ -428,9 +428,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="monotone"
                   dataKey="winRate"
                   name="Lead Conversion Rate (%)"
-                  stroke="#E53935"
+                  stroke="#0878F9"
                   strokeWidth={3}
-                  dot={{ r: 5, fill: '#E53935', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  dot={{ r: 5, fill: '#0878F9', stroke: '#FFFFFF', strokeWidth: 2 }}
                 />
               </BarChart>
             ) : activeChartMetric === 'pipeline' ? (
@@ -518,14 +518,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <Bar
                   dataKey="winRate"
                   name="Lead Conversion Win Rate (%)"
-                  fill="#E53935"
+                  fill="#0878F9"
                   radius={[6, 6, 0, 0]}
                   barSize={44}
                 >
                   {employeePerformanceData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={entry.winRate >= 70 ? '#10B981' : entry.winRate >= 40 ? '#F59E0B' : '#E53935'}
+                      fill={entry.winRate >= 70 ? '#10B981' : entry.winRate >= 40 ? '#F59E0B' : '#DC2626'}
                     />
                   ))}
                 </Bar>
@@ -559,7 +559,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <td className="font-mono">{rep.activeDeals}</td>
                   <td className="font-mono font-semibold">{formatCurrency(rep.pipelineValue)}</td>
                   <td className="font-mono font-semibold text-emerald-700">
-                    {formatCurrency(rep.wonRevenue)} <span className="text-slate-400 font-normal">({rep.wonDeals})</span>
+                    {formatCurrency(rep.wonRevenue)} <span className="text-slate-500 font-normal">({rep.wonDeals})</span>
                   </td>
                   <td className="text-right">
                     <span className={`font-mono font-bold ${
@@ -631,7 +631,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
           <button
             onClick={onOpenPipeline}
-            className="text-sm font-medium text-[#E53935] hover:text-[#C62828] flex items-center gap-1 cursor-pointer"
+            className="text-sm font-medium text-brand hover:text-[#C62828] flex items-center gap-1 cursor-pointer"
           >
             Kanban view <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -650,7 +650,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span className="text-sm font-medium text-slate-700">{stg.label}</span>
                   <div className="flex items-center gap-4 text-xs">
                     <span className="font-mono font-semibold text-slate-700">{formatCurrency(value)}</span>
-                    <span className="text-slate-400 font-mono w-16 text-right">
+                    <span className="text-slate-500 font-mono w-16 text-right">
                       {count} ({percentage}%)
                     </span>
                   </div>

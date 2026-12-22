@@ -36,13 +36,13 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
   if (compact) {
     return (
       <div className={`inline-flex items-center gap-1.5 text-xs font-mono font-medium ${className}`}>
-        <Clock className="w-3.5 h-3.5 text-slate-400" />
+        <Clock className="w-3.5 h-3.5 text-slate-500" />
         {isInternational ? (
           <span className="flex items-center gap-1.5 text-slate-700">
             <span className="font-semibold text-slate-900">{times.client}</span>
-            <span className="text-[10px] text-slate-400">({clientCity})</span>
+            <span className="text-xs text-slate-500">({clientCity})</span>
             <span className="text-slate-300">/</span>
-            <span className="text-slate-500 text-[11px]">{times.ist} IST</span>
+            <span className="text-slate-500 text-xs">{times.ist} IST</span>
           </span>
         ) : (
           <span className="text-slate-700">{times.ist} IST</span>
@@ -57,7 +57,7 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
     >
       <div className="flex items-center gap-1.5">
         <span className="w-2 h-2 rounded-full bg-emerald-500" />
-        <span className="text-slate-400 font-medium">IST:</span>
+        <span className="text-slate-500 font-medium">IST:</span>
         <span className="font-mono font-bold text-slate-800">{times.ist}</span>
       </div>
 
@@ -65,11 +65,11 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
         <>
           <div className="h-3 w-px bg-slate-200" />
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 font-medium">{clientCity}:</span>
+            <span className="text-slate-500 font-medium">{clientCity}:</span>
             <span className="font-mono font-bold text-slate-800">{times.client}</span>
-            <span className="text-[10px] text-slate-400">·</span>
+            <span className="text-xs text-slate-500">·</span>
             <span
-              className={`text-[10px] font-bold ${
+              className={`text-xs font-bold ${
                 isWorkingHours ? 'text-emerald-700' : 'text-amber-700'
               }`}
             >

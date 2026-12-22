@@ -1,5 +1,14 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap');
+
+@theme {
+  --font-sans: 'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-brand: #0878F9;
+  --color-brand-dark: #0660CC;
+  --color-brand-light: #EAF3FF;
+  --color-ink: #0B1730;
+  --color-line: #DCE5F2;
+  --color-page: #F4F6FA;
+}
 
 @layer base {
   :root {
@@ -25,8 +34,8 @@
 
     /* Typography */
     --text-primary: #0B1730;
-    --text-secondary: #64748B;
-    --text-tertiary: #94A3B8;
+    --text-secondary: #475569;
+    --text-tertiary: #64748B;
     --text-disabled: #CBD5E1;
 
     /* Borders */
@@ -113,10 +122,10 @@
     @apply px-5 py-2.5 text-sm h-10;
   }
   .btn-primary {
-    @apply bg-[#0878F9] hover:bg-[#0660CC] active:bg-[#054FB0] text-white shadow-sm focus-visible:ring-blue-500;
+    @apply bg-brand hover:bg-brand-dark active:bg-[#054FB0] text-white shadow-sm focus-visible:ring-blue-500;
   }
   .btn-dark {
-    @apply bg-[#0B1730] hover:bg-[#0d1e3d] text-white shadow-sm focus-visible:ring-slate-700;
+    @apply bg-ink hover:bg-[#0d1e3d] text-white shadow-sm focus-visible:ring-slate-700;
   }
   .btn-secondary {
     @apply bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 shadow-xs focus-visible:ring-slate-400;
@@ -138,21 +147,21 @@
 
   /* ---- Form inputs ---- */
   .input {
-    @apply w-full h-9 px-3 text-sm bg-white border border-[#DCE5F2] rounded-lg text-[#0B1730] placeholder:text-slate-400
-           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#0878F9] transition-colors duration-150
-           disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed;
+    @apply w-full h-9 px-3 text-sm bg-white border border-line rounded-lg text-ink placeholder:text-slate-500
+           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-brand transition-colors duration-150
+           disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed;
   }
   .input-lg {
     @apply h-10 px-3.5 text-sm;
   }
   .textarea {
-    @apply w-full px-3 py-2.5 text-sm bg-white border border-[#DCE5F2] rounded-lg text-[#0B1730] placeholder:text-slate-400
-           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#0878F9] transition-colors duration-150
+    @apply w-full px-3 py-2.5 text-sm bg-white border border-line rounded-lg text-ink placeholder:text-slate-500
+           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-brand transition-colors duration-150
            disabled:bg-slate-50 resize-none;
   }
   .select {
-    @apply w-full h-9 px-3 text-sm bg-white border border-[#DCE5F2] rounded-lg text-[#0B1730]
-           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#0878F9] transition-colors duration-150
+    @apply w-full h-9 px-3 text-sm bg-white border border-line rounded-lg text-ink
+           focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-brand transition-colors duration-150
            appearance-none cursor-pointer;
   }
   .label {
@@ -232,12 +241,12 @@
   }
   .nav-item.active {
     background: var(--sidebar-active);
-    color: #0878F9;
-    border-left: 2px solid #0878F9;
+    color: var(--brand);
+    border-left: 2px solid var(--brand);
     font-weight: 600;
   }
   .nav-item.active svg {
-    color: #0878F9;
+    color: var(--brand);
   }
 
   /* ---- Modal ---- */

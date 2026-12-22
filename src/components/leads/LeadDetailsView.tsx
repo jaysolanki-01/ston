@@ -93,7 +93,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
   if (!isAdmin && lead.ownerId !== currentUser.id) {
     return (
       <div className="p-8 text-center bg-white rounded-2xl border border-red-200">
-        <ShieldAlert className="w-12 h-12 text-[#E53935] mx-auto mb-3" />
+        <ShieldAlert className="w-12 h-12 text-red-500 mx-auto mb-3" />
         <h3 className="text-lg font-bold text-slate-900">Access Restricted by Security Policy</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto mb-4">
           This record belongs to <strong>{lead.ownerName}</strong>. As per Sarvopaya CRM data governance rules, sales executives are only permitted access to their own assigned clients.
@@ -172,12 +172,12 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold tracking-wide uppercase bg-slate-100 text-slate-700">
+              <span className="px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase bg-slate-100 text-slate-700">
                 {lead.source}
               </span>
 
               <span
-                className={`px-2 py-0.5 rounded text-[11px] font-bold tracking-wide uppercase ${
+                className={`px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase ${
                   lead.priority === 'URGENT'
                     ? 'bg-red-100 text-red-800'
                     : lead.priority === 'HIGH'
@@ -188,12 +188,12 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 {lead.priority} Priority
               </span>
 
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold tracking-wide uppercase bg-blue-50 text-blue-700">
+              <span className="px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase bg-blue-50 text-blue-700">
                 {lead.status}
               </span>
 
               {lead.ownerName && (
-                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-50 border border-slate-200 text-slate-600">
+                <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600">
                   Owner: <strong>{lead.ownerName}</strong>
                 </span>
               )}
@@ -205,25 +205,25 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
               <span className="flex items-center gap-1 font-semibold text-slate-800">
-                <UserIcon className="w-3.5 h-3.5 text-slate-400" />
+                <UserIcon className="w-3.5 h-3.5 text-slate-500" />
                 {lead.name} {lead.contactPerson !== lead.name && `(${lead.contactPerson})`}
               </span>
               <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                <MapPin className="w-3.5 h-3.5 text-slate-500" />
                 {lead.city}, {lead.country}
               </span>
-              <span className="text-slate-400">•</span>
+              <span className="text-slate-500">•</span>
               <span>{lead.industry}</span>
             </div>
           </div>
 
           {/* Deal Value Box */}
           <div className="flex md:flex-col items-baseline md:items-end justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl shrink-0">
-            <span className="text-[11px] uppercase font-bold text-slate-500">Pipeline Deal Value</span>
+            <span className="text-xs uppercase font-bold text-slate-500">Pipeline Deal Value</span>
             <div className="font-mono font-black text-2xl text-slate-900">
               {formatCurrency(lead.dealValue, lead.currency)}
             </div>
-            <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+            <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
               <span>Weighted ({lead.probability}%):</span>
               <span className="font-mono font-bold text-emerald-700">
                 {formatCurrency(lead.expectedRevenue, lead.currency)}
@@ -240,11 +240,11 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/60 px-1.5 py-0.2 rounded">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-200/60 px-1.5 py-0.2 rounded">
                   Scheduled Next Action
                 </span>
                 {lead.nextFollowUpDate && (
-                  <span className="text-[11px] font-mono font-bold text-amber-950 flex items-center gap-1">
+                  <span className="text-xs font-mono font-bold text-amber-950 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-amber-700" />
                     <span>Due: {lead.nextFollowUpDate} {lead.nextFollowUpTime || '11:00'}</span>
                   </span>
@@ -303,7 +303,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                       ? isWon
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : isLost
-                        ? 'bg-[#E53935] text-white shadow-xs'
+                        ? 'bg-brand text-white shadow-xs'
                         : 'bg-[#111215] text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
@@ -341,7 +341,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             onClick={() => setActiveTab(tab.key as any)}
             className={`py-3.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
               activeTab === tab.key
-                ? 'border-[#E53935] text-[#E53935]'
+                ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -366,17 +366,17 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Solution Pitched</span>
+                  <span className="text-slate-500 block text-xs uppercase font-bold">Solution Pitched</span>
                   <span className="font-semibold text-slate-900">{lead.productServiceRequired}</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Estimated Budget</span>
+                  <span className="text-slate-500 block text-xs uppercase font-bold">Estimated Budget</span>
                   <span className="font-mono font-bold text-slate-900">
                     {formatCurrency(lead.estimatedBudget, lead.currency)}
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Decision Maker</span>
+                  <span className="text-slate-500 block text-xs uppercase font-bold">Decision Maker</span>
                   <span className="font-semibold text-slate-900">{lead.decisionMaker}</span>
                 </div>
               </div>
@@ -389,28 +389,28 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold">Initial Pitch</span>
+                  <span className="text-slate-500 text-xs uppercase font-bold">Initial Pitch</span>
                   <div className="font-mono font-bold text-slate-700">
                     {formatCurrency(lead.initialPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold">Latest Pitch</span>
+                  <span className="text-slate-500 text-xs uppercase font-bold">Latest Pitch</span>
                   <div className="font-mono font-bold text-slate-900">
                     {formatCurrency(lead.latestPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold">Concession / Discount</span>
+                  <span className="text-slate-500 text-xs uppercase font-bold">Concession / Discount</span>
                   <div className="font-mono font-bold text-red-600">
                     {lead.discountOffered ? formatCurrency(lead.discountOffered, lead.currency) : '0'} ({lead.discountPercentage}%)
                   </div>
                 </div>
 
                 <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <span className="text-emerald-800 text-[10px] uppercase font-bold">Current Net Value</span>
+                  <span className="text-emerald-800 text-xs uppercase font-bold">Current Net Value</span>
                   <div className="font-mono font-black text-emerald-800 text-sm">
                     {formatCurrency(lead.dealValue, lead.currency)}
                   </div>
@@ -467,14 +467,14 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Direct Phone</span>
+                  <span className="text-slate-500 block text-xs uppercase font-bold">Direct Phone</span>
                   <a href={`tel:${lead.phone}`} className="font-semibold text-blue-600 hover:underline">
                     {lead.phone}
                   </a>
                 </div>
 
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Email Address</span>
+                  <span className="text-slate-500 block text-xs uppercase font-bold">Email Address</span>
                   <a href={`mailto:${lead.email}`} className="font-semibold text-blue-600 hover:underline">
                     {lead.email}
                   </a>
@@ -482,14 +482,14 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
                 {lead.website && (
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Website</span>
+                    <span className="text-slate-500 block text-xs uppercase font-bold">Website</span>
                     <a
                       href={lead.website}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-slate-700 hover:text-slate-900 inline-flex items-center gap-1"
                     >
-                      {lead.website} <ExternalLink className="w-3 h-3 text-slate-400" />
+                      {lead.website} <ExternalLink className="w-3 h-3 text-slate-500" />
                     </a>
                   </div>
                 )}
@@ -505,7 +505,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 </span>
                 <button
                   onClick={() => setShowFollowUpModal(true)}
-                  className="text-[11px] font-bold text-amber-800 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-amber-800 hover:underline cursor-pointer"
                 >
                   Change
                 </button>
@@ -544,25 +544,25 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
           <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
             {activities.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4">No activities logged yet.</p>
+              <p className="text-xs text-slate-500 py-4">No activities logged yet.</p>
             ) : (
               activities.map((act) => (
                 <div key={act.id} className="relative group">
-                  <div className="absolute -left-6 top-1 w-3 h-3 rounded-full border-2 border-white bg-[#E53935] shadow-xs" />
+                  <div className="absolute -left-6 top-1 w-3 h-3 rounded-full border-2 border-white bg-brand shadow-xs" />
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 hover:border-slate-300 transition-colors">
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-white border border-slate-200 text-slate-700">
+                        <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-white border border-slate-200 text-slate-700">
                           {act.type}
                         </span>
                         {act.title}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-xs text-slate-500">
                         {formatRelativeTime(act.createdAt)} ({formatDate(act.createdAt)})
                       </span>
                     </div>
                     <p className="text-xs text-slate-700 leading-relaxed">{act.description}</p>
-                    <div className="text-[10px] text-slate-400 mt-2 font-medium">Logged by: {act.userName}</div>
+                    <div className="text-xs text-slate-500 mt-2 font-medium">Logged by: {act.userName}</div>
                   </div>
                 </div>
               ))
@@ -640,14 +640,14 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {leadMeetings.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 col-span-2">No meetings scheduled for this lead.</p>
+              <p className="text-xs text-slate-500 py-4 col-span-2">No meetings scheduled for this lead.</p>
             ) : (
               leadMeetings.map((m) => (
                 <div key={m.id} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
                   <div className="flex items-center justify-between font-bold">
                     <span className="text-slate-900">{m.title}</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] ${
+                      className={`px-2 py-0.5 rounded text-xs ${
                         m.status === 'Completed'
                           ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-violet-100 text-violet-800'
@@ -686,7 +686,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-800 rounded-md text-[11px] font-semibold transition-colors border border-violet-200"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-800 rounded-md text-xs font-semibold transition-colors border border-violet-200"
                       title="Sync directly to Google Calendar"
                     >
                       <Calendar className="w-3 h-3 text-violet-600" />
@@ -707,7 +707,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                           attendees: m.attendees || (m.leadEmail ? [m.leadEmail] : []),
                         }, `meeting-${m.leadCompany.toLowerCase().replace(/[^a-z0-9]/g, '-')}`)
                       }
-                      className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-[11px] font-medium transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-xs font-medium transition-colors"
                       title="Download .ics invite file"
                     >
                       <span>.ICS</span>
@@ -744,7 +744,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
           <div className="space-y-2">
             {leadFollowUps.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4">No follow-ups recorded.</p>
+              <p className="text-xs text-slate-500 py-4">No follow-ups recorded.</p>
             ) : (
               leadFollowUps.map((fu) => (
                 <div
@@ -755,7 +755,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900">{fu.action}</span>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                           fu.status === 'COMPLETED'
                             ? 'bg-emerald-100 text-emerald-800'
                             : fu.status === 'OVERDUE'
@@ -767,7 +767,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                       </span>
                     </div>
                     <p className="text-slate-600">{fu.notes || 'No description'}</p>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-xs text-slate-500">
                       Due: {formatDate(fu.dueDate)} at {fu.dueTime}
                     </div>
                   </div>
@@ -854,7 +854,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold text-white bg-[#E53935] rounded-lg"
+                  className="px-4 py-2 text-xs font-bold text-white bg-brand rounded-lg"
                 >
                   Confirm Lost
                 </button>

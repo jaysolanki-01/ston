@@ -103,7 +103,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
         {/* Header */}
         <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-red-50 text-[#E53935] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-red-50 text-brand flex items-center justify-center">
               <MapPin className="w-4 h-4" />
             </div>
             <div>
@@ -113,7 +113,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-600 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -130,13 +130,13 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
               value={fullAddress}
               onChange={(e) => setFullAddress(e.target.value)}
               placeholder="e.g. Level 12, Express Towers, Nariman Point"
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">City / Metro</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">City / Metro</label>
               <input
                 type="text"
                 value={city}
@@ -146,7 +146,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">State / Province</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
               <input
                 type="text"
                 value={state}
@@ -159,7 +159,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Pincode / Postal</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Pincode / Postal</label>
               <input
                 type="text"
                 value={postalCode}
@@ -169,7 +169,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Country</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Country</label>
               <input
                 type="text"
                 value={country}
@@ -188,12 +188,12 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
               disabled={isSearching}
               className="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
-              <Search className="w-3.5 h-3.5 text-[#E53935]" />
+              <Search className="w-3.5 h-3.5 text-brand" />
               <span>{isSearching ? 'Resolving Satellite GPS...' : 'Lookup Coordinates via Google Maps'}</span>
             </button>
             {feedback && (
-              <p className="mt-1.5 text-[11px] text-slate-600 bg-slate-50 p-2 rounded border border-slate-200 flex items-start gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-[#E53935] shrink-0 mt-0.5" />
+              <p className="mt-1.5 text-xs text-slate-600 bg-slate-50 p-2 rounded border border-slate-200 flex items-start gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
                 <span>{feedback}</span>
               </p>
             )}
@@ -201,12 +201,12 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
 
           {/* Exact GPS Coordinates */}
           <div className="p-3 bg-slate-50/80 border border-slate-200 rounded-xl space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Precise Satellite GPS Coordinates
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Latitude (°N)</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-0.5">Latitude (°N)</label>
                 <input
                   type="number"
                   step="any"
@@ -217,7 +217,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Longitude (°E)</label>
+                <label className="block text-xs font-semibold text-slate-500 mb-0.5">Longitude (°E)</label>
                 <input
                   type="number"
                   step="any"
@@ -243,7 +243,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
               type="submit"
               className="px-4 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
-              <Check className="w-3.5 h-3.5 text-[#E53935]" />
+              <Check className="w-3.5 h-3.5 text-brand" />
               <span>Update Map Location</span>
             </button>
           </div>

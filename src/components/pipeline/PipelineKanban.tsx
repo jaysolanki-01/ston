@@ -73,7 +73,7 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({
           <p className="page-description">Drag cards between stages. Changes are saved instantly with audit trail.</p>
         </div>
         <button onClick={onAddLead} className="btn btn-dark btn-md self-start sm:self-auto">
-          <Plus className="w-4 h-4 text-[#E53935]" />
+          <Plus className="w-4 h-4 text-brand" />
           Add Lead
         </button>
       </div>
@@ -104,7 +104,7 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({
               {/* Cards */}
               <div className="flex-1 overflow-y-auto p-2 space-y-2">
                 {stageLeads.length === 0 ? (
-                  <div className="h-20 border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-xs text-slate-400">
+                  <div className="h-20 border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-xs text-slate-500">
                     Drop here
                   </div>
                 ) : (
@@ -117,36 +117,36 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({
                       className="p-3 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all cursor-grab active:cursor-grabbing space-y-2 group"
                     >
                       <div className="flex items-start justify-between gap-1">
-                        <span className="text-[10px] text-slate-400 truncate">{lead.source}</span>
-                        <span className={`text-[10px] font-semibold shrink-0 ${
+                        <span className="text-xs text-slate-500 truncate">{lead.source}</span>
+                        <span className={`text-xs font-semibold shrink-0 ${
                           lead.priority === 'URGENT' ? 'text-red-600' :
-                          lead.priority === 'HIGH' ? 'text-amber-600' : 'text-slate-400'
+                          lead.priority === 'HIGH' ? 'text-amber-600' : 'text-slate-500'
                         }`}>{lead.priority}</span>
                       </div>
 
                       <div>
-                        <div className="text-xs font-semibold text-slate-900 group-hover:text-[#E53935] transition-colors line-clamp-1">
+                        <div className="text-xs font-semibold text-slate-900 group-hover:text-brand transition-colors line-clamp-1">
                           {lead.company}
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate">{lead.name}</div>
+                        <div className="text-xs text-slate-500 truncate">{lead.name}</div>
                       </div>
 
                       <div className="flex items-center justify-between pt-1.5 border-t border-slate-100">
                         <span className="text-xs font-mono font-semibold text-slate-900">
                           {formatCurrency(lead.dealValue, lead.currency)}
                         </span>
-                        <span className="text-[11px] font-mono text-emerald-700">{lead.probability}%</span>
+                        <span className="text-xs font-mono text-emerald-700">{lead.probability}%</span>
                       </div>
 
                       {isAdmin && (
-                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                        <div className="text-xs text-slate-500 flex items-center gap-1">
                           <User className="w-2.5 h-2.5" />
                           <span className="truncate">{lead.ownerName}</span>
                         </div>
                       )}
 
                       {lead.nextFollowUpDate && (
-                        <div className="text-[10px] text-slate-500 flex items-center gap-1 pt-0.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-1 pt-0.5">
                           <Clock className="w-2.5 h-2.5 text-amber-500 shrink-0" />
                           <span className="truncate">{formatDate(lead.nextFollowUpDate)}</span>
                         </div>

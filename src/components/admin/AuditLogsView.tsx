@@ -28,7 +28,7 @@ export const AuditLogsView: React.FC = () => {
           <tbody>
             {auditLogs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center text-slate-400">No audit logs recorded yet.</td>
+                <td colSpan={6} className="py-12 text-center text-slate-500">No audit logs recorded yet.</td>
               </tr>
             ) : (
               auditLogs.map((log) => (

@@ -82,7 +82,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
           <p className="page-description">Google Calendar & Meet integrated scheduling with dual-timezone support.</p>
         </div>
         <button onClick={onScheduleMeeting} className="btn btn-dark btn-md self-start sm:self-auto">
-          <Plus className="w-4 h-4 text-[#E53935]" />
+          <Plus className="w-4 h-4 text-brand" />
           Schedule Meeting
         </button>
       </div>
@@ -99,7 +99,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
             onClick={() => setActiveTab(tab.id)}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
-                ? 'border-[#E53935] text-[#E53935]'
+                ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -113,7 +113,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
         {currentList.length === 0 ? (
           <div className="col-span-2 card">
             <div className="empty-state">
-              <div className="empty-state-icon"><Calendar className="w-5 h-5 text-slate-400" /></div>
+              <div className="empty-state-icon"><Calendar className="w-5 h-5 text-slate-500" /></div>
               <p className="empty-state-title">No meetings here</p>
               <p className="empty-state-desc">You're all caught up on scheduled syncs.</p>
             </div>
@@ -131,7 +131,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
 
                 <h3
                   onClick={() => onSelectLead(m.leadId)}
-                  className="text-sm font-semibold text-slate-900 hover:text-[#E53935] cursor-pointer transition-colors leading-snug"
+                  className="text-sm font-semibold text-slate-900 hover:text-brand cursor-pointer transition-colors leading-snug"
                 >
                   {m.title}
                 </h3>
@@ -141,7 +141,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
-                  <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span className="font-mono">{formatDate(m.date)} · {m.time} · {m.durationMinutes}m</span>
                 </div>
 
@@ -195,7 +195,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-400">{m.userName}</span>
+                <span className="text-xs text-slate-500">{m.userName}</span>
                 {m.status !== 'Completed' ? (
                   <button onClick={() => handleOpenDebrief(m)} className="btn btn-secondary btn-sm">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />

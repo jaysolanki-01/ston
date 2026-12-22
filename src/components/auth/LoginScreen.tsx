@@ -96,7 +96,7 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6FA] flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen bg-page flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md space-y-5">
         {/* Brand */}
         <div className="text-center space-y-2">
@@ -107,18 +107,18 @@ export const LoginScreen: React.FC = () => {
         </div>
 
         {/* Mode Toggle */}
-        <div className="flex bg-white border border-[#DCE5F2] p-1 rounded-xl text-xs font-semibold shadow-sm">
+        <div className="flex bg-white border border-line p-1 rounded-xl text-xs font-semibold shadow-sm">
           <button type="button"
             onClick={() => { setMode('LOGIN'); setError(null); }}
             className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-              mode === 'LOGIN' ? 'bg-[#0878F9] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              mode === 'LOGIN' ? 'bg-brand text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
             }`}>
             Sign In
           </button>
           <button type="button"
             onClick={() => { setMode('REQUEST_ACCESS'); setError(null); }}
             className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-              mode === 'REQUEST_ACCESS' ? 'bg-[#0878F9] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              mode === 'REQUEST_ACCESS' ? 'bg-brand text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
             }`}>
             Request Access
           </button>
@@ -144,7 +144,7 @@ export const LoginScreen: React.FC = () => {
               <div>
                 <label className="label">Email <span className="text-red-500">*</span></label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
                     className="input pl-9" />
@@ -153,13 +153,13 @@ export const LoginScreen: React.FC = () => {
               <div>
                 <label className="label">Password <span className="text-red-500">*</span></label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input type={showPassword ? 'text' : 'password'} required value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
                     className="input pl-9 pr-10 font-mono" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700">
+                    className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-700">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
@@ -213,31 +213,31 @@ export const LoginScreen: React.FC = () => {
             </form>
           )}
 
-          <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 justify-center text-xs text-slate-400">
+          <div className="pt-3 border-t border-slate-100 flex items-center gap-1.5 justify-center text-xs text-slate-500">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>Strictly authorized access only</span>
           </div>
         </div>
 
         {/* Quick Fill Panel */}
-        <div className="bg-white rounded-xl border border-[#DCE5F2] p-4 space-y-2 shadow-sm">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Demo Accounts</p>
+        <div className="bg-white rounded-xl border border-line p-4 space-y-2 shadow-sm">
+          <p className="text-xs uppercase font-semibold text-slate-500 tracking-wider">Demo Accounts</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {users.filter((u) => u.status === 'ACTIVE').map((u) => (
               <button key={u.id} type="button" onClick={() => handleQuickFill(u.id)}
-                className="p-2.5 bg-[#F4F6FA] hover:bg-[#EAF3FF] rounded-lg border border-[#DCE5F2] text-left transition-colors cursor-pointer group">
+                className="p-2.5 bg-page hover:bg-[#EAF3FF] rounded-lg border border-line text-left transition-colors cursor-pointer group">
                 <div className="flex items-center gap-2 mb-1">
                   <UserAvatar user={u} size="xs" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-[#0B1730] group-hover:text-[#0878F9] transition-colors truncate">{u.name}</span>
-                      <span className={`text-[9px] font-bold px-1.5 rounded shrink-0 ${u.role === 'ADMIN' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'}`}>
+                      <span className="text-xs font-semibold text-ink group-hover:text-brand transition-colors truncate">{u.name}</span>
+                      <span className={`text-xs font-bold px-1.5 rounded shrink-0 ${u.role === 'ADMIN' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'}`}>
                         {u.role === 'ADMIN' ? 'Admin' : 'Rep'}
                       </span>
                     </div>
                   </div>
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 truncate">{u.email}</div>
+                <div className="text-xs font-mono text-slate-500 truncate">{u.email}</div>
               </button>
             ))}
           </div>

@@ -109,7 +109,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -163,7 +163,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
-                <label className="text-[10px] uppercase font-bold text-slate-500">Client Timezone</label>
+                <label className="text-xs uppercase font-bold text-slate-500">Client Timezone</label>
                 <select
                   value={clientTimezone}
                   onChange={(e) => setClientTimezone(e.target.value)}
@@ -178,7 +178,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
               </div>
 
               <div className="flex flex-col justify-end bg-white p-2 rounded-md border border-violet-100">
-                <span className="text-[10px] text-slate-500">Client Current Local Time:</span>
+                <span className="text-xs text-slate-500">Client Current Local Time:</span>
                 <span className="font-mono font-bold text-slate-900 text-xs">
                   {getCurrentTimeInZone(clientTimezone)}
                 </span>
@@ -276,13 +276,13 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                 <span>Open event in Google Calendar immediately upon booking</span>
               </div>
             </label>
-            <span className="text-[10px] text-violet-600 font-bold bg-violet-100/80 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-violet-600 font-bold bg-violet-100/80 px-2 py-0.5 rounded-full">
               Instant Sync
             </span>
           </div>
 
           <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-400 flex items-center gap-1">
+            <span className="text-xs text-slate-500 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Firebase Cloud Functions auto-reminder enabled</span>
             </span>

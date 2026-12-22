@@ -77,38 +77,38 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[80vh]">
         {/* Search Input Bar */}
         <div className="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50/50">
-          <Search className="w-5 h-5 text-slate-400 shrink-0 ml-1" />
+          <Search className="w-5 h-5 text-slate-500 shrink-0 ml-1" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type company, client, phone, email or location..."
-            className="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none"
+            className="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-500 outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-600"
+              className="p-1 rounded-md text-slate-500 hover:text-slate-600"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono font-bold text-slate-400 bg-white border border-slate-200 rounded shadow-2xs">
+          <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-mono font-bold text-slate-500 bg-white border border-slate-200 rounded shadow-2xs">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
         <div className="flex-1 overflow-y-auto p-2 divide-y divide-slate-100 text-xs">
-          <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
             {q ? `Matching Prospects (${results.length})` : 'Quick Jump / Recent Leads'}
           </div>
 
           {results.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 space-y-2">
+            <div className="p-8 text-center text-slate-500 space-y-2">
               <p className="font-semibold text-slate-700">No leads found matching &ldquo;{query}&rdquo;</p>
-              <p className="text-[11px] text-slate-400">Double check spelling or add as a new contact.</p>
+              <p className="text-xs text-slate-500">Double check spelling or add as a new contact.</p>
               <button
                 onClick={() => {
                   onClose();
@@ -134,10 +134,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     <Building className="w-4 h-4" />
                   </div>
                   <div className="truncate">
-                    <div className="font-bold text-slate-900 group-hover:text-[#E53935] transition-colors truncate">
+                    <div className="font-bold text-slate-900 group-hover:text-brand transition-colors truncate">
                       {lead.company}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate flex items-center gap-1.5">
+                    <div className="text-xs text-slate-500 truncate flex items-center gap-1.5">
                       <span>{lead.name}</span>
                       <span>·</span>
                       <span>{lead.city}</span>
@@ -152,7 +152,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     <div className="font-mono font-bold text-slate-900">
                       {formatCurrency(lead.dealValue, lead.currency)}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-xs text-slate-500">
                       {lead.stage.replace(/_/g, ' ')}
                     </div>
                   </div>
@@ -164,14 +164,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>Navigate with mouse or tap</span>
           <button
             onClick={() => {
               onClose();
               onOpenAddLead();
             }}
-            className="text-slate-800 hover:text-[#E53935] font-bold cursor-pointer"
+            className="text-slate-800 hover:text-brand font-bold cursor-pointer"
           >
             + Add New Opportunity
           </button>

@@ -153,7 +153,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
       {/* Header and Quick Category Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#0F1115] text-[#E53935] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#0F1115] text-brand flex items-center justify-center shrink-0">
             <ActivityIcon className="w-4 h-4" />
           </div>
           <div>
@@ -164,7 +164,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Live chronological updates on lead progression, meetings, and follow-ups
             </p>
           </div>
@@ -185,7 +185,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                 <button
                   key={f.id}
                   onClick={() => setFilterType(f.id)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                     isActive
                       ? 'bg-white text-slate-900 shadow-2xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -205,7 +205,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
           <div className="py-8 text-center">
             <ActivityIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
             <p className="text-xs font-semibold text-slate-500">No activity recorded matching this category.</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">As leads progress, meetings are booked, and calls are logged, they will appear here live.</p>
+            <p className="text-xs text-slate-500 mt-0.5">As leads progress, meetings are booked, and calls are logged, they will appear here live.</p>
           </div>
         ) : (
           displayedActivities.map((act) => {
@@ -225,7 +225,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${badge.bg}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold border ${badge.bg}`}
                       >
                         <BadgeIcon className="w-3 h-3" />
                         <span>{badge.label}</span>
@@ -235,18 +235,18 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                       {targetLead ? (
                         <button
                           onClick={() => onSelectLead?.(targetLead.id)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-slate-900 border border-slate-200 hover:border-slate-900 transition-colors cursor-pointer group/lead"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white text-slate-900 border border-slate-200 hover:border-slate-900 transition-colors cursor-pointer group/lead"
                         >
-                          <Building className="w-3 h-3 text-[#E53935]" />
+                          <Building className="w-3 h-3 text-brand" />
                           <span className="group-hover/lead:underline">{targetLead.company}</span>
-                          <ArrowUpRight className="w-2.5 h-2.5 text-slate-400" />
+                          <ArrowUpRight className="w-2.5 h-2.5 text-slate-500" />
                         </button>
                       ) : (
                         <span className="text-xs font-semibold text-slate-700">Company Opportunity</span>
                       )}
 
-                      <span className="text-[11px] text-slate-400">·</span>
-                      <span className="text-[11px] text-slate-400 font-mono">{timeDisplay}</span>
+                      <span className="text-xs text-slate-500">·</span>
+                      <span className="text-xs text-slate-500 font-mono">{timeDisplay}</span>
                     </div>
 
                     {/* Headline and Description */}
@@ -260,8 +260,8 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                   </div>
 
                   {/* Right side: Rep Attribution badge */}
-                  <div className="shrink-0 flex items-center gap-1 text-[11px] text-slate-500 sm:self-center font-medium bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
-                    <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                  <div className="shrink-0 flex items-center gap-1 text-xs text-slate-500 sm:self-center font-medium bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
+                    <UserCheck className="w-3.5 h-3.5 text-slate-500" />
                     <span>{act.userName}</span>
                   </div>
                 </div>

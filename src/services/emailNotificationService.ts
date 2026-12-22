@@ -68,10 +68,10 @@ Please review this opportunity, verify client timezone, and initiate primary con
 
     const htmlBody = `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-  <div style="background: #0F1115; padding: 20px 24px; border-bottom: 3px solid #E53935;">
+  <div style="background: #0F1115; padding: 20px 24px; border-bottom: 3px solid #0878F9;">
     <div style="display: flex; align-items: center; justify-content: space-between;">
       <span style="color: #ffffff; font-weight: 900; font-size: 18px; letter-spacing: 0.05em;">SARVOPAYA</span>
-      <span style="color: #ffffff; font-size: 11px; background: rgba(229, 57, 53, 0.2); border: 1px solid #E53935; padding: 3px 8px; border-radius: 6px; font-weight: bold;">NEW LEAD ALERT</span>
+      <span style="color: #ffffff; font-size: 11px; background: rgba(8, 120, 249, 0.2); border: 1px solid #0878F9; padding: 3px 8px; border-radius: 6px; font-weight: bold;">NEW LEAD ALERT</span>
     </div>
   </div>
 
@@ -180,7 +180,7 @@ Preparation Checklist:
 
     const htmlBody = `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-  <div style="background: #0F1115; padding: 20px 24px; border-bottom: 3px solid #E53935;">
+  <div style="background: #0F1115; padding: 20px 24px; border-bottom: 3px solid #0878F9;">
     <div style="display: flex; align-items: center; justify-content: space-between;">
       <span style="color: #ffffff; font-weight: 900; font-size: 18px; letter-spacing: 0.05em;">SARVOPAYA</span>
       <span style="color: #ffffff; font-size: 11px; background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; padding: 3px 8px; border-radius: 6px; font-weight: bold; color: #fbbf24;">MEETING IN ${minutesRemaining} MIN</span>
@@ -228,7 +228,7 @@ Preparation Checklist:
     </div>
 
     <div style="text-align: center; margin-top: 24px;">
-      <a href="${meeting.meetLink || '#'}" style="display: inline-block; background: #E53935; color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px;">
+      <a href="${meeting.meetLink || '#'}" style="display: inline-block; background: #0878F9; color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px;">
         Join Meeting Room Now &rarr;
       </a>
     </div>
@@ -328,14 +328,14 @@ ${appUrl}
     const htmlBody = `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
   <!-- Header -->
-  <div style="background: #0F1115; padding: 24px; border-bottom: 3px solid #E53935;">
+  <div style="background: #0F1115; padding: 24px; border-bottom: 3px solid #0878F9;">
     <div style="display: flex; align-items: center; justify-content: space-between;">
       <div>
         <span style="color: #ffffff; font-weight: 900; font-size: 20px; letter-spacing: 0.05em;">SARVOPAYA</span>
         <div style="color: #94a3b8; font-size: 11px; margin-top: 2px;">Automated Daily Morning Brief</div>
       </div>
       <div style="text-align: right;">
-        <span style="color: #ffffff; font-size: 11px; background: rgba(229, 57, 53, 0.25); border: 1px solid #E53935; padding: 4px 10px; border-radius: 6px; font-weight: bold;">
+        <span style="color: #ffffff; font-size: 11px; background: rgba(8, 120, 249, 0.25); border: 1px solid #0878F9; padding: 4px 10px; border-radius: 6px; font-weight: bold;">
           ${dateFormatted}
         </span>
       </div>

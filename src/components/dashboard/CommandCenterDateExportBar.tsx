@@ -200,7 +200,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
         {/* Left: Date Section Label & Quick Presets */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 pr-2 border-r border-slate-200 text-xs font-bold text-slate-800">
-            <Calendar className="w-4 h-4 text-[#E53935]" />
+            <Calendar className="w-4 h-4 text-brand" />
             <span>Date Range:</span>
           </div>
 
@@ -228,7 +228,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                 onClick={() => setIsCustomDropdownOpen(!isCustomDropdownOpen)}
                 className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   selectedPreset === 'CUSTOM'
-                    ? 'bg-[#E53935] text-white font-bold shadow-2xs'
+                    ? 'bg-brand text-white font-bold shadow-2xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -241,12 +241,12 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                 <div className="absolute left-0 mt-2 z-30 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-3.5 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <span className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-[#E53935]" />
+                      <Calendar className="w-3.5 h-3.5 text-brand" />
                       Select Date Interval
                     </span>
                     <button
                       onClick={() => setIsCustomDropdownOpen(false)}
-                      className="text-slate-400 hover:text-slate-600 p-0.5"
+                      className="text-slate-500 hover:text-slate-600 p-0.5"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -254,21 +254,21 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
 
                   <div className="space-y-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">Start Date</label>
+                      <label className="text-xs font-semibold text-slate-500 block mb-1">Start Date</label>
                       <input
                         type="date"
                         value={customStart}
                         onChange={(e) => setCustomStart(e.target.value)}
-                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-[#E53935]"
+                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">End Date</label>
+                      <label className="text-xs font-semibold text-slate-500 block mb-1">End Date</label>
                       <input
                         type="date"
                         value={customEnd}
                         onChange={(e) => setCustomEnd(e.target.value)}
-                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-[#E53935]"
+                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
                       />
                     </div>
                   </div>
@@ -286,7 +286,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                     <button
                       disabled={!customStart || !customEnd}
                       onClick={handleApplyCustomDates}
-                      className="px-3 py-1 bg-[#E53935] hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs"
+                      className="px-3 py-1 bg-brand hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs"
                     >
                       Apply Filter
                     </button>
@@ -298,7 +298,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
             {selectedPreset !== 'ALL_TIME' && (
               <button
                 onClick={handleClearDateFilter}
-                className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer rounded-md hover:bg-red-50"
+                className="p-1 text-slate-500 hover:text-red-600 transition-colors cursor-pointer rounded-md hover:bg-red-50"
                 title="Clear date filter"
               >
                 <X className="w-3.5 h-3.5" />
@@ -309,7 +309,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
 
         {/* Right: Date Status & Export Button */}
         <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-          <div className="text-[11px] text-slate-500">
+          <div className="text-xs text-slate-500">
             <span>Range: </span>
             <strong className="text-slate-800 font-semibold">{presetLabels[selectedPreset]}</strong>
             {selectedPreset !== 'ALL_TIME' && customStart && (
@@ -317,7 +317,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                 ({customStart} → {customEnd || customStart})
               </span>
             )}
-            <span className="text-slate-400 ml-1.5">
+            <span className="text-slate-500 ml-1.5">
               · <strong>{filteredCount}</strong> of {totalCount} leads
             </span>
           </div>
@@ -327,7 +327,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
             onClick={() => setShowExportModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer hover:shadow-xs shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-[#E53935]" />
+            <Download className="w-3.5 h-3.5 text-brand" />
             <span>Export Data</span>
           </button>
         </div>
@@ -339,17 +339,17 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
           <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between p-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0F1115] text-[#E53935] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#0F1115] text-brand flex items-center justify-center">
                   <FileSpreadsheet className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">Export Command Center Data</h3>
-                  <p className="text-[11px] text-slate-500">Generate complete CSV report with custom date filtering</p>
+                  <p className="text-xs text-slate-500">Generate complete CSV report with custom date filtering</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowExportModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200 cursor-pointer"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-600 hover:bg-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -368,11 +368,11 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                     <div className="text-xs font-bold text-slate-900 group-hover:text-black">
                       Export Current View ({presetLabels[selectedPreset]})
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       Exports leads matching current dates ({customStart || 'All'} to {customEnd || 'Present'})
                     </div>
                   </div>
-                  <Download className="w-4 h-4 text-slate-400 group-hover:text-[#E53935]" />
+                  <Download className="w-4 h-4 text-slate-500 group-hover:text-brand" />
                 </button>
               </div>
 
@@ -388,38 +388,38 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                     <div className="text-xs font-bold text-slate-900 group-hover:text-black">
                       Export All Lifetime Company Leads
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       Complete CRM ledger with all stages, pricing history, and decision-maker contact details.
                     </div>
                   </div>
-                  <Download className="w-4 h-4 text-slate-400 group-hover:text-[#E53935]" />
+                  <Download className="w-4 h-4 text-slate-500 group-hover:text-brand" />
                 </button>
               </div>
 
               {/* Custom Date Range Specific Export Section */}
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/90 space-y-3">
                 <span className="text-xs font-bold text-slate-900 block flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#E53935]" />
+                  <Calendar className="w-3.5 h-3.5 text-brand" />
                   3. Export Specific Custom Date Range
                 </span>
                 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">From Date</label>
+                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">From Date</label>
                     <input
                       type="date"
                       value={customStart}
                       onChange={(e) => setCustomStart(e.target.value)}
-                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-[#E53935]"
+                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">To Date</label>
+                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">To Date</label>
                     <input
                       type="date"
                       value={customEnd}
                       onChange={(e) => setCustomEnd(e.target.value)}
-                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-[#E53935]"
+                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -427,7 +427,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                 <button
                   disabled={!customStart || !customEnd}
                   onClick={() => handleExportData('CUSTOM_RANGE', customStart, customEnd)}
-                  className="w-full py-2 bg-[#E53935] hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs flex items-center justify-center gap-1.5"
+                  className="w-full py-2 bg-brand hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Custom Date Range CSV</span>

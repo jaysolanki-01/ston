@@ -1,5 +1,5 @@
 {
-  "name": "Sarvopaya Sales CRM",
+  "name": "STON Sales CRM",
   "description": "Minimal, high-performance sales operating system and CRM with role-based access control, pipeline tracking, international timezone support, and team analytics.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

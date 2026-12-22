@@ -63,7 +63,7 @@ export const LeadQuickActionBar: React.FC<LeadQuickActionBarProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0F1115] hover:bg-black transition-colors cursor-pointer shadow-2xs"
           title="Log communication outcome immediately"
         >
-          <FileText className="w-3.5 h-3.5 text-[#E53935]" />
+          <FileText className="w-3.5 h-3.5 text-brand" />
           <span>Quick Log</span>
         </button>
 
@@ -118,7 +118,7 @@ export const LeadQuickActionBar: React.FC<LeadQuickActionBarProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors"
           title="Open in Google Maps"
         >
-          <MapPin className="w-3.5 h-3.5 text-[#E53935]" />
+          <MapPin className="w-3.5 h-3.5 text-brand" />
           <span>Map</span>
         </a>
 

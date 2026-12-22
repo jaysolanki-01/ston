@@ -80,7 +80,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#E53935] uppercase tracking-wider mb-0.5">My Workspace</p>
+          <p className="text-xs font-semibold text-brand uppercase tracking-wider mb-0.5">My Workspace</p>
           <h1 className="page-title text-xl">Good morning, {userName}</h1>
           <p className="page-description">Your leads, follow-ups and meetings — all in one place.</p>
         </div>
@@ -90,7 +90,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
             Morning Brief
           </button>
           <button onClick={onAddLead} className="btn btn-dark btn-md">
-            <Plus className="w-4 h-4 text-[#E53935]" />
+            <Plus className="w-4 h-4 text-brand" />
             Add Lead
           </button>
           <button onClick={onScheduleFollowUp} className="btn btn-secondary btn-md">
@@ -148,22 +148,22 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
           </div>
           <div className="space-y-2">
             {todayFollowUps.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">All caught up — no follow-ups due today.</p>
+              <p className="text-xs text-slate-500 py-6 text-center">All caught up — no follow-ups due today.</p>
             ) : (
               todayFollowUps.map((fu) => (
                 <div key={fu.id} onClick={() => onSelectLead(fu.leadId)}
                   className="p-3 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors cursor-pointer flex items-center justify-between gap-3">
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="badge badge-dark text-[10px] px-1.5 py-0.5">{fu.action}</span>
+                      <span className="badge badge-dark text-xs px-1.5 py-0.5">{fu.action}</span>
                       <span className="text-xs font-semibold text-slate-900 truncate">{fu.leadCompany}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">{fu.notes || fu.leadName}</p>
+                    <p className="text-xs text-slate-500 truncate">{fu.notes || fu.leadName}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-mono text-xs font-semibold text-amber-700">{fu.dueTime}</span>
                     <button onClick={(e) => { e.stopPropagation(); completeFollowUp(fu.id, 'Completed via dashboard'); }}
-                      className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600 text-slate-400 transition-colors cursor-pointer">
+                      className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600 text-slate-500 transition-colors cursor-pointer">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -183,14 +183,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
           </div>
           <div className="space-y-2">
             {todayMeetings.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">No meetings today. Good time for prospecting!</p>
+              <p className="text-xs text-slate-500 py-6 text-center">No meetings today. Good time for prospecting!</p>
             ) : (
               todayMeetings.map((m) => (
                 <div key={m.id} onClick={() => onSelectLead(m.leadId)}
                   className="p-3 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors cursor-pointer flex items-center justify-between gap-3">
                   <div className="space-y-0.5 min-w-0">
                     <div className="text-xs font-semibold text-slate-900 truncate">{m.title}</div>
-                    <div className="text-[11px] text-slate-500">{m.leadCompany}</div>
+                    <div className="text-xs text-slate-500">{m.leadCompany}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-mono text-xs font-semibold text-blue-600">{m.time}</span>

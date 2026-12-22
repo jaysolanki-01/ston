@@ -209,7 +209,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-slate-50/50 rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#E53935]/10 text-[#E53935] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-bold">
               <Building className="w-5 h-5" />
             </div>
             <div>
@@ -219,7 +219,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -242,7 +242,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
             onClick={() => setActiveTab('basic')}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'basic'
-                ? 'border-[#E53935] text-[#E53935]'
+                ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -253,7 +253,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
             onClick={() => setActiveTab('qualification')}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'qualification'
-                ? 'border-[#E53935] text-[#E53935]'
+                ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -264,7 +264,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
             onClick={() => setActiveTab('sales')}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'sales'
-                ? 'border-[#E53935] text-[#E53935]'
+                ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -279,10 +279,10 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Company Name <span className="text-[#E53935]">*</span>
+                    Company Name <span className="text-brand">*</span>
                   </label>
                   <div className="relative">
-                    <Building className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                    <Building className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
                     <input
                       type="text"
                       required
@@ -290,17 +290,17 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       onChange={(e) => setCompany(e.target.value)}
                       onBlur={handleContactBlur}
                       placeholder="e.g. Reliance Retail / BlueWave Inc."
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Primary Contact Person <span className="text-[#E53935]">*</span>
+                    Primary Contact Person <span className="text-brand">*</span>
                   </label>
                   <div className="relative">
-                    <UserIcon className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                    <UserIcon className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
                     <input
                       type="text"
                       required
@@ -311,7 +311,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       }}
                       onBlur={handleContactBlur}
                       placeholder="e.g. Vikram Singhania"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                 </div>
@@ -320,10 +320,10 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Phone Number <span className="text-[#E53935]">*</span>
+                    Phone Number <span className="text-brand">*</span>
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                    <Phone className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
                     <input
                       type="text"
                       required
@@ -331,7 +331,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       onChange={(e) => setPhone(e.target.value)}
                       onBlur={handleContactBlur}
                       placeholder="+91 98200 00000"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                 </div>
@@ -345,7 +345,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="Defaults to Phone"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                 </div>
 
@@ -354,14 +354,14 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                    <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       onBlur={handleContactBlur}
                       placeholder="contact@company.com"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                 </div>
@@ -373,25 +373,25 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     Company Website
                   </label>
                   <div className="relative">
-                    <Globe className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                    <Globe className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
                     <input
                       type="text"
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
                       placeholder="https://company.com"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935]"
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Lead Source <span className="text-[#E53935]">*</span>
+                    Lead Source <span className="text-brand">*</span>
                   </label>
                   <select
                     value={source}
                     onChange={(e) => setSource(e.target.value as LeadSource)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E53935]/20 focus:border-[#E53935] bg-white"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand bg-white"
                   >
                     {[
                       'Website',
@@ -419,13 +419,13 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
               {/* Geographic & International Timezone Section */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#E53935]" />
+                  <MapPin className="w-3.5 h-3.5 text-brand" />
                   <span>Location & Client Timezone</span>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Country</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Country</label>
                     <select
                       value={country}
                       onChange={(e) => handleCountryChange(e.target.value)}
@@ -443,7 +443,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">State / Province</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
                     <input
                       type="text"
                       value={state}
@@ -454,7 +454,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">City</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">City</label>
                     <input
                       type="text"
                       value={city}
@@ -465,8 +465,8 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Pincode / Postal <span className="text-[#E53935]">*</span>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Pincode / Postal <span className="text-brand">*</span>
                     </label>
                     <input
                       type="text"
@@ -480,7 +480,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                   <div className="md:col-span-2">
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Full Office Address</label>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Full Office Address</label>
                     <input
                       type="text"
                       value={fullAddress}
@@ -504,7 +504,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Navigation className="w-3.5 h-3.5 text-[#E53935]" />
+                          <Navigation className="w-3.5 h-3.5 text-brand" />
                           <span>Locate on Map</span>
                         </>
                       )}
@@ -519,7 +519,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       <span>GPS Coordinates Pinpointed:</span>
                       <strong className="font-mono">{latitude.toFixed(4)}, {longitude.toFixed(4)}</strong>
                     </div>
-                    <span className="text-[10px] text-emerald-700">Verified via Google Maps API</span>
+                    <span className="text-xs text-emerald-700">Verified via Google Maps API</span>
                   </div>
                 )}
               </div>
@@ -636,7 +636,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Initial Price Pitched
                     </label>
                     <input
@@ -648,7 +648,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Discount Concession (₹)
                     </label>
                     <input
@@ -660,7 +660,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Final Net Deal Value
                     </label>
                     <div className="w-full px-3 py-2 text-sm font-mono font-black text-emerald-700 bg-emerald-100/50 border border-emerald-300 rounded-lg">
@@ -702,9 +702,9 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     step="5"
                     value={probability}
                     onChange={(e) => setProbability(Number(e.target.value))}
-                    className="w-full accent-[#E53935] mt-2"
+                    className="w-full accent-brand mt-2"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                  <div className="flex justify-between text-xs text-slate-500 font-mono mt-1">
                     <span>0% (Low)</span>
                     <span>Weighted: ₹{Math.round(Math.max(0, initialPricePitched - discountOffered) * (probability / 100)).toLocaleString('en-IN')}</span>
                     <span>100% (Certain)</span>
@@ -731,7 +731,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     id="compCheck"
                     checked={competitorInvolved}
                     onChange={(e) => setCompetitorInvolved(e.target.checked)}
-                    className="w-4 h-4 text-[#E53935] rounded-sm accent-[#E53935]"
+                    className="w-4 h-4 text-brand rounded-sm accent-brand"
                   />
                   <label htmlFor="compCheck" className="text-xs font-semibold text-slate-800 cursor-pointer">
                     Competitor Vendor Involved in Evaluation
@@ -758,7 +758,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
 
           {/* Modal Footer */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between shrink-0">
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
+            <div className="text-xs text-slate-500 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Auto-alerts employee email via Firebase Cloud Functions</span>
             </div>
@@ -793,7 +793,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
               ) : (
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-[#E53935] hover:bg-[#D32F2F] rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 text-xs font-bold text-white bg-brand hover:bg-[#D32F2F] rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Save & Open Lead

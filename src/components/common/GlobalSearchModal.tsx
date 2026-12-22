@@ -74,8 +74,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     : leads.slice(0, 5); // Recent suggestions
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-100">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[80vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-100"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div role="dialog" aria-modal="true" aria-label="Search leads" className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[80vh]">
         {/* Search Input Bar */}
         <div className="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50/50">
           <Search className="w-5 h-5 text-slate-500 shrink-0 ml-1" />
@@ -96,9 +99,16 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-mono font-bold text-slate-500 bg-white border border-slate-200 rounded shadow-2xs">
-            ESC
-          </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Close</span>
+            <kbd className="hidden sm:inline-block text-[10px] font-mono font-bold text-slate-500 border-l border-slate-200 pl-1.5">Esc</kbd>
+          </button>
         </div>
 
         {/* Results List */}
@@ -167,7 +177,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
         {/* Footer shortcuts */}
         <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Navigate with mouse or tap</span>
+          <button type="button" onClick={onClose} className="font-semibold text-slate-600 hover:text-ink cursor-pointer">
+            Cancel
+          </button>
           <button
             onClick={() => {
               onClose();

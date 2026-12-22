@@ -98,7 +98,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
         // Info Window with styled Customer Address details
         const infoWindow = new google.maps.InfoWindow({
           content: `
-            <div style="padding: 8px; font-family: 'Plus Jakarta Sans', sans-serif; max-width: 250px; color: #0F172A;">
+            <div style="padding: 8px; font-family: 'Inter Variable', Inter, system-ui, sans-serif; max-width: 250px; color: #0F172A;">
               <div style="font-weight: 800; font-size: 13px; color: #0F172A; margin-bottom: 2px;">${companyName}</div>
               <div style="font-size: 11px; color: #475569; margin-bottom: 6px;">${fullAddress || city}</div>
               <div style="font-size: 10px; font-weight: 700; color: #0878F9; display: flex; gap: 4px;">
@@ -216,7 +216,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
               Pincode / Postal
             </span>
-            <div className="font-mono font-bold text-sm text-slate-900">
+            <div className="tabular-nums font-bold text-sm text-slate-900">
               {postalCode || 'Not Specified'}
             </div>
             <span className="text-xs text-slate-500">Postal delivery code</span>
@@ -264,7 +264,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
           </div>
 
           {latitude && longitude && (
-            <div className="font-mono text-xs text-slate-500">
+            <div className="tabular-nums text-xs text-slate-500">
               GPS: {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
             </div>
           )}

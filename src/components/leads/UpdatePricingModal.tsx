@@ -79,7 +79,7 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
                   required
                   value={newAmount}
                   onChange={(e) => setNewAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm font-mono font-bold border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm tabular-nums font-bold border border-slate-300 rounded-lg bg-white"
                 />
               </div>
 
@@ -91,7 +91,7 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
                   type="number"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm tabular-nums border border-slate-300 rounded-lg bg-white"
                 />
               </div>
             </div>
@@ -102,7 +102,7 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
               </span>
               <span className="font-semibold text-slate-700">
                 New Net Deal Value:{' '}
-                <strong className="text-emerald-700 font-mono text-sm">
+                <strong className="text-emerald-700 tabular-nums text-sm">
                   {formatCurrency(netDealValue, lead.currency)}
                 </strong>
               </span>
@@ -144,7 +144,7 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
                     {leadPricingEntries.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50">
                         <td className="px-3 py-1.5 text-slate-500">{formatDate(p.createdAt)}</td>
-                        <td className="px-3 py-1.5 font-mono font-bold text-slate-800">
+                        <td className="px-3 py-1.5 tabular-nums font-bold text-slate-800">
                           {formatCurrency(p.amount, p.currency)}
                         </td>
                         <td className="px-3 py-1.5 text-slate-600">

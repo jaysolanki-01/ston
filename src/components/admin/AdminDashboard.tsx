@@ -168,22 +168,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="bg-[#0F1115] text-white p-3.5 rounded-xl border border-slate-700 shadow-xl text-xs space-y-1.5 min-w-[200px]">
           <div className="flex items-center justify-between border-b border-slate-700 pb-1">
             <span className="font-bold text-sm text-white">{label}</span>
-            <span className="text-xs text-slate-500 font-mono">({data.role})</span>
+            <span className="text-xs text-slate-500 tabular-nums">({data.role})</span>
           </div>
 
           <div className="flex items-center justify-between pt-0.5">
             <span className="text-slate-500">Active Pipeline:</span>
-            <span className="font-mono font-bold text-amber-400">{formatCurrency(data.pipelineValue)}</span>
+            <span className="tabular-nums font-bold text-amber-400">{formatCurrency(data.pipelineValue)}</span>
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-slate-500">Closed Won:</span>
-            <span className="font-mono font-bold text-emerald-400">{formatCurrency(data.wonRevenue)}</span>
+            <span className="tabular-nums font-bold text-emerald-400">{formatCurrency(data.wonRevenue)}</span>
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-800 pt-1">
             <span className="text-slate-500">Win Rate:</span>
-            <span className="font-mono font-black text-brand">{data.winRate}%</span>
+            <span className="tabular-nums font-black text-brand">{data.winRate}%</span>
           </div>
 
           <div className="text-xs text-slate-500 text-right pt-0.5">
@@ -262,11 +262,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <TrendingUp className="w-4 h-4 text-blue-600" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 font-mono tracking-tight">
+          <div className="text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
             {formatCurrency(totalPipelineValue)}
           </div>
           <div className="text-xs text-slate-500">
-            Weighted: <span className="font-semibold text-emerald-700 font-mono">{formatCurrency(weightedPipelineValue)}</span>
+            Weighted: <span className="font-semibold text-emerald-700 tabular-nums">{formatCurrency(weightedPipelineValue)}</span>
           </div>
         </div>
 
@@ -277,7 +277,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-emerald-800 font-mono tracking-tight">
+          <div className="text-2xl font-bold text-emerald-800 tabular-nums tracking-tight">
             {formatCurrency(totalWonRevenue)}
           </div>
           <div className="text-xs text-emerald-700">
@@ -292,11 +292,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <Layers className="w-4 h-4 text-slate-600" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 font-mono tracking-tight">
+          <div className="text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
             {activeOpportunities.length}
           </div>
           <div className="text-xs text-slate-500">
-            Avg: <span className="font-semibold font-mono">{formatCurrency(avgDealValue)}</span>
+            Avg: <span className="font-semibold tabular-nums">{formatCurrency(avgDealValue)}</span>
           </div>
         </div>
 
@@ -307,11 +307,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ArrowUpRight className="w-4 h-4 text-brand" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-brand font-mono tracking-tight">
+          <div className="text-2xl font-bold text-brand tabular-nums tracking-tight">
             {conversionRate}%
           </div>
           <div className="text-xs text-slate-500">
-            Lost: <span className="font-mono">{formatCurrency(totalLostRevenue)}</span>
+            Lost: <span className="tabular-nums">{formatCurrency(totalLostRevenue)}</span>
           </div>
         </div>
       </div>
@@ -371,7 +371,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <YAxis
                   yAxisId="left"
                   orientation="left"
-                  tick={{ fill: '#475569', fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: '#475569', fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   unit="L"
@@ -389,7 +389,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   orientation="right"
                   domain={[0, 100]}
                   unit="%"
-                  tick={{ fill: '#0878F9', fontSize: 11, fontFamily: 'monospace', fontWeight: 700 }}
+                  tick={{ fill: '#0878F9', fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif', fontWeight: 700 }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -447,7 +447,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#475569', fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: '#475569', fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   unit="L"
@@ -497,7 +497,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <YAxis
                   domain={[0, 100]}
                   unit="%"
-                  tick={{ fill: '#475569', fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: '#475569', fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -557,13 +557,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {rep.role}
                     </span>
                   </td>
-                  <td className="font-mono">{rep.activeDeals}</td>
-                  <td className="font-mono font-semibold">{formatCurrency(rep.pipelineValue)}</td>
-                  <td className="font-mono font-semibold text-emerald-700">
+                  <td className="tabular-nums">{rep.activeDeals}</td>
+                  <td className="tabular-nums font-semibold">{formatCurrency(rep.pipelineValue)}</td>
+                  <td className="tabular-nums font-semibold text-emerald-700">
                     {formatCurrency(rep.wonRevenue)} <span className="text-slate-500 font-normal">({rep.wonDeals})</span>
                   </td>
                   <td className="text-right">
-                    <span className={`font-mono font-bold ${
+                    <span className={`tabular-nums font-bold ${
                       rep.winRate >= 70 ? 'text-emerald-700' : rep.winRate >= 40 ? 'text-amber-700' : 'text-red-700'
                     }`}>
                       {rep.winRate}%
@@ -612,7 +612,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div key={item.label} className="stat-card flex-row items-center justify-between">
               <div className="space-y-1">
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{item.label}</span>
-                <div className={`text-2xl font-bold font-mono ${item.valueColor}`}>{item.value}</div>
+                <div className={`text-2xl font-bold tabular-nums ${item.valueColor}`}>{item.value}</div>
                 <p className="text-xs text-slate-500">{item.desc}</p>
               </div>
               <div className={`w-10 h-10 rounded-xl ${item.iconBg} flex items-center justify-center shrink-0`}>
@@ -650,8 +650,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-slate-700">{stg.label}</span>
                   <div className="flex items-center gap-4 text-xs">
-                    <span className="font-mono font-semibold text-slate-700">{formatCurrency(value)}</span>
-                    <span className="text-slate-500 font-mono w-16 text-right">
+                    <span className="tabular-nums font-semibold text-slate-700">{formatCurrency(value)}</span>
+                    <span className="text-slate-500 tabular-nums w-16 text-right">
                       {count} ({percentage}%)
                     </span>
                   </div>

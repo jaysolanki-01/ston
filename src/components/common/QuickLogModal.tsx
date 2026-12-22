@@ -96,7 +96,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-brand bg-red-50 px-2 py-0.5 rounded">
                 1-Click Sales Action
               </span>
-              <span className="text-xs font-mono text-slate-500 font-bold">{formatCurrency(lead.dealValue, lead.currency)}</span>
+              <span className="text-xs tabular-nums text-slate-500 font-bold">{formatCurrency(lead.dealValue, lead.currency)}</span>
             </div>
             <h3 className="text-base font-bold text-slate-900 mt-1">
               Log Interaction with {lead.company}

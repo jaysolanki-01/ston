@@ -259,7 +259,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                         type="date"
                         value={customStart}
                         onChange={(e) => setCustomStart(e.target.value)}
-                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
+                        className="w-full text-xs tabular-nums px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
                       />
                     </div>
                     <div>
@@ -268,7 +268,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                         type="date"
                         value={customEnd}
                         onChange={(e) => setCustomEnd(e.target.value)}
-                        className="w-full text-xs font-mono px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
+                        className="w-full text-xs tabular-nums px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
                       />
                     </div>
                   </div>
@@ -313,7 +313,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
             <span>Range: </span>
             <strong className="text-slate-800 font-semibold">{presetLabels[selectedPreset]}</strong>
             {selectedPreset !== 'ALL_TIME' && customStart && (
-              <span className="font-mono text-slate-600 ml-1">
+              <span className="tabular-nums text-slate-600 ml-1">
                 ({customStart} → {customEnd || customStart})
               </span>
             )}
@@ -410,7 +410,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                       type="date"
                       value={customStart}
                       onChange={(e) => setCustomStart(e.target.value)}
-                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
+                      className="w-full text-xs tabular-nums p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
                     />
                   </div>
                   <div>
@@ -419,7 +419,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                       type="date"
                       value={customEnd}
                       onChange={(e) => setCustomEnd(e.target.value)}
-                      className="w-full text-xs font-mono p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
+                      className="w-full text-xs tabular-nums p-2 border border-slate-300 rounded-lg bg-white outline-none focus:border-brand"
                     />
                   </div>
                 </div>

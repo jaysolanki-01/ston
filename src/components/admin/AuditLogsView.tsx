@@ -33,13 +33,13 @@ export const AuditLogsView: React.FC = () => {
             ) : (
               auditLogs.map((log) => (
                 <tr key={log.id}>
-                  <td className="font-mono text-xs text-slate-500">
+                  <td className="tabular-nums text-xs text-slate-500">
                     {formatDate(log.createdAt)} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </td>
                   <td><span className="badge badge-slate">{log.action}</span></td>
                   <td className="font-semibold text-slate-800">{log.entityName}</td>
-                  <td className="font-mono text-red-600 line-through">{log.oldValue}</td>
-                  <td className="font-mono font-semibold text-emerald-700">{log.newValue}</td>
+                  <td className="tabular-nums text-red-600 line-through">{log.oldValue}</td>
+                  <td className="tabular-nums font-semibold text-emerald-700">{log.newValue}</td>
                   <td className="text-slate-700">{log.userName}</td>
                 </tr>
               ))

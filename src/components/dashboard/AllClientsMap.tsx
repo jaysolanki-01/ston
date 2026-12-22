@@ -184,7 +184,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
         const infoWindow = infoWindowRef.current;
         if (infoWindow) {
           const contentString = `
-            <div style="font-family: system-ui, -apple-system, sans-serif; padding: 12px 14px; max-width: 280px; color: #0f172a;">
+            <div style="font-family: 'Inter Variable', Inter, system-ui, sans-serif; padding: 12px 14px; max-width: 280px; color: #0f172a;">
               <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: ${color.bg}; letter-spacing: 0.05em; margin-bottom: 2px;">
                 ${lead.stage.replace(/_/g, ' ')} · ${lead.city}, ${lead.country}
               </div>
@@ -196,7 +196,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
               </div>
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
                 <span style="font-size: 11px; color: #64748b;">Deal Value:</span>
-                <span style="font-size: 13px; font-weight: 800; color: #0f172a; font-family: monospace;">${formatCurrency(lead.dealValue, lead.currency)}</span>
+                <span style="font-size: 13px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums;">${formatCurrency(lead.dealValue, lead.currency)}</span>
               </div>
               <div style="font-size: 11px; color: #64748b; line-height: 1.4; margin-bottom: 10px;">
                 📍 ${lead.fullAddress || `${lead.city}, ${lead.state}`}
@@ -298,7 +298,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
           <div className="px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs flex items-center gap-2 shadow-2xs">
             <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
             <span className="text-emerald-800 font-medium">Mapped Pipeline:</span>
-            <strong className="text-emerald-950 font-mono font-black">{formatCurrency(totalVolume)}</strong>
+            <strong className="text-emerald-950 tabular-nums font-black">{formatCurrency(totalVolume)}</strong>
           </div>
         </div>
       </div>
@@ -402,7 +402,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: getMarkerColor(selectedLead.stage).bg }}
                   />
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs tabular-nums font-bold uppercase tracking-wider text-slate-500">
                     {selectedLead.stage.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -426,7 +426,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
             <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100 text-xs">
               <div className="p-2 bg-slate-50 rounded-lg">
                 <span className="text-xs text-slate-500 block">Deal Volume</span>
-                <span className="font-mono font-bold text-slate-900">
+                <span className="tabular-nums font-bold text-slate-900">
                   {formatCurrency(selectedLead.dealValue, selectedLead.currency)}
                 </span>
               </div>

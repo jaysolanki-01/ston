@@ -107,7 +107,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Close</span>
-            <kbd className="hidden sm:inline-block text-[10px] font-mono font-bold text-slate-500 border-l border-slate-200 pl-1.5">Esc</kbd>
+            <kbd className="hidden sm:inline-block text-[10px] tabular-nums font-bold text-slate-500 border-l border-slate-200 pl-1.5">Esc</kbd>
           </button>
         </div>
 
@@ -154,14 +154,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       <span>·</span>
                       <span>{lead.city}</span>
                       <span>·</span>
-                      <span className="font-mono text-slate-700">{lead.phone}</span>
+                      <span className="tabular-nums text-slate-700">{lead.phone}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0 flex items-center gap-3">
                   <div>
-                    <div className="font-mono font-bold text-slate-900">
+                    <div className="tabular-nums font-bold text-slate-900">
                       {formatCurrency(lead.dealValue, lead.currency)}
                     </div>
                     <div className="text-xs text-slate-500">

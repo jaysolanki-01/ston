@@ -246,7 +246,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                       )}
 
                       <span className="text-xs text-slate-500">·</span>
-                      <span className="text-xs text-slate-500 font-mono">{timeDisplay}</span>
+                      <span className="text-xs text-slate-500 tabular-nums">{timeDisplay}</span>
                     </div>
 
                     {/* Headline and Description */}

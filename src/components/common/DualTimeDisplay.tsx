@@ -35,7 +35,7 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
 
   if (compact) {
     return (
-      <div className={`inline-flex items-center gap-1.5 text-xs font-mono font-medium ${className}`}>
+      <div className={`inline-flex items-center gap-1.5 text-xs tabular-nums font-medium ${className}`}>
         <Clock className="w-3.5 h-3.5 text-slate-500" />
         {isInternational ? (
           <span className="flex items-center gap-1.5 text-slate-700">
@@ -58,7 +58,7 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
       <div className="flex items-center gap-1.5">
         <span className="w-2 h-2 rounded-full bg-emerald-500" />
         <span className="text-slate-500 font-medium">IST:</span>
-        <span className="font-mono font-bold text-slate-800">{times.ist}</span>
+        <span className="tabular-nums font-bold text-slate-800">{times.ist}</span>
       </div>
 
       {isInternational && (
@@ -66,7 +66,7 @@ export const DualTimeDisplay: React.FC<DualTimeDisplayProps> = ({
           <div className="h-3 w-px bg-slate-200" />
           <div className="flex items-center gap-1.5">
             <span className="text-slate-500 font-medium">{clientCity}:</span>
-            <span className="font-mono font-bold text-slate-800">{times.client}</span>
+            <span className="tabular-nums font-bold text-slate-800">{times.client}</span>
             <span className="text-xs text-slate-500">·</span>
             <span
               className={`text-xs font-bold ${

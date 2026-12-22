@@ -165,7 +165,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 placeholder="400021"
-                className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg font-mono"
+                className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg tabular-nums"
               />
             </div>
             <div>
@@ -213,7 +213,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
                   value={latitude !== undefined ? latitude : ''}
                   onChange={(e) => setLatitude(e.target.value ? parseFloat(e.target.value) : undefined)}
                   placeholder="e.g. 18.9284"
-                  className="w-full px-2.5 py-1 text-xs border border-slate-300 rounded bg-white font-mono"
+                  className="w-full px-2.5 py-1 text-xs border border-slate-300 rounded bg-white tabular-nums"
                 />
               </div>
               <div>
@@ -224,7 +224,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
                   value={longitude !== undefined ? longitude : ''}
                   onChange={(e) => setLongitude(e.target.value ? parseFloat(e.target.value) : undefined)}
                   placeholder="e.g. 72.8223"
-                  className="w-full px-2.5 py-1 text-xs border border-slate-300 rounded bg-white font-mono"
+                  className="w-full px-2.5 py-1 text-xs border border-slate-300 rounded bg-white tabular-nums"
                 />
               </div>
             </div>

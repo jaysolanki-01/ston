@@ -346,7 +346,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             >
               <Search className="w-3.5 h-3.5" />
               <span className="flex-1 text-left">Search leads, clients...</span>
-              <kbd className="text-xs font-mono text-slate-500 bg-white border border-slate-200 rounded px-1">⌘K</kbd>
+              <kbd className="text-xs tabular-nums text-slate-500 bg-white border border-slate-200 rounded px-1">⌘K</kbd>
             </button>
           </div>
 

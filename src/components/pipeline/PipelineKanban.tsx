@@ -82,7 +82,7 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({ onSelectLead, on
       </p>
 
       {/* Board */}
-      <div className="flex gap-3 overflow-x-auto pb-6 pt-1 snap-x snap-mandatory md:snap-none -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="relative flex gap-3 overflow-x-auto pb-6 pt-1 snap-x snap-mandatory md:snap-none -mx-4 px-4 sm:mx-0 sm:px-0">
         {columns.map((col) => {
           const isOver = overStage === col.key && draggedId !== null;
           return (

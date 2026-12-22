@@ -474,7 +474,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       placeholder="e.g. 400021, 94111"
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-mono"
+                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white tabular-nums"
                     />
                   </div>
                 </div>
@@ -518,7 +518,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       <span>GPS Coordinates Pinpointed:</span>
-                      <strong className="font-mono">{latitude.toFixed(4)}, {longitude.toFixed(4)}</strong>
+                      <strong className="tabular-nums">{latitude.toFixed(4)}, {longitude.toFixed(4)}</strong>
                     </div>
                     <span className="text-xs text-emerald-700">Verified via Google Maps API</span>
                   </div>
@@ -591,7 +591,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     type="number"
                     value={estimatedBudget}
                     onChange={(e) => setEstimatedBudget(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono font-bold"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg tabular-nums font-bold"
                   />
                 </div>
 
@@ -644,7 +644,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       type="number"
                       value={initialPricePitched}
                       onChange={(e) => setInitialPricePitched(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white border border-slate-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-lg"
                     />
                   </div>
 
@@ -656,7 +656,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       type="number"
                       value={discountOffered}
                       onChange={(e) => setDiscountOffered(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm font-mono font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm tabular-nums font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"
                     />
                   </div>
 
@@ -664,7 +664,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Final Net Deal Value
                     </label>
-                    <div className="w-full px-3 py-2 text-sm font-mono font-black text-emerald-700 bg-emerald-100/50 border border-emerald-300 rounded-lg">
+                    <div className="w-full px-3 py-2 text-sm tabular-nums font-black text-emerald-700 bg-emerald-100/50 border border-emerald-300 rounded-lg">
                       ₹{Math.max(0, initialPricePitched - discountOffered).toLocaleString('en-IN')}
                     </div>
                   </div>
@@ -705,7 +705,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                     onChange={(e) => setProbability(Number(e.target.value))}
                     className="w-full accent-brand mt-2"
                   />
-                  <div className="flex justify-between text-xs text-slate-500 font-mono mt-1">
+                  <div className="flex justify-between text-xs text-slate-500 tabular-nums mt-1">
                     <span>0% (Low)</span>
                     <span>Weighted: ₹{Math.round(Math.max(0, initialPricePitched - discountOffered) * (probability / 100)).toLocaleString('en-IN')}</span>
                     <span>100% (Certain)</span>

@@ -96,7 +96,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
               <span className="text-xs font-bold text-violet-700 uppercase tracking-wider block">
                 Today&apos;s Meetings
               </span>
-              <div className="text-2xl font-mono font-black text-violet-900 mt-1">{todayMeetings.length}</div>
+              <div className="text-2xl tabular-nums font-black text-violet-900 mt-1">{todayMeetings.length}</div>
               <span className="text-xs text-violet-600">Calendar Demos</span>
             </div>
 
@@ -104,7 +104,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
               <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block">
                 Pending Follow-ups
               </span>
-              <div className="text-2xl font-mono font-black text-amber-900 mt-1">{todayFollowUps.length}</div>
+              <div className="text-2xl tabular-nums font-black text-amber-900 mt-1">{todayFollowUps.length}</div>
               <span className="text-xs text-amber-600">Client Check-ins</span>
             </div>
 
@@ -112,7 +112,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
               <span className="text-xs font-bold text-red-700 uppercase tracking-wider block">
                 High Priority Deals
               </span>
-              <div className="text-2xl font-mono font-black text-red-900 mt-1">{urgentLeads.length}</div>
+              <div className="text-2xl tabular-nums font-black text-red-900 mt-1">{urgentLeads.length}</div>
               <span className="text-xs text-red-600">Active Opportunities</span>
             </div>
           </div>
@@ -156,7 +156,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
                   type="email"
                   value={targetEmail}
                   onChange={(e) => setTargetEmail(e.target.value)}
-                  className="w-full text-xs font-mono px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:border-brand"
+                  className="w-full text-xs tabular-nums px-3 py-2 bg-white border border-slate-300 rounded-lg outline-none focus:border-brand"
                   placeholder="name@sarvopaya.com"
                 />
               </div>

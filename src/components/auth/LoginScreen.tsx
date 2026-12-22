@@ -147,7 +147,7 @@ export const LoginScreen: React.FC = () => {
                   <input id="login-password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="input pl-9 pr-10 font-mono" />
+                    className="input pl-9 pr-10 tabular-nums" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-700">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

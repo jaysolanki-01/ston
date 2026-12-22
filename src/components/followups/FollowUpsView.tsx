@@ -112,7 +112,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
                     fu.priority === 'URGENT' ? 'badge-red' :
                     fu.priority === 'HIGH' ? 'badge-amber' : 'badge-slate'
                   }`}>{fu.priority}</span>
-                  <span className="text-xs font-mono text-slate-500">
+                  <span className="text-xs tabular-nums text-slate-500">
                     Due: {formatDate(fu.dueDate)} · {fu.dueTime}
                   </span>
                 </div>

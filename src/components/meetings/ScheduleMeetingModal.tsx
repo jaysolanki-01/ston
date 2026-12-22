@@ -148,7 +148,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                 required
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-200 focus:border-violet-600 outline-none font-mono"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-200 focus:border-violet-600 outline-none tabular-nums"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
 
               <div className="flex flex-col justify-end bg-white p-2 rounded-md border border-violet-100">
                 <span className="text-xs text-slate-500">Client Current Local Time:</span>
-                <span className="font-mono font-bold text-slate-900 text-xs">
+                <span className="tabular-nums font-bold text-slate-900 text-xs">
                   {getCurrentTimeInZone(clientTimezone)}
                 </span>
               </div>
@@ -207,7 +207,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
               <select
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-mono"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white tabular-nums"
               >
                 <option value={15}>15 Minutes (Quick Sync)</option>
                 <option value={30}>30 Minutes</option>
@@ -234,7 +234,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
                   <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
                 </button>
               </div>
-              <div className="font-mono text-xs text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200 truncate">
+              <div className="tabular-nums text-xs text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200 truncate">
                 {fullMeetUrl}
               </div>
             </div>

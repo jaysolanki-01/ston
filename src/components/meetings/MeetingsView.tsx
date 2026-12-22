@@ -143,7 +143,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
 
                 <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
                   <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span className="font-mono">{formatDate(m.date)} · {m.time} · {m.durationMinutes}m</span>
+                  <span className="tabular-nums">{formatDate(m.date)} · {m.time} · {m.durationMinutes}m</span>
                 </div>
 
                 {m.googleMeetUrl && (

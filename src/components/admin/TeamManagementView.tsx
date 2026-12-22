@@ -451,7 +451,7 @@ export const TeamManagementView: React.FC = () => {
                         </span>
                         <div className="flex items-center gap-1.5">
                           <Mail className="w-3.5 h-3.5 text-slate-500" />
-                          <span className="font-mono font-bold text-slate-900 select-all">{u.email}</span>
+                          <span className="font-bold text-slate-900 select-all">{u.email}</span>
                         </div>
                       </div>
 
@@ -489,13 +489,13 @@ export const TeamManagementView: React.FC = () => {
                     <span className="text-xs uppercase font-bold text-slate-500 block">
                       {u.role === 'ADMIN' ? 'Company Pipeline' : 'Assigned Pipeline'}
                     </span>
-                    <span className="font-mono font-bold text-slate-900">{formatCurrency(repPipeline)}</span>
+                    <span className="tabular-nums font-bold text-slate-900">{formatCurrency(repPipeline)}</span>
                   </div>
                   <div className="p-2.5 bg-emerald-50 rounded-xl">
                     <span className="text-xs uppercase font-bold text-emerald-800 block">
                       {u.role === 'ADMIN' ? 'Total Won' : 'Rep Won Deals'}
                     </span>
-                    <span className="font-mono font-bold text-emerald-800">{formatCurrency(repWonRev)}</span>
+                    <span className="tabular-nums font-bold text-emerald-800">{formatCurrency(repWonRev)}</span>
                   </div>
                 </div>
               </div>
@@ -531,11 +531,11 @@ export const TeamManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="label-sm">Login Email <span className="text-red-500">*</span></label>
-                  <input type="email" required value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="input font-mono" />
+                  <input type="email" required value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="input tabular-nums" />
                 </div>
                 <div>
                   <label className="label-sm">New password <span className="font-normal text-slate-500">(leave blank to keep current)</span></label>
-                  <input type="password" autoComplete="new-password" value={editPassword} onChange={(e) => setEditPassword(e.target.value)} placeholder="8+ chars, letters & numbers" className="input font-mono" />
+                  <input type="password" autoComplete="new-password" value={editPassword} onChange={(e) => setEditPassword(e.target.value)} placeholder="8+ chars, letters & numbers" className="input tabular-nums" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -585,7 +585,7 @@ export const TeamManagementView: React.FC = () => {
                 </div>
                 <div>
                   <label className="label-sm">Corporate Email * <span className="text-slate-500">(login identifier)</span></label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="karan@sarvopaya.com" className="input font-mono" />
+                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="karan@sarvopaya.com" className="input tabular-nums" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -594,7 +594,7 @@ export const TeamManagementView: React.FC = () => {
                   </div>
                   <div>
                     <label className="label-sm">Initial password <span className="font-normal text-slate-500">(blank = auto-generate)</span></label>
-                    <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Auto-generated if empty" className="input font-mono" />
+                    <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Auto-generated if empty" className="input tabular-nums" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">

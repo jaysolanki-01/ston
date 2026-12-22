@@ -220,12 +220,12 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
           {/* Deal Value Box */}
           <div className="flex md:flex-col items-baseline md:items-end justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl shrink-0">
             <span className="text-xs uppercase font-bold text-slate-500">Pipeline Deal Value</span>
-            <div className="font-mono font-black text-2xl text-slate-900">
+            <div className="tabular-nums font-black text-2xl text-slate-900">
               {formatCurrency(lead.dealValue, lead.currency)}
             </div>
             <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
               <span>Weighted ({lead.probability}%):</span>
-              <span className="font-mono font-bold text-emerald-700">
+              <span className="tabular-nums font-bold text-emerald-700">
                 {formatCurrency(lead.expectedRevenue ?? 0, lead.currency)}
               </span>
             </div>
@@ -244,7 +244,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                   Scheduled Next Action
                 </span>
                 {lead.nextFollowUpDate && (
-                  <span className="text-xs font-mono font-bold text-amber-950 flex items-center gap-1">
+                  <span className="text-xs tabular-nums font-bold text-amber-950 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-amber-700" />
                     <span>Due: {lead.nextFollowUpDate} {lead.nextFollowUpTime || '11:00'}</span>
                   </span>
@@ -371,7 +371,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
                   <span className="text-slate-500 block text-xs uppercase font-bold">Estimated Budget</span>
-                  <span className="font-mono font-bold text-slate-900">
+                  <span className="tabular-nums font-bold text-slate-900">
                     {formatCurrency(lead.estimatedBudget, lead.currency)}
                   </span>
                 </div>
@@ -390,28 +390,28 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg">
                   <span className="text-slate-500 text-xs uppercase font-bold">Initial Pitch</span>
-                  <div className="font-mono font-bold text-slate-700">
+                  <div className="tabular-nums font-bold text-slate-700">
                     {formatCurrency(lead.initialPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
                   <span className="text-slate-500 text-xs uppercase font-bold">Latest Pitch</span>
-                  <div className="font-mono font-bold text-slate-900">
+                  <div className="tabular-nums font-bold text-slate-900">
                     {formatCurrency(lead.latestPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
                   <span className="text-slate-500 text-xs uppercase font-bold">Concession / Discount</span>
-                  <div className="font-mono font-bold text-red-600">
+                  <div className="tabular-nums font-bold text-red-600">
                     {lead.discountOffered ? formatCurrency(lead.discountOffered, lead.currency) : '0'} ({lead.discountPercentage}%)
                   </div>
                 </div>
 
                 <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
                   <span className="text-emerald-800 text-xs uppercase font-bold">Current Net Value</span>
-                  <div className="font-mono font-black text-emerald-800 text-sm">
+                  <div className="tabular-nums font-black text-emerald-800 text-sm">
                     {formatCurrency(lead.dealValue, lead.currency)}
                   </div>
                 </div>
@@ -552,7 +552,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 hover:border-slate-300 transition-colors">
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-white border border-slate-200 text-slate-700">
+                        <span className="px-1.5 py-0.5 rounded text-xs tabular-nums bg-white border border-slate-200 text-slate-700">
                           {act.type}
                         </span>
                         {act.title}
@@ -603,13 +603,13 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 {leadPricing.map((pr) => (
                   <tr key={pr.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 text-slate-500">{formatDate(pr.createdAt)}</td>
-                    <td className="px-4 py-3 font-mono font-bold text-slate-800">
+                    <td className="px-4 py-3 tabular-nums font-bold text-slate-800">
                       {formatCurrency(pr.amount, pr.currency)}
                     </td>
-                    <td className="px-4 py-3 text-red-600 font-mono">
+                    <td className="px-4 py-3 text-red-600 tabular-nums">
                       {pr.discountAmount ? formatCurrency(pr.discountAmount, pr.currency) : '—'}
                     </td>
-                    <td className="px-4 py-3 font-mono font-black text-emerald-700">
+                    <td className="px-4 py-3 tabular-nums font-black text-emerald-700">
                       {formatCurrency(Math.max(0, pr.amount - (pr.discountAmount || 0)), pr.currency)}
                     </td>
                     <td className="px-4 py-3 text-slate-600">{pr.notes || '—'}</td>

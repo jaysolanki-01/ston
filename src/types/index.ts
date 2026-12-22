@@ -12,7 +12,11 @@ export interface User {
   status: UserStatus;
   title: string;
   username: string; // Login handle / ID
-  password?: string; // Encrypted / access password managed by admin
+  passwordHash?: string; // PBKDF2-SHA256, base64
+  passwordSalt?: string; // per-user random salt, base64
+  mustChangePassword?: boolean; // set when an admin issues a temporary password
+  /** @deprecated legacy plaintext from old browser storage; migrated to a hash on load and then removed */
+  password?: string;
   lastLogin?: string;
   approvedBy?: string; // ID of admin who approved access
   approvedAt?: string; // Timestamp of admin authorization

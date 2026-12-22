@@ -36,6 +36,7 @@ export const TeamManagementView: React.FC = () => {
     currentUser,
     isAdmin,
     createUser,
+    resetPassword,
     deleteUser,
     updateUserCredentials,
     approveUser,
@@ -51,7 +52,7 @@ export const TeamManagementView: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('SalesPass@2026');
+  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<UserRole>('SALES_EXECUTIVE');
   const [title, setTitle] = useState('Sales Executive');
@@ -66,26 +67,36 @@ export const TeamManagementView: React.FC = () => {
   const [editTitle, setEditTitle] = useState('');
   const [editStatus, setEditStatus] = useState<UserStatus>('ACTIVE');
 
-  // Password visibility & notifications
-  const [visiblePasswords, setVisiblePasswords] = useState<{ [key: string]: boolean }>({});
+  // Notifications. Passwords are never stored in readable form, so a temporary password is
+  // shown exactly once, here, right after it is issued.
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [issued, setIssued] = useState<{ name: string; email: string; password: string } | null>(null);
+  const [issuedCopied, setIssuedCopied] = useState(false);
 
-  const togglePasswordVisibility = (userId: string) => {
-    setVisiblePasswords((prev) => ({
-      ...prev,
-      [userId]: !prev[userId],
-    }));
-  };
-
-  const handleCopyCredentials = (u: User) => {
-    const credText = `Sarvopaya CRM Login Credentials\nName: ${u.name}\nEmail: ${u.email}\nPassword: ${u.password || 'Sarvopaya@2026'}\nRole: ${u.role === 'ADMIN' ? 'Administrator' : 'Sales Executive'}`;
-    navigator.clipboard.writeText(credText);
+  const handleCopyEmail = (u: User) => {
+    navigator.clipboard.writeText(u.email);
     setCopiedId(u.id);
-    setTimeout(() => setCopiedId(null), 2500);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleCreateUser = (e: React.FormEvent) => {
+  const handleCopyIssued = () => {
+    if (!issued) return;
+    navigator.clipboard.writeText(
+      `STON sign-in\nEmail: ${issued.email}\nTemporary password: ${issued.password}\n(You will be asked to choose a new password at first sign-in.)`
+    );
+    setIssuedCopied(true);
+    setTimeout(() => setIssuedCopied(false), 2000);
+  };
+
+  const handleResetPassword = async (u: User) => {
+    if (!window.confirm(`Issue a new temporary password for ${u.name}? Their current password will stop working.`)) return;
+    const temp = await resetPassword(u.id);
+    if (temp) setIssued({ name: u.name, email: u.email, password: temp });
+  };
+
+  const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
       alert('Official corporate email and employee name are mandatory.');
@@ -98,31 +109,38 @@ export const TeamManagementView: React.FC = () => {
       return;
     }
 
-    const newUser = createUser({
-      name,
-      email: email.trim().toLowerCase(),
-      username: username || email.trim().toLowerCase().split('@')[0],
-      password: password || 'SalesPass@2026',
-      phone: phone || '+91 98000 00000',
-      role,
-      title: title || (role === 'ADMIN' ? 'Sales Manager' : 'Sales Executive'),
-    });
+    let result;
+    try {
+      result = await createUser({
+        name,
+        email: email.trim().toLowerCase(),
+        username: username || email.trim().toLowerCase().split('@')[0],
+        password: password || undefined, // blank = auto-generate a temporary password
+        phone,
+        role,
+        title: title || (role === 'ADMIN' ? 'Sales Manager' : 'Sales Executive'),
+      });
+    } catch (err) {
+      setErrorNotice(err instanceof Error ? err.message : 'Could not create the user.');
+      setTimeout(() => setErrorNotice(null), 6000);
+      return;
+    }
 
-    setSuccessNotice(
-      `Authorized account provisioned for ${newUser.name}. Login Email: "${newUser.email}", Password: "${newUser.password}". Pre-approved by Admin.`
-    );
+    setIssued({
+      name: result.user.name,
+      email: result.user.email,
+      password: result.tempPassword || password,
+    });
+    setSuccessNotice(`Account created for ${result.user.name}. Share the temporary password below — it is shown only once.`);
     setShowAddUserModal(false);
     setName('');
     setEmail('');
     setUsername('');
-    setPassword('SalesPass@2026');
+    setPassword('');
     setPhone('');
     setTitle('Sales Executive');
     setRole('SALES_EXECUTIVE');
 
-    setTimeout(() => {
-      setSuccessNotice(null);
-    }, 7000);
   };
 
   const openEditModal = (u: User) => {
@@ -130,14 +148,14 @@ export const TeamManagementView: React.FC = () => {
     setEditName(u.name);
     setEditEmail(u.email);
     setEditUsername(u.username);
-    setEditPassword(u.password || '');
+    setEditPassword('');
     setEditPhone(u.phone);
     setEditRole(u.role);
     setEditTitle(u.title);
     setEditStatus(u.status);
   };
 
-  const handleUpdateUser = (e: React.FormEvent) => {
+  const handleUpdateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUser) return;
 
@@ -146,17 +164,22 @@ export const TeamManagementView: React.FC = () => {
       return;
     }
 
-    updateUserCredentials(editingUser.id, {
+    const res = await updateUserCredentials(editingUser.id, {
       name: editName,
       email: editEmail.trim().toLowerCase(),
       username: editUsername,
-      password: editPassword,
+      password: editPassword || undefined, // blank = keep current password
       phone: editPhone,
       role: editRole,
       title: editTitle,
       status: editStatus,
     });
 
+    if (!res.success) {
+      setErrorNotice(res.error || 'Could not update the user.');
+      setTimeout(() => setErrorNotice(null), 6000);
+      return;
+    }
     setSuccessNotice(`Credentials & authorization updated for ${editName}.`);
     setEditingUser(null);
 
@@ -221,6 +244,26 @@ export const TeamManagementView: React.FC = () => {
           )}
         </button>
       </div>
+
+      {errorNotice && (
+        <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-800 font-semibold">
+          {errorNotice}
+        </div>
+      )}
+
+      {issued && (
+        <div role="alert" className="p-4 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
+          <div className="text-sm font-bold text-amber-900">Temporary password for {issued.name} — shown only once</div>
+          <div className="flex flex-wrap items-center gap-3">
+            <code className="px-3 py-1.5 rounded-lg bg-white border border-amber-200 font-mono text-sm font-bold text-ink select-all">{issued.password}</code>
+            <button type="button" onClick={handleCopyIssued} className="btn btn-secondary btn-sm">
+              {issuedCopied ? 'Copied' : 'Copy sign-in details'}
+            </button>
+            <button type="button" onClick={() => setIssued(null)} className="btn btn-primary btn-sm">I have shared it — dismiss</button>
+          </div>
+          <p className="text-xs text-amber-900">Passwords are stored as one-way hashes and cannot be viewed again. {issued.name.split(' ')[0]} must choose a new password at first sign-in.</p>
+        </div>
+      )}
 
       {successNotice && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center gap-2 animate-in fade-in">
@@ -307,7 +350,6 @@ export const TeamManagementView: React.FC = () => {
               .filter((l) => l.stage !== 'WON' && l.stage !== 'LOST')
               .reduce((acc, l) => acc + (l.dealValue || 0), 0);
             const repWonRev = repWon.reduce((acc, l) => acc + (l.dealValue || 0), 0);
-            const isPassVisible = !!visiblePasswords[u.id];
 
             return (
               <div
@@ -381,12 +423,12 @@ export const TeamManagementView: React.FC = () => {
                     <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/70">
                       <span className="font-bold text-slate-700 flex items-center gap-1.5">
                         <Key className="w-3.5 h-3.5 text-brand" />
-                        Official Login Credentials
+                        Sign-in account
                       </span>
                       <button
-                        onClick={() => handleCopyCredentials(u)}
+                        onClick={() => handleCopyEmail(u)}
                         className="text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 cursor-pointer"
-                        title="Copy credentials text"
+                        title="Copy login email"
                       >
                         {copiedId === u.id ? (
                           <>
@@ -396,7 +438,7 @@ export const TeamManagementView: React.FC = () => {
                         ) : (
                           <>
                             <Copy className="w-3 h-3" />
-                            <span>Copy</span>
+                            <span>Copy email</span>
                           </>
                         )}
                       </button>
@@ -414,21 +456,22 @@ export const TeamManagementView: React.FC = () => {
                       </div>
 
                       <div className="pt-1">
-                        <span className="text-xs text-slate-500 font-bold uppercase block flex items-center justify-between">
-                          <span>Password</span>
-                          <button
-                            type="button"
-                            onClick={() => togglePasswordVisibility(u.id)}
-                            className="text-slate-500 hover:text-slate-700"
-                          >
-                            {isPassVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                          </button>
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 text-slate-500" />
-                          <span className="font-mono font-semibold text-slate-800">
-                            {isPassVisible ? u.password || 'Sarvopaya@2026' : '••••••••••••'}
+                        <span className="text-xs text-slate-500 font-bold uppercase block">Password</span>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="flex items-center gap-1.5 text-slate-700">
+                            <Lock className="w-3.5 h-3.5 text-slate-500" />
+                            <span className="font-semibold">Set (hidden)</span>
+                            {u.mustChangePassword && <span className="text-xs text-amber-700 font-semibold">· change pending</span>}
                           </span>
+                          {u.id !== currentUser?.id && (
+                            <button
+                              type="button"
+                              onClick={() => handleResetPassword(u)}
+                              className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                            >
+                              Reset password
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -491,8 +534,8 @@ export const TeamManagementView: React.FC = () => {
                   <input type="email" required value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="input font-mono" />
                 </div>
                 <div>
-                  <label className="label-sm">Password</label>
-                  <input type="text" required value={editPassword} onChange={(e) => setEditPassword(e.target.value)} className="input font-mono" />
+                  <label className="label-sm">New password <span className="font-normal text-slate-500">(leave blank to keep current)</span></label>
+                  <input type="password" autoComplete="new-password" value={editPassword} onChange={(e) => setEditPassword(e.target.value)} placeholder="8+ chars, letters & numbers" className="input font-mono" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -550,8 +593,8 @@ export const TeamManagementView: React.FC = () => {
                     <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98000 00000" className="input" />
                   </div>
                   <div>
-                    <label className="label-sm">Initial Password *</label>
-                    <input type="text" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="SalesPass@2026" className="input font-mono" />
+                    <label className="label-sm">Initial password <span className="font-normal text-slate-500">(blank = auto-generate)</span></label>
+                    <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Auto-generated if empty" className="input font-mono" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">

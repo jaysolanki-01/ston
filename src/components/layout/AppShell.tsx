@@ -21,12 +21,14 @@ import {
   Info,
   Calendar,
   ChevronRight,
+  KeyRound,
 } from 'lucide-react';
 import { SarvopayaLogo } from '../common/SarvopayaLogo';
 import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
+import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { toHash } from '../../router';
 import { localDateStr } from '../../utils/dates';
 
@@ -77,6 +79,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   const notifRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -259,9 +262,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <div className="text-xs text-slate-500 truncate">{activeUser.email}</div>
                 </div>
 
+                {isAdmin && (
                 <div className="p-1.5">
                   <div className="px-2 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                    Switch User
+                    View as user
                   </div>
                   {users.filter(u => u.status === 'ACTIVE').map(u => (
                     <button
@@ -281,8 +285,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                     </button>
                   ))}
                 </div>
+                )}
 
                 <div className="p-1.5 border-t border-slate-100">
+                  <button
+                    onClick={() => { setShowChangePassword(true); setShowUserMenu(false); }}
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    Change password
+                  </button>
                   <button
                     onClick={() => { logout(); setShowUserMenu(false); }}
                     className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
@@ -482,6 +494,13 @@ export const AppShell: React.FC<AppShellProps> = ({
           {children}
         </main>
       </div>
+
+      {(showChangePassword || currentUser?.mustChangePassword) && (
+        <ChangePasswordModal
+          forced={!!currentUser?.mustChangePassword}
+          onClose={() => setShowChangePassword(false)}
+        />
+      )}
 
       {/* Global Search */}
       <GlobalSearchModal

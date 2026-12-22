@@ -15,17 +15,15 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { SarvopayaLogo } from '../common/SarvopayaLogo';
-import { UserAvatar } from '../common/UserAvatar';
-import { UserRole } from '../../types';
 
 export const LoginScreen: React.FC = () => {
-  const { login, registerAccessRequest, users } = useAuth();
+  const { login, registerAccessRequest } = useAuth();
 
   const [mode, setMode] = useState<'LOGIN' | 'REQUEST_ACCESS'>('LOGIN');
 
   // Login Form State
-  const [email, setEmail] = useState('jay.sarvopaya@gmail.com');
-  const [password, setPassword] = useState('AdminPassword@2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -35,63 +33,55 @@ export const LoginScreen: React.FC = () => {
   const [reqName, setReqName] = useState('');
   const [reqEmail, setReqEmail] = useState('');
   const [reqPhone, setReqPhone] = useState('');
-  const [reqRole, setReqRole] = useState<UserRole>('SALES_EXECUTIVE');
-  const [reqTitle, setReqTitle] = useState('Sales Executive');
+  const [reqTitle, setReqTitle] = useState('');
   const [reqPassword, setReqPassword] = useState('');
+  const [reqPassword2, setReqPassword2] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
     setLoading(true);
-
-    setTimeout(() => {
-      const res = login(email, password);
-      if (!res.success) {
-        setError(res.error || 'Authentication rejected. Email is required and access must be approved.');
-      }
-      setLoading(false);
-    }, 250);
+    const res = await login(email, password);
+    if (!res.success) {
+      setError(res.error || 'Sign-in failed.');
+      setPassword('');
+    }
+    setLoading(false);
   };
 
-  const handleRequestAccess = (e: React.FormEvent) => {
+  const handleRequestAccess = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
 
     if (!reqEmail.trim() || !reqName.trim()) {
-      setError('Official corporate email and full name are required to submit an access request.');
+      setError('Full name and corporate email are required.');
+      return;
+    }
+    if (reqPassword !== reqPassword2) {
+      setError('Passwords do not match.');
       return;
     }
 
-    const res = registerAccessRequest({
+    setLoading(true);
+    const res = await registerAccessRequest({
       name: reqName,
       email: reqEmail,
       phone: reqPhone,
-      role: reqRole,
+      role: 'SALES_EXECUTIVE',
       title: reqTitle,
-      password: reqPassword || 'Sarvopaya@2026',
+      password: reqPassword,
     });
+    setLoading(false);
 
     if (!res.success) {
       setError(res.error || 'Failed to submit request.');
     } else {
-      setSuccessMsg(res.message || 'Access request received! Awaiting Administrator (Jay) approval.');
-      setReqName('');
-      setReqEmail('');
-      setReqPhone('');
-      setReqPassword('');
+      setSuccessMsg(res.message || 'Access request submitted.');
+      setReqName(''); setReqEmail(''); setReqPhone(''); setReqTitle('');
+      setReqPassword(''); setReqPassword2('');
       setMode('LOGIN');
-    }
-  };
-
-  const handleQuickFill = (userId: string) => {
-    const u = users.find((x) => x.id === userId);
-    if (u) {
-      setEmail(u.email);
-      setPassword(u.password || 'Sarvopaya@2026');
-      setError(null);
-      setSuccessMsg(null);
     }
   };
 
@@ -127,13 +117,13 @@ export const LoginScreen: React.FC = () => {
         {/* Form Card */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xl space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800 flex items-start gap-2">
+            <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800 flex items-start gap-2">
               <ShieldAlert className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
           {successMsg && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 flex items-start gap-2">
+            <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800 flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
@@ -142,23 +132,23 @@ export const LoginScreen: React.FC = () => {
           {mode === 'LOGIN' ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="label">Email <span className="text-red-500">*</span></label>
+                <label htmlFor="login-email" className="label">Email <span className="text-red-500">*</span></label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                  <input id="login-email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
                     className="input pl-9" />
                 </div>
               </div>
               <div>
-                <label className="label">Password <span className="text-red-500">*</span></label>
+                <label htmlFor="login-password" className="label">Password <span className="text-red-500">*</span></label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
-                  <input type={showPassword ? 'text' : 'password'} required value={password}
+                  <input id="login-password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
                     className="input pl-9 pr-10 font-mono" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-700">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -186,29 +176,26 @@ export const LoginScreen: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label-sm">Phone</label>
-                  <input type="text" value={reqPhone} onChange={(e) => setReqPhone(e.target.value)} placeholder="+91 98000 00000" className="input" />
-                </div>
-                <div>
-                  <label className="label-sm">Password</label>
-                  <input type="password" value={reqPassword} onChange={(e) => setReqPassword(e.target.value)} placeholder="Min 6 chars" className="input" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label-sm">Role</label>
-                  <select value={reqRole} onChange={(e) => setReqRole(e.target.value as UserRole)} className="select">
-                    <option value="SALES_EXECUTIVE">Sales Executive</option>
-                    <option value="ADMIN">Administrator</option>
-                  </select>
+                  <input type="tel" autoComplete="tel" value={reqPhone} onChange={(e) => setReqPhone(e.target.value)} placeholder="+91 98000 00000" className="input" />
                 </div>
                 <div>
                   <label className="label-sm">Job Title</label>
                   <input type="text" value={reqTitle} onChange={(e) => setReqTitle(e.target.value)} placeholder="Sales Associate" className="input" />
                 </div>
               </div>
-              <button type="submit" className="btn btn-primary btn-lg w-full">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label-sm">Password *</label>
+                  <input type="password" required autoComplete="new-password" minLength={8} value={reqPassword} onChange={(e) => setReqPassword(e.target.value)} placeholder="8+ chars, letters & numbers" className="input" />
+                </div>
+                <div>
+                  <label className="label-sm">Confirm password *</label>
+                  <input type="password" required autoComplete="new-password" value={reqPassword2} onChange={(e) => setReqPassword2(e.target.value)} className="input" />
+                </div>
+              </div>
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                 <UserPlus className="w-4 h-4" />
-                Submit Request
+                {loading ? 'Submitting...' : 'Submit Request'}
               </button>
             </form>
           )}
@@ -219,29 +206,6 @@ export const LoginScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Fill Panel */}
-        <div className="bg-white rounded-xl border border-line p-4 space-y-2 shadow-sm">
-          <p className="text-xs uppercase font-semibold text-slate-500 tracking-wider">Demo Accounts</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {users.filter((u) => u.status === 'ACTIVE').map((u) => (
-              <button key={u.id} type="button" onClick={() => handleQuickFill(u.id)}
-                className="p-2.5 bg-page hover:bg-[#EAF3FF] rounded-lg border border-line text-left transition-colors cursor-pointer group">
-                <div className="flex items-center gap-2 mb-1">
-                  <UserAvatar user={u} size="xs" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-ink group-hover:text-brand transition-colors truncate">{u.name}</span>
-                      <span className={`text-xs font-bold px-1.5 rounded shrink-0 ${u.role === 'ADMIN' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'}`}>
-                        {u.role === 'ADMIN' ? 'Admin' : 'Rep'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-xs font-mono text-slate-500 truncate">{u.email}</div>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

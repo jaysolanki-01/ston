@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CRMDataProvider, useCRMData } from './contexts/CRMDataContext';
 import { AppShell } from './components/layout/AppShell';
@@ -35,6 +35,8 @@ const PageSkeleton: React.FC = () => (
   </div>
 );
 
+const ADMIN_ONLY_VIEWS = ['team', 'integrations', 'audit'];
+
 const CRMAppContent: React.FC = () => {
   const { currentUser, isAdmin, isAuthenticated } = useAuth();
   const { accessibleLeads } = useCRMData();
@@ -45,9 +47,16 @@ const CRMAppContent: React.FC = () => {
   const [showScheduleMeetingModal, setShowScheduleMeetingModal] = useState(false);
   const [showScheduleFollowUpModal, setShowScheduleFollowUpModal] = useState(false);
 
+  // Route guard: admin-only pages are not reachable by URL for non-admins.
+  const blocked = isAuthenticated && !isAdmin && ADMIN_ONLY_VIEWS.includes(route.view);
+  useEffect(() => {
+    if (blocked) navigate('dashboard');
+  }, [blocked, navigate]);
+
   if (!isAuthenticated || !currentUser) {
     return <LoginScreen />;
   }
+  if (blocked) return null;
 
   const currentView = route.view;
   const selectedLeadId = route.leadId;

@@ -27,6 +27,7 @@ import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
+import { toHash } from '../../router';
 
 interface AppShellProps {
   currentView: string;
@@ -63,7 +64,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const { currentUser, isAdmin, users, switchUser, logout } = useAuth();
-  const { unreadCount, notifications, markNotificationRead, accessibleLeads } = useCRMData();
+  const { unreadCount, notifications, markNotificationRead, accessibleLeads, accessibleFollowUps } = useCRMData();
+
+  // Nav badge: pending follow-ups due today or overdue
+  const dueFollowUps = accessibleFollowUps.filter(
+    (f) => f.status === 'PENDING' && f.dueDate <= new Date().toISOString().slice(0, 10)
+  ).length;
+  const badges: Record<string, number> = { followups: dueFollowUps };
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -87,6 +94,19 @@ export const AppShell: React.FC<AppShellProps> = ({
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  // Escape closes open menus
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowNotifications(false);
+        setShowUserMenu(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
   // ⌘K shortcut
@@ -139,6 +159,13 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--bg-page)' }}>
+      <a
+        href="#main-content"
+        onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] btn btn-primary btn-sm"
+      >
+        Skip to content
+      </a>
 
       {/* ═══ DESKTOP SIDEBAR ═══ */}
       <aside
@@ -162,7 +189,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2 pb-2 space-y-4">
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 pb-2 space-y-4">
           {navGroups.map((group) => (
             <div key={group.group}>
               <div
@@ -176,15 +203,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                   const Icon = item.icon;
                   const isActive = currentView === item.id;
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      onClick={() => onNavigate(item.id)}
+                      href={toHash(item.id)}
+                      onClick={(e) => { e.preventDefault(); onNavigate(item.id); }}
+                      aria-current={isActive ? 'page' : undefined}
                       className={`nav-item w-full text-left text-[13px] ${isActive ? 'active' : ''}`}
                       style={isActive ? { paddingLeft: '10px' } : {}}
                     >
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand' : ''}`} />
-                      <span>{item.label}</span>
-                    </button>
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand' : ''}`} aria-hidden="true" />
+                      <span className="flex-1">{item.label}</span>
+                      {badges[item.id] > 0 && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-brand text-white text-xs font-semibold flex items-center justify-center">
+                          {badges[item.id]}
+                        </span>
+                      )}
+                    </a>
                   );
                 })}
               </div>
@@ -197,6 +231,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div ref={userMenuRef} className="relative">
             <button
               onClick={() => setShowUserMenu(!showUserMenu)}
+              aria-label="Account menu"
+              aria-expanded={showUserMenu}
               className="w-full flex items-center gap-2.5 p-2 rounded-lg transition-colors text-left"
               style={{ background: showUserMenu ? 'var(--sidebar-active)' : 'transparent' }}
               onMouseEnter={e => { if (!showUserMenu) (e.currentTarget as HTMLElement).style.background = 'var(--sidebar-hover)'; }}
@@ -270,6 +306,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
               className="md:hidden btn btn-ghost btn-sm p-1.5"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -277,7 +315,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
             {/* Page breadcrumb */}
             <div className="hidden md:flex items-center gap-1.5 text-sm">
-              <span className="text-slate-500 text-xs">Sarvopaya</span>
+              <span className="text-slate-500 text-xs">STON</span>
               <ChevronRight className="w-3 h-3 text-slate-300" />
               <span className="font-semibold text-slate-900 text-sm">{viewMeta.title}</span>
             </div>
@@ -304,6 +342,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {/* Mobile search */}
             <button
               onClick={() => setShowGlobalSearch(true)}
+              aria-label="Search"
               className="sm:hidden btn btn-ghost btn-sm p-1.5"
             >
               <Search className="w-4 h-4" />
@@ -322,6 +361,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
+                aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                aria-expanded={showNotifications}
                 className="btn btn-ghost btn-sm p-1.5 relative"
               >
                 <Bell className="w-4 h-4" />
@@ -436,7 +477,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         {/* Page content */}
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto outline-none">
           {children}
         </main>
       </div>

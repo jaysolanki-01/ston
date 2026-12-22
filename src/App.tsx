@@ -1,150 +1,145 @@
-'use client';
-
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CRMDataProvider, useCRMData } from './contexts/CRMDataContext';
 import { AppShell } from './components/layout/AppShell';
-import { AdminDashboard } from './components/admin/AdminDashboard';
-import { EmployeeDashboard } from './components/employee/EmployeeDashboard';
-import { LeadsListView } from './components/leads/LeadsListView';
-import { LeadDetailsView } from './components/leads/LeadDetailsView';
-import { PipelineKanban } from './components/pipeline/PipelineKanban';
-import { MeetingsView } from './components/meetings/MeetingsView';
-import { FollowUpsView } from './components/followups/FollowUpsView';
-import { TeamManagementView } from './components/admin/TeamManagementView';
-import { AuditLogsView } from './components/admin/AuditLogsView';
-import { IntegrationsSettingsView } from './components/admin/IntegrationsSettingsView';
-import { AddLeadModal } from './components/leads/AddLeadModal';
-import { ScheduleMeetingModal } from './components/meetings/ScheduleMeetingModal';
-import { ScheduleFollowUpModal } from './components/followups/ScheduleFollowUpModal';
 import { LoginScreen } from './components/auth/LoginScreen';
+import { useHashRoute } from './router';
+
+// Route-level code splitting: each view is loaded on first visit.
+const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType<any>>>, key: T) =>
+  lazy(() => loader().then((m) => ({ default: m[key] })));
+
+const AdminDashboard = named(() => import('./components/admin/AdminDashboard'), 'AdminDashboard');
+const EmployeeDashboard = named(() => import('./components/employee/EmployeeDashboard'), 'EmployeeDashboard');
+const LeadsListView = named(() => import('./components/leads/LeadsListView'), 'LeadsListView');
+const LeadDetailsView = named(() => import('./components/leads/LeadDetailsView'), 'LeadDetailsView');
+const PipelineKanban = named(() => import('./components/pipeline/PipelineKanban'), 'PipelineKanban');
+const MeetingsView = named(() => import('./components/meetings/MeetingsView'), 'MeetingsView');
+const FollowUpsView = named(() => import('./components/followups/FollowUpsView'), 'FollowUpsView');
+const TeamManagementView = named(() => import('./components/admin/TeamManagementView'), 'TeamManagementView');
+const AuditLogsView = named(() => import('./components/admin/AuditLogsView'), 'AuditLogsView');
+const IntegrationsSettingsView = named(() => import('./components/admin/IntegrationsSettingsView'), 'IntegrationsSettingsView');
+const AddLeadModal = named(() => import('./components/leads/AddLeadModal'), 'AddLeadModal');
+const ScheduleMeetingModal = named(() => import('./components/meetings/ScheduleMeetingModal'), 'ScheduleMeetingModal');
+const ScheduleFollowUpModal = named(() => import('./components/followups/ScheduleFollowUpModal'), 'ScheduleFollowUpModal');
+
+const PageSkeleton: React.FC = () => (
+  <div className="animate-pulse space-y-4" role="status" aria-label="Loading">
+    <div className="h-7 w-48 rounded-lg bg-slate-200" />
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="h-24 rounded-xl bg-slate-200/70" />
+      ))}
+    </div>
+    <div className="h-72 rounded-xl bg-slate-200/70" />
+  </div>
+);
 
 const CRMAppContent: React.FC = () => {
   const { currentUser, isAdmin, isAuthenticated } = useAuth();
   const { accessibleLeads } = useCRMData();
+  const { route, navigate } = useHashRoute();
 
-  const [currentView, setCurrentView] = useState<string>('dashboard');
-  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
-
-  // If not logged in, render the login credentials screen
-  if (!isAuthenticated || !currentUser) {
-    return <LoginScreen />;
-  }
-
-  // Global Modals
+  // All hooks must run before any early return (Rules of Hooks).
   const [showAddLeadModal, setShowAddLeadModal] = useState(false);
   const [showScheduleMeetingModal, setShowScheduleMeetingModal] = useState(false);
   const [showScheduleFollowUpModal, setShowScheduleFollowUpModal] = useState(false);
 
-  // When clicking a lead to drill down
-  const handleSelectLead = (leadId: string) => {
-    setSelectedLeadId(leadId);
-  };
+  if (!isAuthenticated || !currentUser) {
+    return <LoginScreen />;
+  }
 
-  const handleBackToLeads = () => {
-    setSelectedLeadId(null);
-  };
+  const currentView = route.view;
+  const selectedLeadId = route.leadId;
 
-  const handleLeadCreated = (newLeadId: string) => {
-    setSelectedLeadId(newLeadId);
-  };
+  const handleSelectLead = (leadId: string) => navigate('leads', leadId);
+  const handleBackToLeads = () => navigate('leads');
+  const handleLeadCreated = (newLeadId: string) => navigate('leads', newLeadId);
 
-  // Find a fallback lead for standalone meeting/followup modal triggers
+  // Fallback lead for standalone meeting / follow-up modal triggers
   const defaultLead = accessibleLeads[0];
 
   return (
     <AppShell
       currentView={currentView}
-      onNavigate={(view) => {
-        setCurrentView(view);
-        setSelectedLeadId(null);
-      }}
+      onNavigate={(view) => navigate(view)}
       onOpenAddLead={() => setShowAddLeadModal(true)}
       onSelectLead={handleSelectLead}
     >
-      {/* If a Lead is opened, render the Lead Detail Workspace */}
-      {selectedLeadId ? (
-        <LeadDetailsView leadId={selectedLeadId} onBack={handleBackToLeads} />
-      ) : (
-        <>
-          {currentView === 'dashboard' && (
-            isAdmin ? (
-              <AdminDashboard
-                onSelectLead={handleSelectLead}
-                onOpenPipeline={() => setCurrentView('pipeline')}
-                onOpenTeam={() => setCurrentView('team')}
-              />
-            ) : (
-              <EmployeeDashboard
-                onSelectLead={handleSelectLead}
-                onAddLead={() => setShowAddLeadModal(true)}
-                onScheduleFollowUp={() => setShowScheduleFollowUpModal(true)}
+      <Suspense fallback={<PageSkeleton />}>
+        {selectedLeadId ? (
+          <LeadDetailsView leadId={selectedLeadId} onBack={handleBackToLeads} />
+        ) : (
+          <>
+            {currentView === 'dashboard' &&
+              (isAdmin ? (
+                <AdminDashboard
+                  onSelectLead={handleSelectLead}
+                  onOpenPipeline={() => navigate('pipeline')}
+                  onOpenTeam={() => navigate('team')}
+                />
+              ) : (
+                <EmployeeDashboard
+                  onSelectLead={handleSelectLead}
+                  onAddLead={() => setShowAddLeadModal(true)}
+                  onScheduleFollowUp={() => setShowScheduleFollowUpModal(true)}
+                  onScheduleMeeting={() => setShowScheduleMeetingModal(true)}
+                  onOpenPipeline={() => navigate('pipeline')}
+                />
+              ))}
+
+            {currentView === 'leads' && (
+              <LeadsListView onSelectLead={handleSelectLead} onAddLead={() => setShowAddLeadModal(true)} />
+            )}
+
+            {currentView === 'pipeline' && (
+              <PipelineKanban onSelectLead={handleSelectLead} onAddLead={() => setShowAddLeadModal(true)} />
+            )}
+
+            {currentView === 'meetings' && (
+              <MeetingsView
                 onScheduleMeeting={() => setShowScheduleMeetingModal(true)}
-                onOpenPipeline={() => setCurrentView('pipeline')}
+                onSelectLead={handleSelectLead}
               />
-            )
-          )}
+            )}
 
-          {currentView === 'leads' && (
-            <LeadsListView
-              onSelectLead={handleSelectLead}
-              onAddLead={() => setShowAddLeadModal(true)}
-            />
-          )}
+            {currentView === 'followups' && (
+              <FollowUpsView
+                onScheduleFollowUp={() => setShowScheduleFollowUpModal(true)}
+                onSelectLead={handleSelectLead}
+              />
+            )}
 
-          {currentView === 'pipeline' && (
-            <PipelineKanban
-              onSelectLead={handleSelectLead}
-              onAddLead={() => setShowAddLeadModal(true)}
-            />
-          )}
+            {currentView === 'team' && <TeamManagementView />}
+            {currentView === 'integrations' && <IntegrationsSettingsView />}
+            {currentView === 'audit' && <AuditLogsView />}
+          </>
+        )}
 
-          {currentView === 'meetings' && (
-            <MeetingsView
-              onScheduleMeeting={() => setShowScheduleMeetingModal(true)}
-              onSelectLead={handleSelectLead}
-            />
-          )}
+        {showAddLeadModal && (
+          <AddLeadModal
+            isOpen={showAddLeadModal}
+            onClose={() => setShowAddLeadModal(false)}
+            onLeadCreated={handleLeadCreated}
+          />
+        )}
 
-          {currentView === 'followups' && (
-            <FollowUpsView
-              onScheduleFollowUp={() => setShowScheduleFollowUpModal(true)}
-              onSelectLead={handleSelectLead}
-            />
-          )}
+        {defaultLead && showScheduleMeetingModal && (
+          <ScheduleMeetingModal
+            lead={defaultLead}
+            isOpen={showScheduleMeetingModal}
+            onClose={() => setShowScheduleMeetingModal(false)}
+          />
+        )}
 
-          {currentView === 'team' && <TeamManagementView />}
-
-          {currentView === 'integrations' && <IntegrationsSettingsView />}
-
-          {currentView === 'audit' && <AuditLogsView />}
-        </>
-      )}
-
-      {/* Global Add Lead Modal */}
-      <AddLeadModal
-        isOpen={showAddLeadModal}
-        onClose={() => setShowAddLeadModal(false)}
-        onLeadCreated={handleLeadCreated}
-      />
-
-      {/* Standalone Meeting Modal */}
-      {defaultLead && (
-        <ScheduleMeetingModal
-          lead={defaultLead}
-          isOpen={showScheduleMeetingModal}
-          onClose={() => setShowScheduleMeetingModal(false)}
-        />
-      )}
-
-      {/* Standalone Follow-up Modal */}
-      {defaultLead && (
-        <ScheduleFollowUpModal
-          lead={defaultLead}
-          isOpen={showScheduleFollowUpModal}
-          onClose={() => setShowScheduleFollowUpModal(false)}
-        />
-      )}
+        {defaultLead && showScheduleFollowUpModal && (
+          <ScheduleFollowUpModal
+            lead={defaultLead}
+            isOpen={showScheduleFollowUpModal}
+            onClose={() => setShowScheduleFollowUpModal(false)}
+          />
+        )}
+      </Suspense>
     </AppShell>
   );
 };

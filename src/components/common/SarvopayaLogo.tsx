@@ -76,7 +76,7 @@ export const SarvopayaLogo: React.FC<LogoProps> = ({
   return (
     <img
       src="/logo.webp"
-      alt="Sarvopaya Sales CRM"
+      alt="STON Sales CRM"
       height={logoHeights[size]}
       className={`object-contain select-none ${className}`}
       style={{ height: logoHeights[size], width: 'auto' }}

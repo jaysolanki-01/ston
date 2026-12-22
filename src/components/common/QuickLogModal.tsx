@@ -43,7 +43,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
   if (!isOpen) return null;
 
   // 1-Click Fast Outcome Presets (P1 productivity booster for SDRs/sales reps)
-  const applyPreset = (presetOutcome: 'CONNECTED' | 'LEFT_VOICEMAIL' | 'BUSY' | 'RESCHEDULED', presetText: string, targetStage?: PipelineStage) => {
+  const applyPreset = (presetOutcome: 'CONNECTED' | 'LEFT_VOICEMAIL' | 'BUSY' | 'RESCHEDULED', presetText: string, targetStage?: PipelineStage | '') => {
     setOutcome(presetOutcome);
     setNotes(presetText);
     if (targetStage) {

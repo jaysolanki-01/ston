@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -37,7 +38,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
   const [nextStep, setNextStep] = useState('');
   const [objections, setObjections] = useState('');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateStr();
 
   const todayMeetings = accessibleMeetings.filter((m) => m.date === todayStr);
   const upcomingMeetings = accessibleMeetings.filter((m) => m.date > todayStr);
@@ -53,7 +54,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
   const handleOpenDebrief = (meeting: Meeting) => {
     setSelectedMeetingForDebrief(meeting);
     setSummary(meeting.summary || '');
-    setClientInterest(meeting.clientInterest || 'High');
+    setClientInterest((meeting.clientInterest as 'Low' | 'Medium' | 'High' | 'Very High') || 'High');
     setNextStep(meeting.nextStep || '');
     setObjections(meeting.objections || '');
   };
@@ -81,7 +82,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
           <h2 className="page-title">Meetings</h2>
           <p className="page-description">Google Calendar & Meet integrated scheduling with dual-timezone support.</p>
         </div>
-        <button onClick={onScheduleMeeting} className="btn btn-dark btn-md self-start sm:self-auto">
+        <button onClick={onScheduleMeeting} className="btn btn-primary btn-md self-start sm:self-auto">
           <Plus className="w-4 h-4 text-brand" />
           Schedule Meeting
         </button>

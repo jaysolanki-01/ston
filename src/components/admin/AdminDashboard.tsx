@@ -211,7 +211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setShowMorningBriefModal(true)}
-            className="btn btn-dark btn-sm"
+            className="btn btn-secondary btn-sm"
           >
             <Mail className="w-3.5 h-3.5 text-brand" />
             Morning Brief

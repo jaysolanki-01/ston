@@ -90,7 +90,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
   }
 
   // Strict check if not admin and not owner
-  if (!isAdmin && lead.ownerId !== currentUser.id) {
+  if (!isAdmin && lead.ownerId !== currentUser?.id) {
     return (
       <div className="p-8 text-center bg-white rounded-2xl border border-red-200">
         <ShieldAlert className="w-12 h-12 text-red-500 mx-auto mb-3" />
@@ -226,7 +226,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
               <span>Weighted ({lead.probability}%):</span>
               <span className="font-mono font-bold text-emerald-700">
-                {formatCurrency(lead.expectedRevenue, lead.currency)}
+                {formatCurrency(lead.expectedRevenue ?? 0, lead.currency)}
               </span>
             </div>
           </div>

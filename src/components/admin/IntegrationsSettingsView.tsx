@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState, useEffect } from 'react';
 import {
   Database,
@@ -136,7 +137,7 @@ export const IntegrationsSettingsView: React.FC = () => {
       userId: 'user-priya',
       userName: 'Priya Mehta',
       title: 'Enterprise Solution Architecture & Security Review',
-      date: new Date().toISOString().split('T')[0],
+      date: localDateStr(),
       startTime: '15:30',
       endTime: '16:15',
       meetingType: 'Google Meet',
@@ -165,7 +166,7 @@ export const IntegrationsSettingsView: React.FC = () => {
   const handleTestMorningBrief = () => {
     setIsSimulatingFunction(true);
     const targetUser = currentUser || users[0];
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = localDateStr();
     const todayMeetings = meetings.filter((m) => m.date === todayStr);
     const todayFollowUps = followUps.filter((f) => f.dueDate === todayStr);
     const urgentLeads = accessibleLeads.filter(

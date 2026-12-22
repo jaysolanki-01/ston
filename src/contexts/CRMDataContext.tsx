@@ -8,6 +8,7 @@ import {
   AuditLog,
   Notification,
   PipelineStage,
+  User,
 } from '../types';
 import {
   INITIAL_LEADS,
@@ -70,7 +71,9 @@ interface CRMDataContextType {
 const CRMDataContext = createContext<CRMDataContextType | undefined>(undefined);
 
 export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, isAdmin, users } = useAuth();
+  const { currentUser: authUser, isAdmin, users } = useAuth();
+  // Mutations only run for signed-in users; fall back to a system actor rather than crashing.
+  const currentUser = (authUser ?? { id: 'system', name: 'System', email: '', role: 'SALES_EXECUTIVE' }) as User;
 
   // Load from local storage or mock
   const [leads, setLeads] = useState<Lead[]>(() => {
@@ -143,7 +146,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // If user is ADMIN: accesses according to adminLeadFilter
   // If user is SALES_EXECUTIVE: CAN ONLY ACCESS leads where ownerId === currentUser.id
   const accessibleLeads = leads.filter((lead) => {
-    if (!currentUser) return false;
+    if (!authUser) return false;
     if (isAdmin) {
       if (adminLeadFilter === 'MY_LEADS') {
         return lead.ownerId === currentUser.id;
@@ -158,13 +161,13 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   const accessibleFollowUps = followUps.filter((fu) => {
-    if (!currentUser) return false;
+    if (!authUser) return false;
     if (isAdmin) return true;
     return fu.userId === currentUser.id;
   });
 
   const accessibleMeetings = meetings.filter((m) => {
-    if (!currentUser) return false;
+    if (!authUser) return false;
     if (isAdmin) return true;
     return m.userId === currentUser.id;
   });
@@ -551,7 +554,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
               userId: currentUser.id,
               userName: currentUser.name,
               type: 'FOLLOW_UP',
-              title: `Follow-up Completed: ${(fu as any).actionType ?? (fu as any).action ?? ''}`,
+              title: `Follow-up Completed: ${fu.action}`,
               description: notes || 'Completed as scheduled.',
               createdAt: new Date().toISOString(),
             },

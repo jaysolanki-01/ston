@@ -49,10 +49,9 @@ type AgendaItem =
   | { kind: 'meeting'; id: string; time: string; leadId: string; title: string; company: string; link?: string; type: string }
   | { kind: 'followup'; id: string; time: string; leadId: string; title: string; company: string; phone: string; notes: string };
 
-// Data written by older code paths uses action/time/googleMeetUrl; the types use actionType/startTime/meetLink.
-const fuAction = (f: any): string => f.actionType ?? f.action ?? 'Follow-up';
-const mtTime = (m: any): string => m.startTime ?? m.time ?? '';
-const mtLink = (m: any): string | undefined => m.meetLink ?? m.googleMeetUrl;
+const fuAction = (f: { action: string }): string => f.action || 'Follow-up';
+const mtTime = (m: { time: string }): string => m.time || '';
+const mtLink = (m: { googleMeetUrl?: string }): string | undefined => m.googleMeetUrl;
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 const digits = (s: string) => (s || '').replace(/[^\d+]/g, '');

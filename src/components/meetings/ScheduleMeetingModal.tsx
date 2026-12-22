@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -31,7 +32,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
   const { addMeeting } = useCRMData();
 
   const [title, setTitle] = useState(`Discovery & Requirement Sync — ${lead.company}`);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(localDateStr());
   const [time, setTime] = useState('14:30');
   const [durationMinutes, setDurationMinutes] = useState(45);
   const [clientTimezone, setClientTimezone] = useState(lead.timezone || 'Asia/Kolkata');

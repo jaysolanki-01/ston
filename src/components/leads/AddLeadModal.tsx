@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   X,
@@ -193,7 +194,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
       expectedClosingDate,
       paymentTerms,
       nextAction: 'Call',
-      nextFollowUpDate: new Date().toISOString().split('T')[0],
+      nextFollowUpDate: localDateStr(),
       nextFollowUpTime: '11:00',
     });
 

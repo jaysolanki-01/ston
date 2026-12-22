@@ -63,14 +63,15 @@ export type LeadSource =
   | 'Other';
 
 export type LostReason =
-  | 'Price too high'
-  | 'Competitor chosen'
-  | 'No budget/funding lost'
-  | 'Feature mismatch'
-  | 'Decided not to proceed'
-  | 'Bad timing/postponed'
-  | 'Unresponsive/Ghosted'
-  | 'Poor internal champion'
+  | 'Price Too High'
+  | 'Competitor Selected'
+  | 'No Requirement'
+  | 'Budget Issue'
+  | 'Timing Issue'
+  | 'No Response'
+  | 'Internal Decision'
+  | 'Project Cancelled'
+  | 'Location Issue'
   | 'Other';
 
 export interface PricingEntry {
@@ -86,41 +87,63 @@ export interface PricingEntry {
   createdAt: string;
 }
 
+export type FollowUpAction =
+  | 'Call'
+  | 'WhatsApp'
+  | 'Email'
+  | 'Send Proposal'
+  | 'Send Catalogue'
+  | 'Schedule Meeting'
+  | 'Price Follow-up'
+  | 'Internal Discussion'
+  | 'Other';
+
 export interface FollowUp {
   id: string;
   leadId: string;
+  leadName: string;
   leadCompany: string;
-  leadContact: string;
-  leadPhone: string;
+  leadPhone?: string;
   userId: string;
   userName: string;
+  action: FollowUpAction;
   dueDate: string; // YYYY-MM-DD
   dueTime: string; // HH:mm
-  actionType: 'Call' | 'WhatsApp' | 'Email' | 'Meeting' | 'Review' | 'Payment';
+  priority?: LeadPriority;
   notes: string;
-  status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'COMPLETED' | 'CANCELLED' | 'OVERDUE';
   completedAt?: string;
+  completedNotes?: string;
   createdAt: string;
 }
+
+export type MeetingType = 'Google Meet' | 'Phone Call' | 'Office' | 'Client Location';
 
 export interface Meeting {
   id: string;
   leadId: string;
+  leadName: string;
   leadCompany: string;
-  leadContact: string;
-  leadPhone: string;
+  leadEmail?: string;
   userId: string;
   userName: string;
   title: string;
   date: string; // YYYY-MM-DD
-  startTime: string; // HH:mm
-  endTime: string; // HH:mm
-  meetingType: 'Google Meet' | 'Phone Call' | 'In-Person Client Visit' | 'Office Conference';
-  meetLink?: string;
-  location?: string;
+  time: string; // HH:mm (start, in the rep's timezone)
+  durationMinutes: number;
   clientTimezone?: string;
+  meetingType: MeetingType;
+  googleMeetUrl?: string;
+  location?: string;
+  attendees?: string[];
   notes?: string;
   status: 'Scheduled' | 'Completed' | 'Rescheduled' | 'Cancelled';
+  // Post-meeting debrief
+  summary?: string;
+  clientInterest?: string;
+  nextStep?: string;
+  objections?: string;
+  googleCalendarEventId?: string;
   createdAt: string;
 }
 
@@ -200,6 +223,8 @@ export interface Lead {
   // Pipeline Status
   stage: PipelineStage;
   status: LeadStatus;
+  proposalStatus?: string;
+  quotationStatus?: string;
   probability: number;
   expectedClosingDate?: string;
   paymentTerms?: string;
@@ -226,7 +251,7 @@ export interface Notification {
   userId: string;
   title: string;
   message: string;
-  type: 'FOLLOW_UP' | 'MEETING' | 'APPROVAL' | 'SYSTEM' | 'DEAL_WON';
+  type: 'FOLLOW_UP' | 'MEETING' | 'APPROVAL' | 'SYSTEM' | 'DEAL_WON' | 'ASSIGNMENT' | 'ALERT';
   read: boolean;
   createdAt: string;
 }
@@ -236,8 +261,13 @@ export interface AuditLog {
   userId: string;
   userName: string;
   action: string;
-  entityType: 'LEAD' | 'USER' | 'MEETING' | 'PRICING' | 'AUTH';
+  entityType: 'LEAD' | 'USER' | 'MEETING' | 'PRICING' | 'AUTH' | 'STATUS' | 'ASSIGNMENT';
   entityId: string;
-  details: string;
-  timestamp: string;
+  entityName?: string;
+  oldValue?: string;
+  newValue?: string;
+  details?: string;
+  createdAt: string;
 }
+
+export type ActivityType = Activity['type'];

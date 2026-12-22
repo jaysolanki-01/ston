@@ -190,7 +190,7 @@ export const TeamManagementView: React.FC = () => {
           <p className="page-description">Corporate access control with mandatory email verification.</p>
         </div>
         {isAdmin && (
-          <button onClick={() => setShowAddUserModal(true)} className="btn btn-dark btn-md self-start sm:self-auto">
+          <button onClick={() => setShowAddUserModal(true)} className="btn btn-primary btn-md self-start sm:self-auto">
             <UserPlus className="w-4 h-4 text-brand" />
             Add User
           </button>
@@ -514,7 +514,7 @@ export const TeamManagementView: React.FC = () => {
               </div>
               <div className="modal-footer">
                 <button type="button" onClick={() => setEditingUser(null)} className="btn btn-secondary btn-md">Cancel</button>
-                <button type="submit" className="btn btn-dark btn-md">Save Changes</button>
+                <button type="submit" className="btn btn-primary btn-md">Save Changes</button>
               </div>
             </form>
           </div>
@@ -570,7 +570,7 @@ export const TeamManagementView: React.FC = () => {
               </div>
               <div className="modal-footer">
                 <button type="button" onClick={() => setShowAddUserModal(false)} className="btn btn-secondary btn-md">Cancel</button>
-                <button type="submit" className="btn btn-dark btn-md">
+                <button type="submit" className="btn btn-primary btn-md">
                   <UserPlus className="w-4 h-4" />
                   Authorize User
                 </button>

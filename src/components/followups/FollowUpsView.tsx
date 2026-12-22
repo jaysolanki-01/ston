@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Clock,
@@ -28,7 +29,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
   const [completeNotesModal, setCompleteNotesModal] = useState<FollowUp | null>(null);
   const [outcomeNotes, setOutcomeNotes] = useState('');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateStr();
 
   const todayList = accessibleFollowUps.filter((f) => f.dueDate === todayStr && f.status === 'PENDING');
   const upcomingList = accessibleFollowUps.filter((f) => f.dueDate > todayStr && f.status === 'PENDING');
@@ -63,7 +64,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
           <h2 className="page-title">Follow-Ups</h2>
           <p className="page-description">Track every touchpoint. Never lose a prospect.</p>
         </div>
-        <button onClick={onScheduleFollowUp} className="btn btn-dark btn-md self-start sm:self-auto">
+        <button onClick={onScheduleFollowUp} className="btn btn-primary btn-md self-start sm:self-auto">
           <Plus className="w-4 h-4 text-brand" />
           Add Follow-Up
         </button>
@@ -82,7 +83,7 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
             onClick={() => setActiveTab(tab.id)}
             className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
-                ? tab.danger ? 'border-red-500 text-red-600' : 'border-brand text-brand'
+                ? (tab as { danger?: boolean }).danger ? 'border-red-500 text-red-600' : 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >

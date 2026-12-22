@@ -101,16 +101,16 @@ export class DiscordNotificationService {
    */
   private static getStageColor(stage: PipelineStage): number {
     switch (stage) {
-      case 'CLOSED_WON':
+      case 'WON':
         return 0x10b981; // Vibrant Emerald Green (#10B981)
-      case 'CLOSED_LOST':
+      case 'LOST':
         return 0xef4444; // Crimson Red (#EF4444)
       case 'NEGOTIATION':
         return 0xf59e0b; // Amber (#F59E0B)
-      case 'PROPOSAL':
+      case 'PROPOSAL_SENT':
         return 0x8b5cf6; // Violet (#8B5CF6)
-      case 'DEMO_SCHEDULED':
-      case 'DISCOVERY':
+      case 'MEETING_SCHEDULED':
+      case 'CONTACTED':
         return 0x3b82f6; // Blue (#3B82F6)
       case 'QUALIFIED':
         return 0x06b6d4; // Cyan (#06B6D4)
@@ -195,8 +195,8 @@ export class DiscordNotificationService {
     const newLabel = this.formatStageName(newStage);
     const color = this.getStageColor(newStage);
 
-    const isDealWon = newStage === 'CLOSED_WON';
-    const isDealLost = newStage === 'CLOSED_LOST';
+    const isDealWon = newStage === 'WON';
+    const isDealLost = newStage === 'LOST';
 
     let titleEmoji = '⚡ Lead Status Changed';
     if (isDealWon) titleEmoji = '🎉 🏆 DEAL CLOSED WON!';

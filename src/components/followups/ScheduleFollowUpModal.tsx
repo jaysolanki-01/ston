@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Clock,
@@ -25,7 +26,7 @@ export const ScheduleFollowUpModal: React.FC<ScheduleFollowUpModalProps> = ({
 
   const [action, setAction] = useState<FollowUpAction>('Call');
   const [dueDate, setDueDate] = useState(
-    new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+    localDateStr(new Date(Date.now() + 86400000))
   );
   const [dueTime, setDueTime] = useState('11:00');
   const [priority, setPriority] = useState<LeadPriority>('HIGH');

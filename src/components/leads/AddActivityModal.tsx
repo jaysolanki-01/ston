@@ -48,7 +48,7 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
 
   const handleTypeChange = (selected: ActivityType) => {
     setType(selected);
-    const defaultTitles: Record<ActivityType, string> = {
+    const defaultTitles: Partial<Record<ActivityType, string>> = {
       CALL: 'Phone Conversation with Client',
       WHATSAPP: 'WhatsApp Message Exchange',
       EMAIL: 'Email Communication',

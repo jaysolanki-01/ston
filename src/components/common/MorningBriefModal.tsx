@@ -1,3 +1,4 @@
+import { localDateStr } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Mail,
@@ -35,7 +36,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
 
   if (!isOpen) return null;
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateStr();
   const todayMeetings = accessibleMeetings.filter((m) => m.date === todayStr);
   const todayFollowUps = accessibleFollowUps.filter(
     (f) => f.dueDate === todayStr && f.status === 'PENDING'

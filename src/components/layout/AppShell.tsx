@@ -352,7 +352,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {/* Quick add */}
             <button
               onClick={onOpenAddLead}
-              className="btn btn-dark btn-sm text-xs hidden xs:flex"
+              className="btn btn-primary btn-sm text-xs hidden sm:flex"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Add Lead</span>

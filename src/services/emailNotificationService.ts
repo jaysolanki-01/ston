@@ -14,6 +14,13 @@ import { formatCurrency, formatDate } from '../utils/timezone';
 
 const STORAGE_KEY = 'sarvopaya_cloud_function_mail_queue';
 
+/** End time (HH:mm) derived from start time + duration. */
+function meetingEnd(m: { time: string; durationMinutes: number }): string {
+  const [h, min] = (m.time || '00:00').split(':').map(Number);
+  const total = h * 60 + min + (m.durationMinutes || 30);
+  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 export class EmailNotificationService {
   /**
    * Retrieves current email queue (stored in Firestore / Local Cache)
@@ -167,10 +174,10 @@ Reminder: You have a client meeting scheduled in ${minutesRemaining} minutes.
 Meeting Details:
 - Title: ${meeting.title}
 - Company: ${meeting.leadCompany}
-- Contact Person: ${meeting.leadContact}
-- Time: Today at ${meeting.startTime} (Duration until ${meeting.endTime})
+- Contact Person: ${meeting.leadName}
+- Time: Today at ${meeting.time} (Duration until ${meetingEnd(meeting)})
 - Platform: ${meeting.meetingType}
-- Meeting Link: ${meeting.meetLink || 'Direct client dial: ' + meeting.leadPhone}
+- Meeting Link: ${meeting.googleMeetUrl || 'Direct client dial: ' + (meeting.leadEmail || 'client')}
 
 Preparation Checklist:
 1. Verify audio and camera equipment
@@ -205,22 +212,22 @@ Preparation Checklist:
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #92400e; font-weight: 600;">Client Contact:</td>
-          <td style="padding: 6px 0; color: #451a03;">${meeting.leadContact} (${meeting.leadPhone})</td>
+          <td style="padding: 6px 0; color: #451a03;">${meeting.leadName} (${(meeting.leadEmail || 'client')})</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #92400e; font-weight: 600;">Scheduled Time:</td>
-          <td style="padding: 6px 0; color: #b45309; font-weight: bold; font-family: monospace;">${meeting.startTime} - ${meeting.endTime}</td>
+          <td style="padding: 6px 0; color: #b45309; font-weight: bold; font-family: monospace;">${meeting.time} - ${meetingEnd(meeting)}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #92400e; font-weight: 600;">Meeting Mode:</td>
           <td style="padding: 6px 0; color: #451a03;">${meeting.meetingType}</td>
         </tr>
         ${
-          meeting.meetLink
+          meeting.googleMeetUrl
             ? `
         <tr>
           <td style="padding: 6px 0; color: #92400e; font-weight: 600;">Google Meet:</td>
-          <td style="padding: 6px 0;"><a href="${meeting.meetLink}" style="color: #0284c7; font-weight: bold; text-decoration: underline;">Join Video Conference</a></td>
+          <td style="padding: 6px 0;"><a href="${meeting.googleMeetUrl}" style="color: #0284c7; font-weight: bold; text-decoration: underline;">Join Video Conference</a></td>
         </tr>`
             : ''
         }
@@ -228,7 +235,7 @@ Preparation Checklist:
     </div>
 
     <div style="text-align: center; margin-top: 24px;">
-      <a href="${meeting.meetLink || '#'}" style="display: inline-block; background: #0878F9; color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px;">
+      <a href="${meeting.googleMeetUrl || '#'}" style="display: inline-block; background: #0878F9; color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px;">
         Join Meeting Room Now &rarr;
       </a>
     </div>
@@ -306,7 +313,7 @@ ${
     : todayFollowUps
         .map(
           (f, idx) =>
-            `${idx + 1}. [${f.dueTime}] ${f.action}: ${f.leadCompany} (${f.leadContact} - ${f.leadPhone}) Note: ${f.notes}`
+            `${idx + 1}. [${f.dueTime}] ${f.action}: ${f.leadCompany} (${f.leadName} - ${(f.leadPhone || '—')}) Note: ${f.notes}`
         )
         .join('\n')
 }
@@ -424,7 +431,7 @@ ${appUrl}
             <span style="font-size: 11px; font-weight: bold; color: #b45309; font-family: monospace;">Due: ${f.dueTime}</span>
           </div>
           <div style="font-size: 12px; color: #78350f; margin-top: 3px;">
-            Target: <strong>${f.leadContact}</strong> &middot; <a href="tel:${f.leadPhone}" style="color: #0284c7; text-decoration: none;">${f.leadPhone}</a>
+            Target: <strong>${f.leadName}</strong> &middot; <a href="tel:${(f.leadPhone || '—')}" style="color: #0284c7; text-decoration: none;">${(f.leadPhone || '—')}</a>
           </div>
           <div style="font-size: 11px; color: #92400e; margin-top: 4px; background: #fef3c7; padding: 4px 8px; border-radius: 4px;">
             <strong>Action:</strong> ${f.action} &mdash; <em>${f.notes || 'Routine check-in'}</em>

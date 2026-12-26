@@ -90,7 +90,11 @@ export const SupabaseAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const email = emailInput.trim().toLowerCase();
     const { data, error } = await sb().auth.signInWithPassword({ email, password: pass });
     if (error || !data.user) {
-      if (/too many|rate/i.test(error?.message ?? '')) return { success: false, error: 'Too many attempts. Please wait a minute and try again.' };
+      const msg = error?.message ?? '';
+      if (/too many|rate/i.test(msg)) return { success: false, error: 'Too many attempts. Please wait a minute and try again.' };
+      // Supabase only returns this once the password was right, so it does not reveal whether an account exists.
+      if (/not confirmed/i.test(msg)) return { success: false, error: 'Email not confirmed yet. Ask your Administrator to confirm your account.' };
+      if (/fetch|network|failed to/i.test(msg)) return { success: false, error: 'Cannot reach the server. Check your connection and try again.' };
       return { success: false, error: GENERIC_LOGIN_ERROR };
     }
     const { data: p } = await sb().from('profiles').select('status').eq('id', data.user.id).single();

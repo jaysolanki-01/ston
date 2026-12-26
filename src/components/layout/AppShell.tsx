@@ -11,7 +11,7 @@ import {
   Search,
   Menu,
 } from 'lucide-react';
-import { SarvopayaLogo } from '../common/SarvopayaLogo';
+import { Logo } from '../common/Logo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { NotificationCenter } from './NotificationCenter';
@@ -195,7 +195,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
           <div className="md:hidden">
-            <SarvopayaLogo size="sm" variant="horizontal" />
+            <Logo size="sm" variant="horizontal" />
           </div>
 
           <button

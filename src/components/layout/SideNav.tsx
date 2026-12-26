@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronDown, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, Plus, X } from 'lucide-react';
-import { SarvopayaLogo } from '../common/SarvopayaLogo';
+import { Logo } from '../common/Logo';
 import { UserAvatar } from '../common/UserAvatar';
 import { toHash } from '../../router';
 import { User } from '../../types';
@@ -53,9 +53,9 @@ export const SideNav: React.FC<SideNavProps> = ({
       {/* Brand row */}
       <div className={`h-14 flex items-center shrink-0 border-b border-line ${slim ? 'justify-center px-2' : 'justify-between pl-4 pr-2'}`}>
         {slim ? (
-          <SarvopayaLogo variant="mark" size="sm" />
+          <Logo variant="mark" size="sm" />
         ) : (
-          <SarvopayaLogo size="sm" className="max-w-[140px]" />
+          <Logo size="sm" className="max-w-[140px]" />
         )}
         {variant === 'rail' && onToggleCollapsed && !slim && (
           <button type="button" onClick={onToggleCollapsed} aria-label="Collapse sidebar" title="Collapse sidebar" className="p-2 rounded-lg text-slate-500 hover:text-ink hover:bg-slate-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">

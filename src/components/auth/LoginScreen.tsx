@@ -16,7 +16,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { SarvopayaLogo } from '../common/SarvopayaLogo';
+import { Logo } from '../common/Logo';
 
 export const LoginScreen: React.FC = () => {
   const { login, registerAccessRequest } = useAuth();
@@ -114,7 +114,7 @@ export const LoginScreen: React.FC = () => {
         />
 
         <div className="relative inline-flex w-fit items-center rounded-xl bg-white px-4 py-2.5 shadow-lg shadow-black/20">
-          <SarvopayaLogo variant="horizontal" className="max-w-[150px]" />
+          <Logo variant="horizontal" className="max-w-[150px]" />
         </div>
 
         <div className="relative max-w-xl">
@@ -151,7 +151,7 @@ export const LoginScreen: React.FC = () => {
         <div className="mx-auto w-full max-w-[420px]">
           {/* Logo on small screens (the brand panel is hidden there) */}
           <div className="mb-8 flex justify-center lg:hidden">
-            <SarvopayaLogo variant="horizontal" className="max-w-[170px]" />
+            <Logo variant="horizontal" className="max-w-[170px]" />
           </div>
 
           <h2 className="text-2xl font-bold tracking-tight text-ink">

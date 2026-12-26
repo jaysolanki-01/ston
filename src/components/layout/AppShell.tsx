@@ -43,7 +43,7 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
   meetings: { title: 'Meetings & Demos', description: 'Scheduled client interactions' },
   followups: { title: 'Follow-ups', description: 'Pending follow-up actions' },
   team: { title: 'Team & Credentials', description: 'Manage users and access' },
-  integrations: { title: 'Discord & Integrations', description: 'Webhook and system connections' },
+  integrations: { title: 'Settings', description: 'Notifications and data tools' },
   audit: { title: 'Security & Audit', description: 'Activity logs and audit trail' },
 };
 
@@ -120,7 +120,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     ]},
     { group: 'Administration', items: [
       { id: 'team', label: 'Team & Credentials', icon: Users },
-      { id: 'integrations', label: 'Integrations', icon: Settings2 },
+      { id: 'integrations', label: 'Settings', icon: Settings2 },
       { id: 'audit', label: 'Security & Audit', icon: ShieldCheck },
     ]},
   ];

@@ -41,12 +41,12 @@ export const ImportBrowserData: React.FC = () => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+    <div className="card p-5 max-w-3xl space-y-4">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0"><Database className="w-4 h-4" aria-hidden="true" /></div>
+        <div className="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0"><Database className="w-4 h-4" aria-hidden="true" /></div>
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Import data saved in this browser</h3>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <h2 className="section-title">Import data saved in this browser</h2>
+          <p className="text-sm text-slate-600 mt-0.5">
             Copies leads, follow-ups, meetings and history that the old version kept in this browser into the shared database.
             Each lead goes to the team member with the same email; anything else is assigned to you. Safe to run twice: nothing is duplicated.
           </p>
@@ -60,13 +60,13 @@ export const ImportBrowserData: React.FC = () => {
       ) : (
         <>
           <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <input type="checkbox" checked={skipDemo} onChange={(e) => setSkipDemo(e.target.checked)} className="accent-[#0878F9]" />
+            <input type="checkbox" checked={skipDemo} onChange={(e) => setSkipDemo(e.target.checked)} className="accent-brand" />
             Skip the built-in demo samples (Apex Logistics, Zenith Health, …)
           </label>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {LABELS.map(([k, label]) => (
               <div key={k} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">
-                <dt className="text-[11px] text-slate-500">{label}</dt>
+                <dt className="text-xs text-slate-600">{label}</dt>
                 <dd className="text-base font-bold text-slate-900 tabular-nums">{plan.counts[k]}</dd>
               </div>
             ))}
@@ -77,7 +77,7 @@ export const ImportBrowserData: React.FC = () => {
               {plan.unmappedOwners} item(s) belong to people with no account yet. They will be assigned to you. Create their accounts first if you want them matched.
             </p>
           )}
-          <button type="button" className="btn-primary" disabled={state === 'working' || total === 0} onClick={run}>
+          <button type="button" className="btn btn-primary btn-md" disabled={state === 'working' || total === 0} onClick={run}>
             {state === 'working' ? 'Importing…' : `Import ${total} item${total === 1 ? '' : 's'}`}
           </button>
         </>

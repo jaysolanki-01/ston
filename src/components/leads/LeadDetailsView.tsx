@@ -1,4 +1,5 @@
-import { formatTime12 } from '../../utils/dates';
+import { formatTime12, localDateStr } from '../../utils/dates';
+import { STAGES, priorityBadge, stageMeta } from '../../utils/stages';
 import React, { useState } from 'react';
 import {
   Building,
@@ -8,9 +9,6 @@ import {
   MapPin,
   Calendar,
   Clock,
-  TrendingUp,
-  FileText,
-  DollarSign,
   AlertCircle,
   ExternalLink,
   ChevronRight,
@@ -20,6 +18,7 @@ import {
   CheckCircle2,
   Zap,
   AlertTriangle,
+  XCircle,
 } from 'lucide-react';
 import { Lead, LostReason, PipelineStage } from '../../types';
 import { useCRMData } from '../../contexts/CRMDataContext';
@@ -141,306 +140,267 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
     }
   };
 
-  return (
-    <div className="space-y-5 animate-in fade-in duration-150">
-      {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Leads</span>
-        </button>
+  const todayStr = localDateStr();
+  const openStages = STAGES.filter((st) => st.key !== 'WON' && st.key !== 'LOST');
+  const stageIdx = openStages.findIndex((st) => st.key === lead.stage);
+  const isClosed = lead.stage === 'WON' || lead.stage === 'LOST';
+  const stage = stageMeta(lead.stage);
+  const due = lead.nextFollowUpDate;
+  const overdue = !!due && due < todayStr && !isClosed;
+  const dueToday = due === todayStr;
+  const contactLine = lead.contactPerson && lead.contactPerson !== lead.name ? `${lead.name} (${lead.contactPerson})` : lead.name;
+  const place = [lead.city, lead.country].filter(Boolean).join(', ');
 
+  const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+    <div className="min-w-0">
+      <dt className="text-xs font-medium text-slate-600">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold text-ink break-words">{children || <span className="font-normal text-slate-500">—</span>}</dd>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 animate-in fade-in duration-150">
+      {/* Breadcrumb + page actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
+          <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-ink cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            All leads
+          </button>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-ink truncate" aria-current="page">{lead.company}</span>
+        </nav>
         <div className="flex items-center gap-2">
           {isAdmin && (
-            <button
-              onClick={() => setShowReassignModal(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-400 rounded-lg transition-colors cursor-pointer"
-            >
-              <Share2 className="w-3.5 h-3.5 text-slate-500" />
-              <span>Reassign Owner</span>
+            <button type="button" onClick={() => setShowReassignModal(true)} className="btn btn-secondary btn-sm">
+              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Reassign owner
             </button>
           )}
-
           <DualTimeDisplay clientTimezone={lead.timezone} clientCity={lead.city} />
         </div>
       </div>
 
-      {/* Main Lead Header Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase bg-slate-100 text-slate-700">
-                {lead.source}
+      {/* Header card */}
+      <div className="card p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 mb-2">
+              <span className={`badge ${stage.tint} border-transparent`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${stage.dot}`} aria-hidden="true" /> {stage.label}
               </span>
+              <span className={`badge ${priorityBadge(lead.priority)}`}>{lead.priority.charAt(0) + lead.priority.slice(1).toLowerCase()} priority</span>
+              {lead.source && <span className="badge badge-slate">{lead.source}</span>}
+            </div>
+            <h1 className="text-2xl font-bold text-ink tracking-tight">{lead.company}</h1>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink"><UserIcon className="w-4 h-4 text-slate-500" aria-hidden="true" />{contactLine}</span>
+              {place && <span className="inline-flex items-center gap-1.5"><MapPin className="w-4 h-4 text-slate-500" aria-hidden="true" />{place}</span>}
+              {lead.industry && <span className="inline-flex items-center gap-1.5"><Building className="w-4 h-4 text-slate-500" aria-hidden="true" />{lead.industry}</span>}
+              {lead.ownerName && <span>Owner <strong className="font-semibold text-ink">{lead.ownerName}</strong></span>}
+            </div>
+          </div>
 
-              <span
-                className={`px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase ${
-                  lead.priority === 'URGENT'
-                    ? 'bg-red-100 text-red-800'
-                    : lead.priority === 'HIGH'
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-slate-100 text-slate-700'
-                }`}
+          <div className="md:text-right shrink-0">
+            <div className="text-xs font-medium text-slate-600">Deal value</div>
+            <div className="text-3xl font-bold text-ink tabular-nums tracking-tight">{formatCurrency(lead.dealValue, lead.currency)}</div>
+            <div className="text-xs text-slate-600 tabular-nums">
+              {lead.probability}% likely · weighted <span className="font-semibold text-emerald-700">{formatCurrency(lead.expectedRevenue ?? 0, lead.currency)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Stage progress */}
+        <div>
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 className="text-sm font-semibold text-ink">Stage</h2>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleStageChange('WON')}
+                aria-pressed={lead.stage === 'WON'}
+                className={`btn btn-sm ${lead.stage === 'WON' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'btn-secondary'}`}
               >
-                {lead.priority} Priority
-              </span>
-
-              <span className="px-2 py-0.5 rounded text-xs font-bold tracking-wide uppercase bg-blue-50 text-blue-700">
-                {lead.status}
-              </span>
-
-              {lead.ownerName && (
-                <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600">
-                  Owner: <strong>{lead.ownerName}</strong>
-                </span>
-              )}
-            </div>
-
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <span>{lead.company}</span>
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
-              <span className="flex items-center gap-1 font-semibold text-slate-800">
-                <UserIcon className="w-3.5 h-3.5 text-slate-500" />
-                {lead.name} {lead.contactPerson !== lead.name && `(${lead.contactPerson})`}
-              </span>
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                {lead.city}, {lead.country}
-              </span>
-              <span className="text-slate-500">•</span>
-              <span>{lead.industry}</span>
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> {lead.stage === 'WON' ? 'Won' : 'Mark won'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStageChange('LOST')}
+                aria-pressed={lead.stage === 'LOST'}
+                className={`btn btn-sm ${lead.stage === 'LOST' ? 'bg-red-600 text-white hover:bg-red-700' : 'btn-secondary'}`}
+              >
+                <XCircle className="w-3.5 h-3.5" aria-hidden="true" /> {lead.stage === 'LOST' ? 'Lost' : 'Mark lost'}
+              </button>
             </div>
           </div>
-
-          {/* Deal Value Box */}
-          <div className="flex md:flex-col items-baseline md:items-end justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl shrink-0">
-            <span className="text-xs font-bold text-slate-500">Pipeline Deal Value</span>
-            <div className="tabular-nums font-black text-2xl text-slate-900">
-              {formatCurrency(lead.dealValue, lead.currency)}
-            </div>
-            <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-              <span>Weighted ({lead.probability}%):</span>
-              <span className="tabular-nums font-bold text-emerald-700">
-                {formatCurrency(lead.expectedRevenue ?? 0, lead.currency)}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* IMMEDIATE NEXT ACTION HERO BANNER (P0 Visibility improvement) */}
-        <div className="p-3.5 bg-linear-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0 shadow-xs">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-200/60 px-1.5 py-0.2 rounded">
-                  Scheduled Next Action
-                </span>
-                {lead.nextFollowUpDate && (
-                  <span className="text-xs tabular-nums font-bold text-amber-950 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-amber-700" />
-                    <span>Due: {formatDate(lead.nextFollowUpDate)}, {formatTime12(lead.nextFollowUpTime || '11:00')}</span>
-                  </span>
-                )}
-              </div>
-              <p className="text-xs font-bold text-slate-900 mt-0.5">
-                {lead.nextAction || 'Follow-up Call & Pitch Progression'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setShowFollowUpModal(true)}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-amber-300 text-amber-900 text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-            >
-              <Clock className="w-3.5 h-3.5 text-amber-600" />
-              <span>Reschedule</span>
-            </button>
-
-            <button
-              onClick={() => setShowMeetingModal(true)}
-              className="px-3 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-            >
-              <Calendar className="w-3.5 h-3.5 text-amber-400" />
-              <span>Book Meeting</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Pipeline Stage Bar */}
-        <div className="pt-2 border-t border-slate-100">
-          <div className="text-xs font-semibold text-slate-500 mb-2">Stage Progression:</div>
-          <div className="flex sm:grid sm:grid-cols-8 gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            {[
-              { key: 'NEW', label: 'New' },
-              { key: 'CONTACTED', label: 'Contacted' },
-              { key: 'QUALIFIED', label: 'Qualified' },
-              { key: 'MEETING_SCHEDULED', label: 'Meeting' },
-              { key: 'PROPOSAL_SENT', label: 'Proposal' },
-              { key: 'NEGOTIATION', label: 'Negotiation' },
-              { key: 'WON', label: 'Won' },
-              { key: 'LOST', label: 'Lost' },
-            ].map((stg) => {
-              const isActive = lead.stage === stg.key;
-              const isWon = stg.key === 'WON';
-              const isLost = stg.key === 'LOST';
-
+          <ol className="relative flex gap-1.5 overflow-x-auto pb-1" aria-label="Pipeline stages">
+            {openStages.map((st, i) => {
+              const current = st.key === lead.stage;
+              const passed = !isClosed ? i < stageIdx : lead.stage === 'WON';
               return (
-                <button
-                  key={stg.key}
-                  type="button"
-                  onClick={() => handleStageChange(stg.key as PipelineStage)}
-                  className={`py-2 px-3 sm:px-1 shrink-0 text-center rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? isWon
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : isLost
-                        ? 'bg-brand text-white shadow-xs'
-                        : 'bg-brand text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {stg.label}
-                </button>
+                <li key={st.key} className="flex-1 min-w-[4.75rem]">
+                  <button
+                    type="button"
+                    onClick={() => handleStageChange(st.key)}
+                    aria-current={current ? 'step' : undefined}
+                    className="group w-full text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    <span className={`block h-1.5 rounded-full transition-colors ${current ? 'bg-brand' : passed ? 'bg-brand/40' : 'bg-slate-200 group-hover:bg-slate-300'}`} />
+                    <span className={`mt-1.5 block text-xs ${current ? 'font-semibold text-brand' : 'font-medium text-slate-600 group-hover:text-ink'}`}>
+                      {st.label}
+                      {current && <span className="sr-only"> (current stage)</span>}
+                    </span>
+                  </button>
+                </li>
               );
             })}
+          </ol>
+        </div>
+
+        {/* Next action: one place, colour only when it needs attention */}
+        <div
+          className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            overdue ? 'bg-red-50 border-red-200' : due ? 'bg-brand-light/50 border-brand/20' : 'bg-slate-50 border-dashed border-slate-300'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${overdue ? 'bg-red-100 text-red-600' : due ? 'bg-brand-light text-brand' : 'bg-slate-100 text-slate-500'}`} aria-hidden="true">
+              {overdue ? <AlertTriangle className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-slate-600">
+                Next action{overdue && <span className="ml-1.5 font-semibold text-red-700">· Overdue</span>}{dueToday && <span className="ml-1.5 font-semibold text-brand">· Today</span>}
+              </div>
+              {due ? (
+                <div className="text-sm font-semibold text-ink sm:truncate">
+                  {lead.nextAction || 'Follow-up call'} <span className="font-normal text-slate-600 tabular-nums">· {formatDate(due)}, {formatTime12(lead.nextFollowUpTime || '11:00')}</span>
+                </div>
+              ) : (
+                <div className="text-sm text-slate-600">Nothing scheduled. Set the next step so this deal doesn’t go quiet.</div>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={() => setShowFollowUpModal(true)} className="btn btn-secondary btn-sm">
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {due ? 'Reschedule' : 'Schedule follow-up'}
+            </button>
+            <button type="button" onClick={() => setShowMeetingModal(true)} className="btn btn-primary btn-sm">
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> Book meeting
+            </button>
           </div>
         </div>
 
-        {/* Quick Action Bar for instant Call, WhatsApp, Meeting, Pricing */}
-        <div className="pt-2">
-          <LeadQuickActionBar
-            lead={lead}
-            onScheduleMeeting={() => setShowMeetingModal(true)}
-            onAddFollowUp={() => setShowFollowUpModal(true)}
-            onUpdatePricing={() => setShowPricingModal(true)}
-            onAddActivity={() => setShowActivityModal(true)}
-          />
-        </div>
+        <LeadQuickActionBar
+          lead={lead}
+          onScheduleMeeting={() => setShowMeetingModal(true)}
+          onAddFollowUp={() => setShowFollowUpModal(true)}
+          onUpdatePricing={() => setShowPricingModal(true)}
+          onAddActivity={() => setShowActivityModal(true)}
+        />
       </div>
 
       {/* Tabs */}
-      <div role="tablist" aria-label="Lead sections" className="flex overflow-x-auto border-b border-slate-200 bg-white px-2 sm:px-4 rounded-xl shadow-xs">
+      <div role="tablist" aria-label="Lead sections" className="relative flex gap-1 overflow-x-auto border-b border-line">
         {[
-          { key: 'overview', label: 'Lead Overview' },
-          { key: 'timeline', label: `Activity History (${activities.length})` },
-          { key: 'pricing', label: `Pricing Log (${leadPricing.length})` },
-          { key: 'meetings', label: `Meetings (${leadMeetings.length})` },
-          { key: 'followups', label: `Follow-ups (${leadFollowUps.length})` },
+          { key: 'overview', label: 'Overview' },
+          { key: 'timeline', label: 'Activity', n: activities.length },
+          { key: 'pricing', label: 'Pricing', n: leadPricing.length },
+          { key: 'meetings', label: 'Meetings', n: leadMeetings.length },
+          { key: 'followups', label: 'Follow-ups', n: leadFollowUps.length },
         ].map((tab) => (
           <button
             key={tab.key}
             role="tab"
+            type="button"
             aria-selected={activeTab === tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
-            className={`py-3.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === tab.key
-                ? 'border-brand text-brand'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+            onClick={() => setActiveTab(tab.key as typeof activeTab)}
+            className={`-mb-px py-2.5 px-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 rounded-t focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              activeTab === tab.key ? 'border-brand text-brand' : 'border-transparent text-slate-600 hover:text-ink'
             }`}
           >
             {tab.label}
+            {typeof tab.n === 'number' && (
+              <span className={`text-xs font-semibold tabular-nums rounded-full px-1.5 min-w-5 text-center ${activeTab === tab.key ? 'bg-brand-light text-brand' : 'bg-slate-100 text-slate-600'}`}>{tab.n}</span>
+            )}
           </button>
         ))}
       </div>
 
-      {/* Tab Content */}
+      {/* Overview */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Left Column: Requirements & Commercials */}
-          <div className="lg:col-span-2 space-y-5">
-            {/* Requirement Summary */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h3 className="text-xs font-bold text-slate-500 mb-3">
-                Client Requirement & Scope
-              </h3>
-              <p className="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
-                {lead.requirement || 'No detailed requirement logged yet.'}
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-xs">
-                <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs font-bold">Solution Pitched</span>
-                  <span className="font-semibold text-slate-900">{lead.productServiceRequired}</span>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs font-bold">Estimated Budget</span>
-                  <span className="tabular-nums font-bold text-slate-900">
-                    {formatCurrency(lead.estimatedBudget, lead.currency)}
-                  </span>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs font-bold">Decision Maker</span>
-                  <span className="font-semibold text-slate-900">{lead.decisionMaker}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Commercial Breakdown */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h3 className="text-xs font-bold text-slate-500 mb-3">
-                Commercials & Proposal Status
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs font-bold">Initial Pitch</span>
-                  <div className="tabular-nums font-bold text-slate-700">
-                    {formatCurrency(lead.initialPricePitched, lead.currency)}
-                  </div>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs font-bold">Latest Pitch</span>
-                  <div className="tabular-nums font-bold text-slate-900">
-                    {formatCurrency(lead.latestPricePitched, lead.currency)}
-                  </div>
-                </div>
-
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs font-bold">Concession / Discount</span>
-                  <div className="tabular-nums font-bold text-red-600">
-                    {lead.discountOffered ? formatCurrency(lead.discountOffered, lead.currency) : '0'} ({lead.discountPercentage}%)
-                  </div>
-                </div>
-
-                <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <span className="text-emerald-800 text-xs font-bold">Current Net Value</span>
-                  <div className="tabular-nums font-black text-emerald-800 text-sm">
-                    {formatCurrency(lead.dealValue, lead.currency)}
-                  </div>
-                </div>
-              </div>
-
-              {lead.paymentTerms && (
-                <div className="mt-3 text-xs text-slate-600">
-                  <strong className="text-slate-800">Payment Terms:</strong> {lead.paymentTerms}
-                </div>
-              )}
-            </div>
-
-            {/* If Lost */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 space-y-4">
             {lead.stage === 'LOST' && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-xl space-y-1">
-                <div className="text-xs font-bold text-red-800">
-                  Deal Lost Diagnostic: {lead.lostReason}
-                </div>
-                <p className="text-xs text-red-700">{lead.lostNotes || 'No notes provided.'}</p>
+              <div role="status" className="p-4 bg-red-50 border border-red-200 rounded-xl">
+                <div className="text-sm font-semibold text-red-800">Lost: {lead.lostReason}</div>
+                <p className="text-sm text-red-700 mt-0.5">{lead.lostNotes || 'No notes provided.'}</p>
               </div>
             )}
+
+            <section className="card p-5" aria-labelledby="req-h">
+              <h2 id="req-h" className="section-title mb-3">Requirement</h2>
+              <p className={`text-sm leading-relaxed ${lead.requirement ? 'text-ink' : 'text-slate-500'}`}>
+                {lead.requirement || 'No detailed requirement logged yet.'}
+              </p>
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4 mt-4 pt-4 border-t border-line">
+                <Field label="Solution pitched">{lead.productServiceRequired}</Field>
+                <Field label="Estimated budget"><span className="tabular-nums">{formatCurrency(lead.estimatedBudget, lead.currency)}</span></Field>
+                <Field label="Decision maker">{lead.decisionMaker}</Field>
+              </dl>
+            </section>
+
+            <section className="card p-5" aria-labelledby="com-h">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 id="com-h" className="section-title">Commercials</h2>
+                <button type="button" onClick={() => setShowPricingModal(true)} className="text-xs font-semibold text-brand hover:underline cursor-pointer">Update pricing</button>
+              </div>
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4">
+                <Field label="Initial pitch"><span className="tabular-nums">{formatCurrency(lead.initialPricePitched, lead.currency)}</span></Field>
+                <Field label="Latest pitch"><span className="tabular-nums">{formatCurrency(lead.latestPricePitched, lead.currency)}</span></Field>
+                <Field label="Discount">
+                  <span className={`tabular-nums ${lead.discountOffered ? 'text-red-600' : ''}`}>
+                    {lead.discountOffered ? formatCurrency(lead.discountOffered, lead.currency) : '0'} ({lead.discountPercentage || 0}%)
+                  </span>
+                </Field>
+                <Field label="Net value"><span className="tabular-nums text-emerald-700">{formatCurrency(lead.dealValue, lead.currency)}</span></Field>
+              </dl>
+              {lead.paymentTerms && (
+                <p className="mt-4 pt-4 border-t border-line text-sm text-slate-600"><span className="font-semibold text-ink">Payment terms:</span> {lead.paymentTerms}</p>
+              )}
+            </section>
           </div>
 
-          {/* Right Column: Contact & Location */}
-          <div className="space-y-5">
-            {/* Real Interactive Google Map & Segregated Pincode, City, State, Country */}
+          {/* Right column: contact first (what you use most), then location */}
+          <div className="space-y-4">
+            <section className="card p-5" aria-labelledby="contact-h">
+              <h2 id="contact-h" className="section-title mb-3">Contact</h2>
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0" aria-hidden="true"><Phone className="w-4 h-4" /></span>
+                  <div className="min-w-0">
+                    <div className="text-xs text-slate-600">Phone</div>
+                    {lead.phone ? <a href={`tel:${lead.phone}`} className="font-semibold text-ink hover:text-brand tabular-nums">{lead.phone}</a> : <span className="text-slate-500">—</span>}
+                  </div>
+                </li>
+                <li className="flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0" aria-hidden="true"><Mail className="w-4 h-4" /></span>
+                  <div className="min-w-0">
+                    <div className="text-xs text-slate-600">Email</div>
+                    {lead.email ? <a href={`mailto:${lead.email}`} className="font-semibold text-ink hover:text-brand break-all">{lead.email}</a> : <span className="text-slate-500">—</span>}
+                  </div>
+                </li>
+                {lead.website && (
+                  <li className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true"><ExternalLink className="w-4 h-4" /></span>
+                    <div className="min-w-0">
+                      <div className="text-xs text-slate-600">Website</div>
+                      <a href={lead.website} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-brand break-all">{lead.website.replace(/^https?:\/\//, '')}<span className="sr-only"> (opens in a new tab)</span></a>
+                    </div>
+                  </li>
+                )}
+              </ul>
+            </section>
+
             <CustomerLocationMap
               companyName={lead.company}
               fullAddress={lead.fullAddress || ''}
@@ -450,7 +410,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
               postalCode={lead.postalCode}
               latitude={lead.latitude}
               longitude={lead.longitude}
-              height="280px"
+              height="240px"
               onEditLocation={() => setShowEditLocationModal(true)}
               onCoordinatesResolved={(coords) => {
                 if (!lead.latitude || !lead.longitude) {
@@ -462,69 +422,6 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 }
               }}
             />
-
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-              <h3 className="text-xs font-bold text-slate-500">
-                Contact & Communication Channels
-              </h3>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <span className="text-slate-500 block text-xs font-bold">Direct Phone</span>
-                  <a href={`tel:${lead.phone}`} className="font-semibold text-blue-600 hover:underline">
-                    {lead.phone}
-                  </a>
-                </div>
-
-                <div>
-                  <span className="text-slate-500 block text-xs font-bold">Email Address</span>
-                  <a href={`mailto:${lead.email}`} className="font-semibold text-blue-600 hover:underline">
-                    {lead.email}
-                  </a>
-                </div>
-
-                {lead.website && (
-                  <div>
-                    <span className="text-slate-500 block text-xs font-bold">Website</span>
-                    <a
-                      href={lead.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-slate-700 hover:text-slate-900 inline-flex items-center gap-1"
-                    >
-                      {lead.website} <ExternalLink className="w-3 h-3 text-slate-500" />
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Next Scheduled Action Box */}
-            <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-xs space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  Next Sales Follow-up
-                </span>
-                <button
-                  onClick={() => setShowFollowUpModal(true)}
-                  className="text-xs font-bold text-amber-800 hover:underline cursor-pointer"
-                >
-                  Change
-                </button>
-              </div>
-
-              {lead.nextFollowUpDate ? (
-                <div className="text-xs text-amber-950">
-                  <div className="font-bold text-sm">{lead.nextAction}</div>
-                  <div>
-                    Due: <strong>{formatDate(lead.nextFollowUpDate)}</strong> at {formatTime12(lead.nextFollowUpTime || '11:00')}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-xs text-amber-800 italic">No next action set. Schedule one now.</div>
-              )}
-            </div>
           </div>
         </div>
       )}

@@ -17,6 +17,8 @@ interface CommandCenterDateExportBarProps {
   onDateRangeChange: (preset: DateFilterPreset, startDate: string, endDate: string) => void;
   filteredCount: number;
   totalCount: number;
+  /** Rendered at the start of the toolbar (e.g. All leads / My leads / By rep). */
+  scopeControls?: React.ReactNode;
 }
 
 export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProps> = ({
@@ -24,6 +26,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
   onDateRangeChange,
   filteredCount,
   totalCount,
+  scopeControls,
 }) => {
   const [selectedPreset, setSelectedPreset] = useState<DateFilterPreset>('ALL_TIME');
   const [customStart, setCustomStart] = useState<string>('');
@@ -194,141 +197,91 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
     CUSTOM: 'Custom Date',
   };
 
+  const SHORT: Record<string, string> = {
+    ALL_TIME: 'All time', TODAY: 'Today', THIS_WEEK: 'Week', THIS_MONTH: 'Month', LAST_MONTH: 'Last month', THIS_QUARTER: 'Quarter',
+  };
+  const seg = (active: boolean) =>
+    `px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+      active ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(11,23,48,0.12)]' : 'text-slate-600 font-medium hover:text-ink'
+    }`;
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        {/* Left: Date Section Label & Quick Presets */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 pr-2 border-r border-slate-200 text-xs font-bold text-slate-800">
-            <Calendar className="w-4 h-4 text-brand" />
-            <span>Date Range:</span>
-          </div>
+    <div className="card px-3 py-2.5">
+      <div className="flex flex-col xl:flex-row xl:items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+          {scopeControls}
+          {scopeControls && <span className="hidden sm:block h-6 w-px bg-line" aria-hidden="true" />}
 
-          <div className="flex flex-wrap items-center gap-1">
-            {(['ALL_TIME', 'TODAY', 'THIS_WEEK', 'THIS_MONTH', 'LAST_MONTH', 'THIS_QUARTER'] as DateFilterPreset[]).map((preset) => {
-              const isActive = selectedPreset === preset;
-              return (
-                <button
-                  key={preset}
-                  onClick={() => handleSelectPreset(preset)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-brand text-white shadow-2xs font-bold'
-                      : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                  }`}
-                >
-                  {presetLabels[preset]}
-                </button>
-              );
-            })}
+          {/* Date range */}
+          <div role="group" aria-label="Date range" className="flex flex-wrap items-center gap-0.5 p-1 bg-slate-100 rounded-lg">
+            {(['ALL_TIME', 'TODAY', 'THIS_WEEK', 'THIS_MONTH', 'LAST_MONTH', 'THIS_QUARTER'] as DateFilterPreset[]).map((preset) => (
+              <button key={preset} type="button" aria-pressed={selectedPreset === preset} onClick={() => handleSelectPreset(preset)} className={seg(selectedPreset === preset)}>
+                {SHORT[preset]}
+              </button>
+            ))}
 
-            {/* Custom Date Selector Toggle Button */}
             <div className="relative">
               <button
+                type="button"
+                aria-expanded={isCustomDropdownOpen}
+                aria-pressed={selectedPreset === 'CUSTOM'}
                 onClick={() => setIsCustomDropdownOpen(!isCustomDropdownOpen)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-                  selectedPreset === 'CUSTOM'
-                    ? 'bg-brand text-white font-bold shadow-2xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                className={`${seg(selectedPreset === 'CUSTOM')} inline-flex items-center gap-1`}
               >
-                <span>{selectedPreset === 'CUSTOM' ? `${customStart} to ${customEnd}` : 'Custom Dates...'}</span>
-                <ChevronDown className="w-3 h-3" />
+                <Calendar className="w-3 h-3" aria-hidden="true" />
+                <span className="tabular-nums">{selectedPreset === 'CUSTOM' ? `${customStart} → ${customEnd}` : 'Custom'}</span>
+                <ChevronDown className="w-3 h-3" aria-hidden="true" />
               </button>
 
-              {/* Popover Custom Date Selector */}
               {isCustomDropdownOpen && (
-                <div className="absolute left-0 mt-2 z-30 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-3.5 space-y-3">
+                <div className="absolute left-0 mt-2 z-30 w-72 bg-white rounded-xl border border-line shadow-xl p-3.5 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-brand" />
-                      Select Date Interval
+                    <span className="text-xs font-bold text-ink flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+                      Select date interval
                     </span>
-                    <button
-                      onClick={() => setIsCustomDropdownOpen(false)}
-                      className="text-slate-500 hover:text-slate-600 p-0.5"
-                    >
+                    <button type="button" onClick={() => setIsCustomDropdownOpen(false)} aria-label="Close" className="text-slate-500 hover:text-slate-700 p-0.5 cursor-pointer">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
-
                   <div className="space-y-2">
                     <div>
-                      <label className="text-xs font-semibold text-slate-500 block mb-1">Start Date</label>
-                      <input
-                        type="date"
-                        value={customStart}
-                        onChange={(e) => setCustomStart(e.target.value)}
-                        className="w-full text-xs tabular-nums px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
-                      />
+                      <label htmlFor="cc-start" className="text-xs font-semibold text-slate-600 block mb-1">Start date</label>
+                      <input id="cc-start" type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="input tabular-nums" />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-500 block mb-1">End Date</label>
-                      <input
-                        type="date"
-                        value={customEnd}
-                        onChange={(e) => setCustomEnd(e.target.value)}
-                        className="w-full text-xs tabular-nums px-2.5 py-1.5 border border-slate-200 rounded-lg outline-none focus:border-brand"
-                      />
+                      <label htmlFor="cc-end" className="text-xs font-semibold text-slate-600 block mb-1">End date</label>
+                      <input id="cc-end" type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="input tabular-nums" />
                     </div>
                   </div>
-
                   <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
-                    <button
-                      onClick={() => {
-                        handleClearDateFilter();
-                        setIsCustomDropdownOpen(false);
-                      }}
-                      className="px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 cursor-pointer"
-                    >
+                    <button type="button" onClick={() => { handleClearDateFilter(); setIsCustomDropdownOpen(false); }} className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-ink cursor-pointer">
                       Reset
                     </button>
-                    <button
-                      disabled={!customStart || !customEnd}
-                      onClick={handleApplyCustomDates}
-                      className="px-3 py-1 bg-brand hover:bg-red-700 disabled:opacity-40 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs"
-                    >
-                      Apply Filter
+                    <button type="button" disabled={!customStart || !customEnd} onClick={handleApplyCustomDates} className="btn btn-primary btn-sm disabled:opacity-40">
+                      Apply
                     </button>
                   </div>
                 </div>
               )}
             </div>
-
-            {selectedPreset !== 'ALL_TIME' && (
-              <button
-                onClick={handleClearDateFilter}
-                className="p-1 text-slate-500 hover:text-red-600 transition-colors cursor-pointer rounded-md hover:bg-red-50"
-                title="Clear date filter"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
+
+          {selectedPreset !== 'ALL_TIME' && (
+            <button type="button" onClick={handleClearDateFilter} className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-red-600 cursor-pointer">
+              <X className="w-3.5 h-3.5" aria-hidden="true" /> Clear dates
+            </button>
+          )}
         </div>
 
-        {/* Right: Date Status & Export Button */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-          <div className="text-xs text-slate-500">
-            <span>Range: </span>
-            <strong className="text-slate-800 font-semibold">{presetLabels[selectedPreset]}</strong>
-            {selectedPreset !== 'ALL_TIME' && customStart && (
-              <span className="tabular-nums text-slate-600 ml-1">
-                ({customStart} → {customEnd || customStart})
-              </span>
-            )}
-            <span className="text-slate-500 ml-1.5">
-              · <strong>{filteredCount}</strong> of {totalCount} leads
-            </span>
-          </div>
-
-          {/* Export Data Button */}
-          <button
-            onClick={() => setShowExportModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer hover:shadow-xs shrink-0"
-          >
-            <Download className="w-3.5 h-3.5 text-white" />
-            <span>Export Data</span>
+        {/* Status + export */}
+        <div className="flex items-center justify-between xl:justify-end gap-3 xl:pl-3 xl:border-l xl:border-line">
+          <span className="text-xs text-slate-600 tabular-nums" role="status">
+            <strong className="text-ink font-semibold">{filteredCount}</strong> of {totalCount} leads
+          </span>
+          <button type="button" onClick={() => setShowExportModal(true)} className="btn btn-secondary btn-sm shrink-0">
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Export
           </button>
         </div>
       </div>

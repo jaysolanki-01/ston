@@ -198,122 +198,101 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="space-y-6">
       {/* Page header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="page-title">Command Center</h1>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live" aria-label="Live data" />
           </div>
-          <p className="page-description">Real-time pipeline analytics, revenue attribution &amp; team performance.</p>
+          <p className="page-description">Pipeline, revenue and team performance at a glance.</p>
         </div>
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setShowMorningBriefModal(true)}
-            className="btn btn-secondary btn-sm"
-          >
-            <Mail className="w-3.5 h-3.5 text-brand" />
-            Morning Brief
-          </button>
-
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
-            {(['ALL', 'MY_LEADS'] as const).map(opt => (
-              <button
-                key={opt}
-                onClick={() => setAdminLeadFilter(opt)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all cursor-pointer ${
-                  adminLeadFilter === opt
-                    ? 'bg-white text-slate-900 shadow-sm font-semibold'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {opt === 'ALL' ? 'All Leads' : 'My Leads'}
-              </button>
-            ))}
-            <select
-              value={adminLeadFilter.startsWith('user-') && adminLeadFilter !== 'MY_LEADS' ? adminLeadFilter : ''}
-              onChange={(e) => { if (e.target.value) setAdminLeadFilter(e.target.value); }}
-              className="text-xs px-2 py-1 bg-white border border-slate-200 rounded-md text-slate-700 outline-none cursor-pointer"
-            >
-              <option value="">By Rep...</option>
-              {users.filter(u => u.id !== 'user-admin').map(u => (
-                <option key={u.id} value={u.id}>{u.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <button type="button" onClick={() => setShowMorningBriefModal(true)} className="btn btn-secondary btn-md self-start sm:self-auto">
+          <Mail className="w-4 h-4" aria-hidden="true" />
+          Morning Brief
+        </button>
       </div>
 
-      {/* Date Range Selector & Data Export Tool */}
+      {/* Needs attention */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {[
+          { label: 'Overdue follow-ups', value: overdueFollowUps, icon: AlertCircle, hot: overdueFollowUps > 0, tone: 'bg-red-50 text-red-600' },
+          { label: 'Follow-ups due today', value: followUpsDueToday, icon: Clock, hot: false, tone: 'bg-amber-50 text-amber-600' },
+          { label: 'Upcoming meetings', value: upcomingMeetingsCount, icon: Calendar, hot: false, tone: 'bg-violet-50 text-violet-600' },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <div key={item.label} className={`flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 rounded-xl border px-3 sm:px-4 py-2.5 sm:py-3 bg-white ${item.hot ? 'border-red-200' : 'border-line'}`}>
+              <span className={`hidden sm:flex w-9 h-9 rounded-lg items-center justify-center shrink-0 ${item.tone}`}>
+                <Icon className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className={`text-2xl font-bold tabular-nums ${item.hot ? 'text-red-700' : 'text-ink'}`}>{item.value}</span>
+              <span className="text-xs sm:text-sm text-slate-600 leading-tight">{item.label}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Filters: scope + date range + export in one toolbar */}
       <CommandCenterDateExportBar
         leads={filteredLeads}
         onDateRangeChange={handleDateRangeChange}
         filteredCount={filteredLeads.length}
         totalCount={leads.length}
+        scopeControls={
+          <div role="group" aria-label="Lead scope" className="flex items-center gap-0.5 p-1 bg-slate-100 rounded-lg">
+            {(['ALL', 'MY_LEADS'] as const).map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                aria-pressed={adminLeadFilter === opt}
+                onClick={() => setAdminLeadFilter(opt)}
+                className={`px-2.5 py-1 text-xs rounded-md transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  adminLeadFilter === opt ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(11,23,48,0.12)]' : 'text-slate-600 font-medium hover:text-ink'
+                }`}
+              >
+                {opt === 'ALL' ? 'All leads' : 'My leads'}
+              </button>
+            ))}
+            <label className="sr-only" htmlFor="cc-rep">Filter by rep</label>
+            <select
+              id="cc-rep"
+              value={adminLeadFilter.startsWith('user-') && adminLeadFilter !== 'MY_LEADS' ? adminLeadFilter : ''}
+              onChange={(e) => { if (e.target.value) setAdminLeadFilter(e.target.value); }}
+              className={`text-xs px-2 py-1 rounded-md outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-brand ${
+                adminLeadFilter !== 'ALL' && adminLeadFilter !== 'MY_LEADS' ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(11,23,48,0.12)]' : 'bg-transparent text-slate-600 font-medium'
+              }`}
+            >
+              <option value="">By rep…</option>
+              {users.filter((u) => u.id !== 'user-admin').map((u) => (
+                <option key={u.id} value={u.id}>{u.name}</option>
+              ))}
+            </select>
+          </div>
+        }
       />
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="stat-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Active Pipeline</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-blue-600" />
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Active pipeline', value: formatCurrency(totalPipelineValue), sub: <>Weighted <span className="font-semibold text-ink tabular-nums">{formatCurrency(weightedPipelineValue)}</span></>, icon: TrendingUp, tone: 'bg-blue-50 text-blue-600', accent: 'text-ink' },
+          { label: 'Closed won', value: formatCurrency(totalWonRevenue), sub: <>{wonLeads.length} {wonLeads.length === 1 ? 'deal' : 'deals'} won</>, icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-600', accent: 'text-emerald-700' },
+          { label: 'Active deals', value: String(activeOpportunities.length), sub: <>Avg <span className="font-semibold text-ink tabular-nums">{formatCurrency(avgDealValue)}</span></>, icon: Layers, tone: 'bg-slate-100 text-slate-600', accent: 'text-ink' },
+          { label: 'Win rate', value: `${conversionRate}%`, sub: <>Lost <span className="tabular-nums">{formatCurrency(totalLostRevenue)}</span></>, icon: ArrowUpRight, tone: 'bg-brand-light text-brand', accent: 'text-brand' },
+        ].map((k) => {
+          const Icon = k.icon;
+          return (
+            <div key={k.label} className="card p-4 flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-slate-600">{k.label}</span>
+                <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${k.tone}`}>
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </div>
+              <div className={`text-2xl font-bold tabular-nums tracking-tight ${k.accent}`}>{k.value}</div>
+              <div className="text-xs text-slate-600">{k.sub}</div>
             </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-            {formatCurrency(totalPipelineValue)}
-          </div>
-          <div className="text-xs text-slate-500">
-            Weighted: <span className="font-semibold text-emerald-700 tabular-nums">{formatCurrency(weightedPipelineValue)}</span>
-          </div>
-        </div>
-
-        <div className="stat-card border-emerald-200">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700">Closed Won</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-emerald-800 tabular-nums tracking-tight">
-            {formatCurrency(totalWonRevenue)}
-          </div>
-          <div className="text-xs text-emerald-700">
-            {wonLeads.length} {wonLeads.length === 1 ? 'deal' : 'deals'} won
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Active Deals</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-              <Layers className="w-4 h-4 text-slate-600" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-            {activeOpportunities.length}
-          </div>
-          <div className="text-xs text-slate-500">
-            Avg: <span className="font-semibold tabular-nums">{formatCurrency(avgDealValue)}</span>
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Win Rate</span>
-            <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
-              <ArrowUpRight className="w-4 h-4 text-brand" />
-            </div>
-          </div>
-          <div className="text-2xl font-bold text-brand tabular-nums tracking-tight">
-            {conversionRate}%
-          </div>
-          <div className="text-xs text-slate-500">
-            Lost: <span className="tabular-nums">{formatCurrency(totalLostRevenue)}</span>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* ========================================================================= */}
@@ -574,53 +553,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* Operational attention */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[
-          {
-            label: 'Follow-ups Due Today',
-            value: followUpsDueToday,
-            desc: "Scheduled for today's outreach",
-            icon: Clock,
-            iconBg: 'bg-amber-50',
-            iconColor: 'text-amber-600',
-            valueColor: 'text-slate-900',
-          },
-          {
-            label: 'Overdue Follow-ups',
-            value: overdueFollowUps,
-            desc: 'Requires immediate check-in',
-            icon: AlertCircle,
-            iconBg: 'bg-red-50',
-            iconColor: 'text-red-600',
-            valueColor: overdueFollowUps > 0 ? 'text-red-700' : 'text-slate-900',
-          },
-          {
-            label: 'Upcoming Meetings',
-            value: upcomingMeetingsCount,
-            desc: 'Scheduled demos & calls',
-            icon: Calendar,
-            iconBg: 'bg-violet-50',
-            iconColor: 'text-violet-600',
-            valueColor: 'text-slate-900',
-          },
-        ].map(item => {
-          const Icon = item.icon;
-          return (
-            <div key={item.label} className="stat-card flex-row items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-500">{item.label}</span>
-                <div className={`text-2xl font-bold tabular-nums ${item.valueColor}`}>{item.value}</div>
-                <p className="text-xs text-slate-500">{item.desc}</p>
-              </div>
-              <div className={`w-10 h-10 rounded-xl ${item.iconBg} flex items-center justify-center shrink-0`}>
-                <Icon className={`w-5 h-5 ${item.iconColor}`} />
-              </div>
-            </div>
-          );
-        })}
       </div>
 
       {/* Sales Funnel */}

@@ -379,7 +379,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={employeePerformanceData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="30%">
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis dataKey="name" tick={{ fill: '#475569', fontSize: 12, fontWeight: 500 }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tickFormatter={(n: string) => String(n).split(' ')[0]} tick={{ fill: '#475569', fontSize: 12, fontWeight: 500 }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
                 {showMoney && <YAxis yAxisId="money" unit="L" tick={{ fill: '#475569', fontSize: 12 }} axisLine={false} tickLine={false} width={44} />}
                 {(showRate || activeChartMetric === 'combined') && (
                   <YAxis yAxisId="rate" orientation={showMoney ? 'right' : 'left'} domain={[0, 100]} unit="%" tick={{ fill: '#475569', fontSize: 12 }} axisLine={false} tickLine={false} width={44} />

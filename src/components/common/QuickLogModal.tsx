@@ -224,7 +224,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                   onClick={() => setOutcome(opt.key as any)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                     outcome === opt.key
-                      ? 'bg-slate-900 text-white border-slate-900'
+                      ? 'bg-brand text-white border-brand'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -314,7 +314,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !notes.trim()}
-              className="px-5 py-2 bg-[#0F1115] hover:bg-black text-white font-bold rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>Save & Log to History</span>

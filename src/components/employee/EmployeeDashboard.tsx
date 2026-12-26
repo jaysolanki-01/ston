@@ -140,7 +140,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
       {/* ── Header ── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-brand uppercase tracking-wider mb-1">My Day</p>
+          <p className="text-xs font-semibold text-brand mb-1">My Day</p>
           <h1 className="page-title text-2xl">
             {greeting()}, {firstName}
           </h1>
@@ -173,17 +173,17 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
       {/* ── KPI strip ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Active Pipeline</span>
+          <span className="text-xs font-semibold text-slate-500">Active Pipeline</span>
           <div className="text-2xl font-bold text-ink">{formatCurrency(pipelineValue)}</div>
           <div className="text-xs text-slate-500">{plural(activeLeads.length, 'open opportunity', 'open opportunities')}</div>
         </div>
         <div className="stat-card">
-          <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Won Revenue</span>
+          <span className="text-xs font-semibold text-emerald-700">Won Revenue</span>
           <div className="text-2xl font-bold text-emerald-700">{formatCurrency(wonRevenue)}</div>
           <div className="text-xs text-slate-500">{plural(wonLeads.length, 'deal')} closed</div>
         </div>
         <div className="stat-card">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Win Rate</span>
+          <span className="text-xs font-semibold text-slate-500">Win Rate</span>
           <div className="text-2xl font-bold text-brand">{decided ? `${winRate}%` : '—'}</div>
           <div className="text-xs text-slate-500">{decided ? `${wonLeads.length} won · ${lostLeads.length} lost` : 'No closed deals yet'}</div>
         </div>

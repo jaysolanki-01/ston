@@ -201,7 +201,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
 
           {/* Exact GPS Coordinates */}
           <div className="p-3 bg-slate-50/80 border border-slate-200 rounded-xl space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="text-xs font-bold text-slate-500">
               Precise Satellite GPS Coordinates
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -241,9 +241,9 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              className="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
-              <Check className="w-3.5 h-3.5 text-brand" />
+              <Check className="w-3.5 h-3.5 text-white" />
               <span>Update Map Location</span>
             </button>
           </div>

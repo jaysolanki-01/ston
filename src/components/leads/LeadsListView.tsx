@@ -256,7 +256,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
             aria-pressed={stageFilter === 'ALL'}
             onClick={() => setStageFilter('ALL')}
             className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-              stageFilter === 'ALL' ? 'bg-ink text-white border-ink' : 'bg-white text-slate-700 border-line hover:border-slate-400'
+              stageFilter === 'ALL' ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-line hover:border-slate-400'
             }`}
           >
             All <span className="opacity-70">{baseFiltered.length}</span>

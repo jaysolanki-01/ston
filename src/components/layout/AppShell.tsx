@@ -361,15 +361,6 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Search className="w-4 h-4" />
             </button>
 
-            {/* Quick add */}
-            <button
-              onClick={onOpenAddLead}
-              className="btn btn-primary btn-sm text-xs hidden sm:flex"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Add Lead</span>
-            </button>
-
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button

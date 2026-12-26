@@ -230,7 +230,7 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
                   {(['Low', 'Medium', 'High', 'Very High'] as const).map((lvl) => (
                     <button key={lvl} type="button" onClick={() => setClientInterest(lvl)}
                       className={`py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
-                        clientInterest === lvl ? 'bg-[#0F1115] text-white border-[#0F1115]' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        clientInterest === lvl ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                       }`}>
                       {lvl}
                     </button>

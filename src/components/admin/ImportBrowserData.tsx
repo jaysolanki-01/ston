@@ -66,7 +66,7 @@ export const ImportBrowserData: React.FC = () => {
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {LABELS.map(([k, label]) => (
               <div key={k} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">
-                <dt className="text-[11px] uppercase tracking-wide text-slate-500">{label}</dt>
+                <dt className="text-[11px] text-slate-500">{label}</dt>
                 <dd className="text-base font-bold text-slate-900 tabular-nums">{plan.counts[k]}</dd>
               </div>
             ))}

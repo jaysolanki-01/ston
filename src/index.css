@@ -144,7 +144,7 @@
     @apply bg-brand hover:bg-brand-dark active:bg-[#054FB0] text-white shadow-sm focus-visible:ring-blue-500;
   }
   .btn-dark {
-    @apply bg-ink hover:bg-[#0d1e3d] text-white shadow-sm focus-visible:ring-slate-700;
+    @apply bg-brand hover:bg-brand-dark text-white shadow-sm focus-visible:ring-blue-500;
   }
   .btn-secondary {
     @apply bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-200 shadow-xs focus-visible:ring-slate-400;
@@ -158,10 +158,10 @@
 
   /* ---- Cards ---- */
   .card {
-    @apply bg-white rounded-xl border border-slate-200/80 shadow-sm;
+    @apply bg-white rounded-xl border border-slate-200/80 shadow-[0_1px_2px_rgba(11,23,48,0.04)];
   }
   .card-hover {
-    @apply bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-150;
+    @apply bg-white rounded-xl border border-slate-200/80 shadow-[0_1px_2px_rgba(11,23,48,0.04)] hover:shadow-[0_4px_14px_rgba(11,23,48,0.07)] hover:border-slate-300 transition-all duration-150;
   }
 
   /* ---- Form inputs ---- */

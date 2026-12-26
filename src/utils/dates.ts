@@ -19,3 +19,11 @@ export function daysAgo(dateStr: string, today: string = localDateStr()): number
   const b = new Date(today + 'T00:00:00').getTime();
   return Math.round((b - a) / 86400000);
 }
+
+/** "14:30" -> "2:30 pm". Returns the input untouched when it is not HH:MM. */
+export function formatTime12(t?: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t || '');
+  if (!m) return t || '';
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'pm' : 'am'}`;
+}

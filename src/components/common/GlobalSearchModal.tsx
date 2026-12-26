@@ -126,7 +126,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   onClose();
                   onOpenAddLead();
                 }}
-                className="mt-2 px-3 py-1.5 bg-[#0F1115] text-white text-xs font-bold rounded-lg cursor-pointer"
+                className="mt-2 px-3 py-1.5 bg-brand text-white text-xs font-bold rounded-lg cursor-pointer"
               >
                 + Create New Lead
               </button>
@@ -142,7 +142,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 className="p-3 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer flex items-center justify-between gap-3 group"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-[#0F1115] group-hover:text-white transition-colors flex items-center justify-center font-bold text-slate-700 shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center font-bold text-slate-700 shrink-0">
                     <Building className="w-4 h-4" />
                   </div>
                   <div className="truncate">

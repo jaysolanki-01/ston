@@ -257,7 +257,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="stat-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Active Pipeline</span>
+            <span className="text-xs font-semibold text-slate-500">Active Pipeline</span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
               <TrendingUp className="w-4 h-4 text-blue-600" />
             </div>
@@ -272,7 +272,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="stat-card border-emerald-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Closed Won</span>
+            <span className="text-xs font-semibold text-emerald-700">Closed Won</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             </div>
@@ -287,7 +287,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="stat-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Active Deals</span>
+            <span className="text-xs font-semibold text-slate-500">Active Deals</span>
             <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
               <Layers className="w-4 h-4 text-slate-600" />
             </div>
@@ -302,7 +302,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="stat-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Win Rate</span>
+            <span className="text-xs font-semibold text-slate-500">Win Rate</span>
             <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
               <ArrowUpRight className="w-4 h-4 text-brand" />
             </div>
@@ -611,7 +611,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           return (
             <div key={item.label} className="stat-card flex-row items-center justify-between">
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{item.label}</span>
+                <span className="text-xs font-semibold text-slate-500">{item.label}</span>
                 <div className={`text-2xl font-bold tabular-nums ${item.valueColor}`}>{item.value}</div>
                 <p className="text-xs text-slate-500">{item.desc}</p>
               </div>
@@ -658,7 +658,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#0F1115] rounded-full transition-all duration-500"
+                    className="h-full bg-brand rounded-full transition-all duration-500"
                     style={{ width: `${Math.max(percentage, count > 0 ? 4 : 0)}%` }}
                   />
                 </div>

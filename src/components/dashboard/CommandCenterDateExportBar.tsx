@@ -213,7 +213,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                   onClick={() => handleSelectPreset(preset)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#0F1115] text-white shadow-2xs font-bold'
+                      ? 'bg-brand text-white shadow-2xs font-bold'
                       : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                   }`}
                 >
@@ -325,9 +325,9 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
           {/* Export Data Button */}
           <button
             onClick={() => setShowExportModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer hover:shadow-xs shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer hover:shadow-xs shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-brand" />
+            <Download className="w-3.5 h-3.5 text-white" />
             <span>Export Data</span>
           </button>
         </div>
@@ -339,7 +339,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
           <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="flex items-center justify-between p-4 bg-slate-50 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#0F1115] text-brand flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-brand/10 text-brand flex items-center justify-center">
                   <FileSpreadsheet className="w-4 h-4" />
                 </div>
                 <div>
@@ -357,12 +357,12 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
 
             <div className="p-5 space-y-4">
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-700 block">
                   1. Current Filtered Range ({filteredCount} Leads)
                 </span>
                 <button
                   onClick={() => handleExportData('CURRENT_FILTER')}
-                  className="w-full p-3 text-left border border-slate-200 hover:border-slate-900 rounded-xl hover:bg-slate-50 transition-all cursor-pointer flex items-center justify-between group"
+                  className="w-full p-3 text-left border border-slate-200 hover:border-brand rounded-xl hover:bg-slate-50 transition-all cursor-pointer flex items-center justify-between group"
                 >
                   <div>
                     <div className="text-xs font-bold text-slate-900 group-hover:text-black">
@@ -377,12 +377,12 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-700 block">
                   2. Full Historical Database ({totalCount} Leads)
                 </span>
                 <button
                   onClick={() => handleExportData('ALL_DATA')}
-                  className="w-full p-3 text-left border border-slate-200 hover:border-slate-900 rounded-xl hover:bg-slate-50 transition-all cursor-pointer flex items-center justify-between group"
+                  className="w-full p-3 text-left border border-slate-200 hover:border-brand rounded-xl hover:bg-slate-50 transition-all cursor-pointer flex items-center justify-between group"
                 >
                   <div>
                     <div className="text-xs font-bold text-slate-900 group-hover:text-black">
@@ -405,7 +405,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">From Date</label>
+                    <label className="text-xs font-bold text-slate-500 block mb-1">From Date</label>
                     <input
                       type="date"
                       value={customStart}
@@ -414,7 +414,7 @@ export const CommandCenterDateExportBar: React.FC<CommandCenterDateExportBarProp
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase block mb-1">To Date</label>
+                    <label className="text-xs font-bold text-slate-500 block mb-1">To Date</label>
                     <input
                       type="date"
                       value={customEnd}

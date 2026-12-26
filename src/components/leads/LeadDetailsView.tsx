@@ -1,3 +1,4 @@
+import { formatTime12 } from '../../utils/dates';
 import React, { useState } from 'react';
 import {
   Building,
@@ -81,7 +82,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
         <p className="text-xs text-slate-500 mb-4">The lead may have been deleted or you do not have permission.</p>
         <button
           onClick={onBack}
-          className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg"
+          className="px-4 py-2 text-xs font-semibold bg-brand text-white rounded-lg"
         >
           Return to Leads
         </button>
@@ -100,7 +101,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
         </p>
         <button
           onClick={onBack}
-          className="px-4 py-2 text-xs font-bold bg-[#111215] text-white rounded-lg"
+          className="px-4 py-2 text-xs font-bold bg-brand text-white rounded-lg"
         >
           Return to My Workspace
         </button>
@@ -219,7 +220,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
           {/* Deal Value Box */}
           <div className="flex md:flex-col items-baseline md:items-end justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl shrink-0">
-            <span className="text-xs uppercase font-bold text-slate-500">Pipeline Deal Value</span>
+            <span className="text-xs font-bold text-slate-500">Pipeline Deal Value</span>
             <div className="tabular-nums font-black text-2xl text-slate-900">
               {formatCurrency(lead.dealValue, lead.currency)}
             </div>
@@ -246,7 +247,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 {lead.nextFollowUpDate && (
                   <span className="text-xs tabular-nums font-bold text-amber-950 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-amber-700" />
-                    <span>Due: {lead.nextFollowUpDate} {lead.nextFollowUpTime || '11:00'}</span>
+                    <span>Due: {formatDate(lead.nextFollowUpDate)}, {formatTime12(lead.nextFollowUpTime || '11:00')}</span>
                   </span>
                 )}
               </div>
@@ -267,7 +268,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
             <button
               onClick={() => setShowMeetingModal(true)}
-              className="px-3 py-1.5 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+              className="px-3 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
             >
               <Calendar className="w-3.5 h-3.5 text-amber-400" />
               <span>Book Meeting</span>
@@ -304,7 +305,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : isLost
                         ? 'bg-brand text-white shadow-xs'
-                        : 'bg-[#111215] text-white shadow-xs'
+                        : 'bg-brand text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -357,7 +358,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
           <div className="lg:col-span-2 space-y-5">
             {/* Requirement Summary */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              <h3 className="text-xs font-bold text-slate-500 mb-3">
                 Client Requirement & Scope
               </h3>
               <p className="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -366,17 +367,17 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs uppercase font-bold">Solution Pitched</span>
+                  <span className="text-slate-500 block text-xs font-bold">Solution Pitched</span>
                   <span className="font-semibold text-slate-900">{lead.productServiceRequired}</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs uppercase font-bold">Estimated Budget</span>
+                  <span className="text-slate-500 block text-xs font-bold">Estimated Budget</span>
                   <span className="tabular-nums font-bold text-slate-900">
                     {formatCurrency(lead.estimatedBudget, lead.currency)}
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                  <span className="text-slate-500 block text-xs uppercase font-bold">Decision Maker</span>
+                  <span className="text-slate-500 block text-xs font-bold">Decision Maker</span>
                   <span className="font-semibold text-slate-900">{lead.decisionMaker}</span>
                 </div>
               </div>
@@ -384,33 +385,33 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
             {/* Commercial Breakdown */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              <h3 className="text-xs font-bold text-slate-500 mb-3">
                 Commercials & Proposal Status
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs uppercase font-bold">Initial Pitch</span>
+                  <span className="text-slate-500 text-xs font-bold">Initial Pitch</span>
                   <div className="tabular-nums font-bold text-slate-700">
                     {formatCurrency(lead.initialPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs uppercase font-bold">Latest Pitch</span>
+                  <span className="text-slate-500 text-xs font-bold">Latest Pitch</span>
                   <div className="tabular-nums font-bold text-slate-900">
                     {formatCurrency(lead.latestPricePitched, lead.currency)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="text-slate-500 text-xs uppercase font-bold">Concession / Discount</span>
+                  <span className="text-slate-500 text-xs font-bold">Concession / Discount</span>
                   <div className="tabular-nums font-bold text-red-600">
                     {lead.discountOffered ? formatCurrency(lead.discountOffered, lead.currency) : '0'} ({lead.discountPercentage}%)
                   </div>
                 </div>
 
                 <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <span className="text-emerald-800 text-xs uppercase font-bold">Current Net Value</span>
+                  <span className="text-emerald-800 text-xs font-bold">Current Net Value</span>
                   <div className="tabular-nums font-black text-emerald-800 text-sm">
                     {formatCurrency(lead.dealValue, lead.currency)}
                   </div>
@@ -427,7 +428,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             {/* If Lost */}
             {lead.stage === 'LOST' && (
               <div className="p-4 bg-red-50 border border-red-200 rounded-xl space-y-1">
-                <div className="text-xs font-bold text-red-800 uppercase tracking-wide">
+                <div className="text-xs font-bold text-red-800">
                   Deal Lost Diagnostic: {lead.lostReason}
                 </div>
                 <p className="text-xs text-red-700">{lead.lostNotes || 'No notes provided.'}</p>
@@ -461,20 +462,20 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             />
 
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h3 className="text-xs font-bold text-slate-500">
                 Contact & Communication Channels
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-xs uppercase font-bold">Direct Phone</span>
+                  <span className="text-slate-500 block text-xs font-bold">Direct Phone</span>
                   <a href={`tel:${lead.phone}`} className="font-semibold text-blue-600 hover:underline">
                     {lead.phone}
                   </a>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 block text-xs uppercase font-bold">Email Address</span>
+                  <span className="text-slate-500 block text-xs font-bold">Email Address</span>
                   <a href={`mailto:${lead.email}`} className="font-semibold text-blue-600 hover:underline">
                     {lead.email}
                   </a>
@@ -482,7 +483,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
                 {lead.website && (
                   <div>
-                    <span className="text-slate-500 block text-xs uppercase font-bold">Website</span>
+                    <span className="text-slate-500 block text-xs font-bold">Website</span>
                     <a
                       href={lead.website}
                       target="_blank"
@@ -499,7 +500,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             {/* Next Scheduled Action Box */}
             <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-xs space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
                   Next Sales Follow-up
                 </span>
@@ -515,7 +516,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
                 <div className="text-xs text-amber-950">
                   <div className="font-bold text-sm">{lead.nextAction}</div>
                   <div>
-                    Due: <strong>{formatDate(lead.nextFollowUpDate)}</strong> at {lead.nextFollowUpTime || '11:00 AM'}
+                    Due: <strong>{formatDate(lead.nextFollowUpDate)}</strong> at {formatTime12(lead.nextFollowUpTime || '11:00')}
                   </div>
                 </div>
               ) : (
@@ -536,7 +537,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
             </div>
             <button
               onClick={() => setShowActivityModal(true)}
-              className="px-3 py-1.5 text-xs font-bold text-white bg-[#111215] hover:bg-black rounded-lg cursor-pointer"
+              className="px-3 py-1.5 text-xs font-bold text-white bg-brand hover:bg-brand-dark rounded-lg cursor-pointer"
             >
               + Log Activity
             </button>
@@ -899,7 +900,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
               <button
                 type="button"
                 onClick={handleConfirmReassign}
-                className="px-4 py-2 text-xs font-bold text-white bg-[#111215] rounded-lg"
+                className="px-4 py-2 text-xs font-bold text-white bg-brand rounded-lg"
               >
                 Transfer Lead
               </button>

@@ -153,7 +153,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
       {/* Header and Quick Category Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#0F1115] text-brand flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
             <ActivityIcon className="w-4 h-4" />
           </div>
           <div>
@@ -235,7 +235,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                       {targetLead ? (
                         <button
                           onClick={() => onSelectLead?.(targetLead.id)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white text-slate-900 border border-slate-200 hover:border-slate-900 transition-colors cursor-pointer group/lead"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white text-slate-900 border border-slate-200 hover:border-brand transition-colors cursor-pointer group/lead"
                         >
                           <Building className="w-3 h-3 text-brand" />
                           <span className="group-hover/lead:underline">{targetLead.company}</span>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User } from '../../types';
 
 interface UserAvatarProps {
@@ -13,11 +13,20 @@ interface UserAvatarProps {
  * depicting him with his distinct black-frame glasses, wavy hair, light moustache,
  * and beige/cream striped collared executive shirt.
  */
+const initialsOf = (name: string) => {
+  const parts = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+};
+// Soft, readable tints; the same person always gets the same colour.
+const TINTS = ['bg-blue-100 text-blue-800', 'bg-emerald-100 text-emerald-800', 'bg-violet-100 text-violet-800', 'bg-amber-100 text-amber-900', 'bg-rose-100 text-rose-800', 'bg-cyan-100 text-cyan-800'];
+const tintOf = (key: string) => TINTS[[...key].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length];
+
 export const UserAvatar: React.FC<UserAvatarProps> = ({
   user,
   size = 'md',
   className = '',
 }) => {
+  const [imgFailed, setImgFailed] = useState(false);
   const isJay = user.id === 'user-admin' || user.name.toLowerCase().includes('jay');
 
   const dimension = {
@@ -192,15 +201,20 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     <div
       className={`relative inline-block rounded-full overflow-hidden border border-slate-200 shadow-2xs shrink-0 select-none bg-slate-100 ${dimension} ${className}`}
     >
-      {user.avatar ? (
+      {user.avatar && !imgFailed ? (
         <img
           src={user.avatar}
           alt={user.name}
+          onError={() => setImgFailed(true)}
           className="w-full h-full object-cover"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center font-bold text-slate-700 bg-slate-200">
-          {user.name.charAt(0)}
+        <div
+          className={`w-full h-full flex items-center justify-center font-semibold ${tintOf(user.id || user.name)}`}
+          role="img"
+          aria-label={user.name}
+        >
+          {initialsOf(user.name)}
         </div>
       )}
     </div>

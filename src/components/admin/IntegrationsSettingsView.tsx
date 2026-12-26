@@ -224,7 +224,7 @@ export const IntegrationsSettingsView: React.FC = () => {
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <span>Firebase Cloud Functions: Automated Email Notification Engine</span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#0F1115] text-white">
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-brand text-white">
                   Active Triggers
                 </span>
               </h3>
@@ -247,9 +247,9 @@ export const IntegrationsSettingsView: React.FC = () => {
             <button
               onClick={handleTestLeadAssignedAlert}
               disabled={isSimulatingFunction}
-              className="px-3 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
-              <Send className="w-3.5 h-3.5 text-brand" />
+              <Send className="w-3.5 h-3.5 text-white" />
               <span>Test "Lead Assigned" Trigger</span>
             </button>
 
@@ -309,7 +309,7 @@ export const IntegrationsSettingsView: React.FC = () => {
         {/* Live Outbound Email Dispatch Log */}
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Terminal className="w-3.5 h-3.5 text-slate-500" />
               <span>Outbound Cloud Functions Email Dispatch Log ({mailQueue.length})</span>
             </h4>
@@ -396,7 +396,7 @@ export const IntegrationsSettingsView: React.FC = () => {
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setSelectedMail(null)}
-                className="px-4 py-2 bg-[#0F1115] text-white text-xs font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-brand text-white text-xs font-bold rounded-xl cursor-pointer"
               >
                 Close Preview
               </button>
@@ -462,7 +462,7 @@ export const IntegrationsSettingsView: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-2 bg-[#0F1115] hover:bg-black text-white font-bold rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2 bg-brand hover:bg-brand-dark text-white font-bold rounded-lg transition-colors cursor-pointer"
           >
             Save & Test Brevo Sync
           </button>
@@ -543,7 +543,7 @@ export const IntegrationsSettingsView: React.FC = () => {
 
           {/* Trigger Toggles */}
           <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/90 space-y-2">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-slate-700 block">
               Event Trigger Triggers
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -624,7 +624,7 @@ export const IntegrationsSettingsView: React.FC = () => {
         {/* Discord Dispatch History Log */}
         <div className="pt-4 border-t border-slate-100 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Terminal className="w-3.5 h-3.5 text-slate-500" />
               <span>Recent Discord Stage Change Dispatches ({discordLogs.length})</span>
             </span>

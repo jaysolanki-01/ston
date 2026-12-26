@@ -82,7 +82,8 @@ export function formatCurrency(amount: number, currency: string = 'INR'): string
 export function formatDate(dateStr?: string): string {
   if (!dateStr) return '—';
   try {
-    const d = new Date(dateStr);
+    // A plain YYYY-MM-DD must be read as a LOCAL date (new Date('2026-09-29') is UTC midnight and can show the day before).
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(dateStr + 'T00:00:00') : new Date(dateStr);
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',

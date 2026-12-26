@@ -306,7 +306,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
       {/* Stage Filters & Map Layer Switcher Bar */}
       <div className="px-5 py-3 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1 flex items-center gap-1">
+          <span className="text-xs font-bold text-slate-500 mr-1 flex items-center gap-1">
             <Filter className="w-3 h-3" />
             <span>Filter By:</span>
           </span>
@@ -326,7 +326,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
                 onClick={() => setActiveStageFilter(tab.key as any)}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-2xs'
+                    ? 'bg-brand text-white shadow-2xs'
                     : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                 }`}
               >
@@ -402,7 +402,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: getMarkerColor(selectedLead.stage).bg }}
                   />
-                  <span className="text-xs tabular-nums font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs tabular-nums font-bold text-slate-500">
                     {selectedLead.stage.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -441,7 +441,7 @@ export const AllClientsMap: React.FC<AllClientsMapProps> = ({
             <div className="mt-3 flex items-center gap-2">
               <button
                 onClick={() => onSelectLead(selectedLead.id)}
-                className="flex-1 py-1.5 px-3 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                className="flex-1 py-1.5 px-3 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <span>Open Lead Workspace</span>
                 <ExternalLink className="w-3 h-3" />

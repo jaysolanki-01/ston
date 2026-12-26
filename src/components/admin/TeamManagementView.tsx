@@ -446,7 +446,7 @@ export const TeamManagementView: React.FC = () => {
 
                     <div className="space-y-1.5 text-xs">
                       <div>
-                        <span className="text-xs text-slate-500 font-bold uppercase block">
+                        <span className="text-xs text-slate-500 font-bold block">
                           Required Login Email
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -456,7 +456,7 @@ export const TeamManagementView: React.FC = () => {
                       </div>
 
                       <div className="pt-1">
-                        <span className="text-xs text-slate-500 font-bold uppercase block">Password</span>
+                        <span className="text-xs text-slate-500 font-bold block">Password</span>
                         <div className="flex items-center justify-between gap-1.5">
                           <span className="flex items-center gap-1.5 text-slate-700">
                             <Lock className="w-3.5 h-3.5 text-slate-500" />
@@ -486,13 +486,13 @@ export const TeamManagementView: React.FC = () => {
                 {/* Rep Pipeline Scope Stats */}
                 <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-xs">
                   <div className="p-2.5 bg-slate-50 rounded-xl">
-                    <span className="text-xs uppercase font-bold text-slate-500 block">
+                    <span className="text-xs font-bold text-slate-500 block">
                       {u.role === 'ADMIN' ? 'Company Pipeline' : 'Assigned Pipeline'}
                     </span>
                     <span className="tabular-nums font-bold text-slate-900">{formatCurrency(repPipeline)}</span>
                   </div>
                   <div className="p-2.5 bg-emerald-50 rounded-xl">
-                    <span className="text-xs uppercase font-bold text-emerald-800 block">
+                    <span className="text-xs font-bold text-emerald-800 block">
                       {u.role === 'ADMIN' ? 'Total Won' : 'Rep Won Deals'}
                     </span>
                     <span className="tabular-nums font-bold text-emerald-800">{formatCurrency(repWonRev)}</span>

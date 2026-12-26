@@ -419,7 +419,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
 
               {/* Geographic & International Timezone Section */}
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <div className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-brand" />
                   <span>Location & Client Timezone</span>
                 </div>
@@ -496,7 +496,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                       type="button"
                       onClick={handleAutoGeocode}
                       disabled={isGeocoding}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isGeocoding ? (
                         <>
@@ -505,7 +505,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Navigation className="w-3.5 h-3.5 text-brand" />
+                          <Navigation className="w-3.5 h-3.5 text-white" />
                           <span>Locate on Map</span>
                         </>
                       )}
@@ -630,7 +630,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
           {activeTab === 'sales' && (
             <div className="space-y-4">
               <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Commercial & Deal Value Setup</span>
                 </div>
@@ -787,7 +787,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab(activeTab === 'basic' ? 'qualification' : 'sales')}
-                  className="px-4 py-2 text-xs font-bold text-white bg-[#111215] hover:bg-black rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold text-white bg-brand hover:bg-brand-dark rounded-lg transition-colors cursor-pointer"
                 >
                   Continue →
                 </button>

@@ -60,10 +60,10 @@ export const LeadQuickActionBar: React.FC<LeadQuickActionBarProps> = ({
         <button
           type="button"
           onClick={handleNoteClick}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0F1115] hover:bg-black transition-colors cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand hover:bg-brand-dark transition-colors cursor-pointer shadow-2xs"
           title="Log communication outcome immediately"
         >
-          <FileText className="w-3.5 h-3.5 text-brand" />
+          <FileText className="w-3.5 h-3.5 text-white" />
           <span>Quick Log</span>
         </button>
 

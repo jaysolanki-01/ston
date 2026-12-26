@@ -164,7 +164,7 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
-                <label className="text-xs uppercase font-bold text-slate-500">Client Timezone</label>
+                <label className="text-xs font-bold text-slate-500">Client Timezone</label>
                 <select
                   value={clientTimezone}
                   onChange={(e) => setClientTimezone(e.target.value)}

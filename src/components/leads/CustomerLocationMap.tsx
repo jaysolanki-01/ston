@@ -164,9 +164,9 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
           >
-            <Navigation className="w-3 h-3 text-brand" />
+            <Navigation className="w-3 h-3 text-white" />
             <span>Directions</span>
           </a>
           <a
@@ -206,14 +206,14 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
 
       {/* Segregated Geographical Breakdown Below Map */}
       <div className="p-4 bg-slate-50/60 border-t border-slate-100">
-        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+        <div className="text-xs font-bold text-slate-500 mb-2.5">
           Territory & Geographical Segmentation
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {/* Pincode */}
           <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            <span className="text-xs font-bold text-slate-500 block">
               Pincode / Postal
             </span>
             <div className="tabular-nums font-bold text-sm text-slate-900">
@@ -224,7 +224,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
 
           {/* City */}
           <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            <span className="text-xs font-bold text-slate-500 block">
               City / Metro
             </span>
             <div className="font-bold text-sm text-slate-900 truncate">
@@ -235,7 +235,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
 
           {/* State */}
           <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            <span className="text-xs font-bold text-slate-500 block">
               State / Province
             </span>
             <div className="font-bold text-sm text-slate-900 truncate">
@@ -246,7 +246,7 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
 
           {/* Country */}
           <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            <span className="text-xs font-bold text-slate-500 block">
               Country / Market
             </span>
             <div className="font-bold text-sm text-slate-900 truncate">

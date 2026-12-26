@@ -136,7 +136,7 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
 
           {/* Contact */}
           <section aria-labelledby="drawer-contact">
-            <h3 id="drawer-contact" className="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Contact</h3>
+            <h3 id="drawer-contact" className="text-xs font-semibold text-slate-600 mb-2">Contact</h3>
             <div className="space-y-1.5 text-sm">
               {lead.phone && (
                 <a href={`tel:${lead.phone}`} className="flex items-center gap-2 text-ink hover:text-brand">
@@ -165,13 +165,13 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
             <section aria-labelledby="drawer-next" className="space-y-3">
               {lead.requirement && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">Requirement</h3>
+                  <h3 className="text-xs font-semibold text-slate-600 mb-1">Requirement</h3>
                   <p className="text-sm text-slate-700 leading-relaxed">{lead.requirement}</p>
                 </div>
               )}
               {(lead.nextAction || lead.nextFollowUpDate) && (
                 <div className="rounded-xl bg-brand-light/60 border border-brand/20 p-3">
-                  <h3 id="drawer-next" className="text-xs font-semibold uppercase tracking-wide text-brand flex items-center gap-1.5 mb-1">
+                  <h3 id="drawer-next" className="text-xs font-semibold text-brand flex items-center gap-1.5 mb-1">
                     <Target className="w-3.5 h-3.5" aria-hidden="true" /> Next step
                   </h3>
                   {lead.nextAction && <p className="text-sm text-ink">{lead.nextAction}</p>}
@@ -188,7 +188,7 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
 
           {/* Recent activity */}
           <section aria-labelledby="drawer-activity">
-            <h3 id="drawer-activity" className="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Recent activity</h3>
+            <h3 id="drawer-activity" className="text-xs font-semibold text-slate-600 mb-2">Recent activity</h3>
             {recent.length === 0 ? (
               <p className="text-sm text-slate-600">No activity logged yet.</p>
             ) : (

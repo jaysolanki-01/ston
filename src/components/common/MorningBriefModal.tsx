@@ -93,7 +93,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
           {/* Today's Agenda Snapshot */}
           <div className="grid grid-cols-3 gap-3">
             <div className="p-3.5 bg-violet-50/80 border border-violet-200/90 rounded-xl text-center">
-              <span className="text-xs font-bold text-violet-700 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-violet-700 block">
                 Today&apos;s Meetings
               </span>
               <div className="text-2xl tabular-nums font-black text-violet-900 mt-1">{todayMeetings.length}</div>
@@ -101,7 +101,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
             </div>
 
             <div className="p-3.5 bg-amber-50/80 border border-amber-200/90 rounded-xl text-center">
-              <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-amber-700 block">
                 Pending Follow-ups
               </span>
               <div className="text-2xl tabular-nums font-black text-amber-900 mt-1">{todayFollowUps.length}</div>
@@ -109,7 +109,7 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
             </div>
 
             <div className="p-3.5 bg-red-50/80 border border-red-200/90 rounded-xl text-center">
-              <span className="text-xs font-bold text-red-700 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-red-700 block">
                 High Priority Deals
               </span>
               <div className="text-2xl tabular-nums font-black text-red-900 mt-1">{urgentLeads.length}</div>
@@ -215,9 +215,9 @@ export const MorningBriefModal: React.FC<MorningBriefModalProps> = ({ isOpen, on
           <div className="flex items-center gap-2">
             <button
               onClick={handleSendMorningBrief}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F1115] hover:bg-black text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5 text-brand" />
+              <Send className="w-3.5 h-3.5 text-white" />
               <span>{isDispatched ? 'Resend Today’s Brief Now' : 'Send Today’s Morning Brief Now'}</span>
             </button>
           </div>

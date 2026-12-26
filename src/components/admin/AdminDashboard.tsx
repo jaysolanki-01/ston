@@ -44,12 +44,14 @@ interface AdminDashboardProps {
   onSelectLead: (leadId: string) => void;
   onOpenPipeline: () => void;
   onOpenTeam: () => void;
+  onAddLead?: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onSelectLead,
   onOpenPipeline,
   onOpenTeam,
+  onAddLead,
 }) => {
   const { leads, followUps, meetings, activities, adminLeadFilter, setAdminLeadFilter } = useCRMData();
   const { users } = useAuth();
@@ -211,6 +213,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           Morning Brief
         </button>
       </div>
+
+      {leads.length === 0 && (
+        <section aria-labelledby="getting-started" className="card p-5 sm:p-6 border-brand/30 bg-gradient-to-br from-brand-light/70 to-white">
+          <h2 id="getting-started" className="text-lg font-semibold text-ink">Welcome to STON — let’s get set up</h2>
+          <p className="mt-1 text-sm text-slate-600">Your workspace is empty. These three steps get your team selling:</p>
+          <ol className="mt-4 grid gap-3 md:grid-cols-3">
+            {[
+              { n: 1, title: 'Invite your team', text: 'Create accounts for your sales reps.', label: 'Open Team', onClick: onOpenTeam, done: users.length > 1 },
+              { n: 2, title: 'Add your first lead', text: 'Log a prospect with their contact and deal value.', label: 'Add lead', onClick: onAddLead, done: false },
+              { n: 3, title: 'Work the pipeline', text: 'Drag deals through stages as they progress.', label: 'Open pipeline', onClick: onOpenPipeline, done: false },
+            ].map((step) => (
+              <li key={step.n} className="rounded-xl border border-line bg-white p-4 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${step.done ? 'bg-emerald-500 text-white' : 'bg-brand-light text-brand'}`}>
+                    {step.done ? <CheckCircle2 className="w-4 h-4" aria-label="Done" /> : step.n}
+                  </span>
+                  <span className="text-sm font-semibold text-ink">{step.title}</span>
+                </div>
+                <p className="text-xs text-slate-600 flex-1">{step.text}</p>
+                {step.onClick && (
+                  <button type="button" onClick={step.onClick} className="btn btn-secondary btn-sm self-start">{step.label}</button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* Needs attention */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Clock, GripVertical, Search, ChevronDown, ChevronsLeftRight } from 'lucide-react';
+import { Plus, Clock, GripVertical, Search, ChevronDown, ChevronsLeftRight, KanbanSquare } from 'lucide-react';
 import { Lead, PipelineStage } from '../../types';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,6 +7,7 @@ import { formatCurrency } from '../../utils/timezone';
 import { localDateStr } from '../../utils/dates';
 import { STAGES, StageMeta } from '../../utils/stages';
 import { LeadDrawer } from '../leads/LeadDrawer';
+import { EmptyState } from '../common/EmptyState';
 
 interface PipelineKanbanProps {
   onSelectLead: (leadId: string) => void;
@@ -305,6 +306,18 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({ onSelectLead, on
         </button>
       </div>
 
+      {accessibleLeads.length === 0 ? (
+        <div className="card">
+          <EmptyState
+            icon={KanbanSquare}
+            tone="brand"
+            title="Your pipeline is empty"
+            description="Deals show up here as soon as you add a lead. Drag them from New to Won as they progress."
+            action={{ label: 'Add your first lead', onClick: onAddLead, icon: Plus }}
+          />
+        </div>
+      ) : (
+      <>
       {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
@@ -367,6 +380,8 @@ export const PipelineKanban: React.FC<PipelineKanbanProps> = ({ onSelectLead, on
         {renderClosed(won, 'bg-emerald-50/60')}
         {renderClosed(lost, 'bg-red-50/50')}
       </div>
+      </>
+      )}
 
       <LeadDrawer
         lead={drawerLead}

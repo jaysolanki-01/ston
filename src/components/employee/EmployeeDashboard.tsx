@@ -22,6 +22,7 @@ import { PipelineStage } from '../../types';
 import { CommandCenterDateExportBar, DateFilterPreset } from '../dashboard/CommandCenterDateExportBar';
 import { RecentActivityFeed } from '../dashboard/RecentActivityFeed';
 import { MorningBriefModal } from '../common/MorningBriefModal';
+import { EmptyState } from '../common/EmptyState';
 
 const AllClientsMap = lazy(() =>
   import('../dashboard/AllClientsMap').then((m) => ({ default: m.AllClientsMap }))
@@ -207,11 +208,15 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({
           </div>
 
           {agenda.length === 0 ? (
-            <div className="empty-state py-10">
-              <div className="empty-state-icon"><CheckCircle2 className="w-5 h-5 text-emerald-600" /></div>
-              <p className="empty-state-title">Your day is clear</p>
-              <p className="empty-state-desc">No meetings or follow-ups due today. Add a lead or schedule a follow-up.</p>
-            </div>
+            <EmptyState
+              icon={CheckCircle2}
+              tone="green"
+              compact
+              title="Your day is clear"
+              description="No meetings or follow-ups due today. A good moment to prospect."
+              action={{ label: 'Add a lead', onClick: onAddLead, icon: Plus }}
+              secondary={{ label: 'Schedule follow-up', onClick: onScheduleFollowUp }}
+            />
           ) : (
             <ol className="relative space-y-2 before:absolute before:left-[39px] before:top-2 before:bottom-2 before:w-px before:bg-line">
               {agenda.map((item) => {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShieldCheck, History, User, Clock, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, History, User, Clock, AlertTriangle, ScrollText } from 'lucide-react';
+import { EmptyState } from '../common/EmptyState';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { formatDate } from '../../utils/timezone';
 
@@ -28,7 +29,14 @@ export const AuditLogsView: React.FC = () => {
           <tbody>
             {auditLogs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center text-slate-500">No audit logs recorded yet.</td>
+                <td colSpan={6}>
+                  <EmptyState
+                    icon={ScrollText}
+                    compact
+                    title="No activity recorded yet"
+                    description="Sign-ins, lead changes and admin actions are logged here automatically."
+                  />
+                </td>
               </tr>
             ) : (
               auditLogs.map((log) => (

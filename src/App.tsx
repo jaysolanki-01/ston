@@ -88,6 +88,7 @@ const CRMAppContent: React.FC = () => {
                   onSelectLead={handleSelectLead}
                   onOpenPipeline={() => navigate('pipeline')}
                   onOpenTeam={() => navigate('team')}
+                  onAddLead={() => setShowAddLeadModal(true)}
                 />
               ) : (
                 <EmployeeDashboard
@@ -110,6 +111,7 @@ const CRMAppContent: React.FC = () => {
             {currentView === 'meetings' && (
               <MeetingsView
                 onScheduleMeeting={() => setShowScheduleMeetingModal(true)}
+                onAddLead={() => setShowAddLeadModal(true)}
                 onSelectLead={handleSelectLead}
               />
             )}
@@ -117,6 +119,7 @@ const CRMAppContent: React.FC = () => {
             {currentView === 'followups' && (
               <FollowUpsView
                 onScheduleFollowUp={() => setShowScheduleFollowUpModal(true)}
+                onAddLead={() => setShowAddLeadModal(true)}
                 onSelectLead={handleSelectLead}
               />
             )}

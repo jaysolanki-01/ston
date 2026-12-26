@@ -9,21 +9,25 @@ import {
   MessageCircle,
   Mail,
   Plus,
+  Users,
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { FollowUp } from '../../types';
 import { formatDate } from '../../utils/timezone';
+import { EmptyState } from '../common/EmptyState';
 
 interface FollowUpsViewProps {
   onScheduleFollowUp: () => void;
+  onAddLead?: () => void;
   onSelectLead: (leadId: string) => void;
 }
 
 export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
   onScheduleFollowUp,
+  onAddLead,
   onSelectLead,
 }) => {
-  const { accessibleFollowUps, completeFollowUp } = useCRMData();
+  const { accessibleFollowUps, completeFollowUp, accessibleLeads } = useCRMData();
 
   const [activeTab, setActiveTab] = useState<'today' | 'upcoming' | 'overdue' | 'completed'>('today');
   const [completeNotesModal, setCompleteNotesModal] = useState<FollowUp | null>(null);
@@ -96,11 +100,31 @@ export const FollowUpsView: React.FC<FollowUpsViewProps> = ({
       <div className="space-y-2">
         {currentList.length === 0 ? (
           <div className="card">
-            <div className="empty-state">
-              <div className="empty-state-icon"><CheckCircle2 className="w-5 h-5 text-emerald-500" /></div>
-              <p className="empty-state-title">All caught up!</p>
-              <p className="empty-state-desc">No pending follow-ups in this view.</p>
-            </div>
+            {accessibleLeads.length === 0 && onAddLead ? (
+              <EmptyState
+                icon={Users}
+                tone="brand"
+                title="Add a lead to start following up"
+                description="Follow-ups are reminders attached to a lead, so start by adding one."
+                action={{ label: 'Add a lead', onClick: onAddLead, icon: Plus }}
+              />
+            ) : (
+              <EmptyState
+                icon={activeTab === 'overdue' ? CheckCircle2 : Clock}
+                tone="green"
+                title={
+                  activeTab === 'overdue' ? 'Nothing overdue' :
+                  activeTab === 'today' ? "You're clear for today" :
+                  activeTab === 'upcoming' ? 'No upcoming follow-ups' : 'No completed follow-ups yet'
+                }
+                description={
+                  activeTab === 'overdue' ? 'Every follow-up is on schedule. Nice work.' :
+                  activeTab === 'completed' ? 'Follow-ups you complete will be kept here.' :
+                  'Schedule a reminder so no lead goes quiet.'
+                }
+                action={activeTab === 'overdue' || activeTab === 'completed' ? undefined : { label: 'Schedule follow-up', onClick: onScheduleFollowUp, icon: Plus }}
+              />
+            )}
           </div>
         ) : (
           currentList.map((fu) => (

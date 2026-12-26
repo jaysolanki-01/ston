@@ -11,6 +11,8 @@ import {
   SlidersHorizontal,
   FileText,
   ArrowUpDown,
+  Users,
+  SearchX,
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,6 +20,7 @@ import { Lead } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/timezone';
 import { localDateStr } from '../../utils/dates';
 import { PRIORITY_RANK, STAGES, priorityBadge, stageMeta } from '../../utils/stages';
+import { EmptyState } from '../common/EmptyState';
 import { QuickLogModal } from '../common/QuickLogModal';
 import { usePersistentState } from '../../utils/usePersistentState';
 import { LeadDrawer } from './LeadDrawer';
@@ -124,6 +127,27 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
   const openValue = rows
     .filter((l) => l.stage !== 'WON' && l.stage !== 'LOST')
     .reduce((a, l) => a + (l.dealValue || 0), 0);
+
+  const leadsEmpty = accessibleLeads.length === 0;
+  const firstLeadState = (
+    <EmptyState
+      icon={Users}
+      tone="brand"
+      title="No leads yet"
+      description="Add your first lead to start tracking calls, meetings and deals."
+      action={{ label: 'Add your first lead', onClick: onAddLead, icon: Plus }}
+    />
+  );
+  const noMatchState = (
+    <EmptyState
+      icon={SearchX}
+      tone="amber"
+      compact
+      title="No leads match your filters"
+      description="Try a different search, or clear the filters to see all leads."
+      action={{ label: 'Clear filters', onClick: resetFilters }}
+    />
+  );
 
   const drawerLead = drawerLeadId ? accessibleLeads.find((l) => l.id === drawerLeadId) ?? null : null;
 
@@ -321,12 +345,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={7}>
-                  <div className="empty-state">
-                    <div className="empty-state-icon"><AlertTriangle className="w-6 h-6 text-amber-500" aria-hidden="true" /></div>
-                    <p className="empty-state-title">No leads match</p>
-                    <p className="empty-state-desc">Try a different search or clear the filters.</p>
-                    <button onClick={resetFilters} className="btn btn-primary btn-sm mt-4">Clear filters</button>
-                  </div>
+                  {leadsEmpty ? firstLeadState : noMatchState}
                 </td>
               </tr>
             ) : (
@@ -399,12 +418,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
       {/* Mobile cards */}
       <div className="md:hidden space-y-3">
         {rows.length === 0 ? (
-          <div className="card">
-            <div className="empty-state">
-              <p className="empty-state-title">No leads match</p>
-              <button onClick={resetFilters} className="btn btn-primary btn-sm mt-3">Clear filters</button>
-            </div>
-          </div>
+          <div className="card">{leadsEmpty ? firstLeadState : noMatchState}</div>
         ) : (
           rows.map((lead) => {
             const sm = stageMeta(lead.stage);

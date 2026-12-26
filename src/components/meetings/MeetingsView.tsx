@@ -1,4 +1,5 @@
 import { localDateStr } from '../../utils/dates';
+import { EmptyState } from '../common/EmptyState';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -9,6 +10,7 @@ import {
   ExternalLink,
   MessageSquare,
   Plus,
+  Users,
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -19,14 +21,16 @@ import { createGoogleCalendarUrl, downloadIcsFile } from '../../utils/googleCale
 
 interface MeetingsViewProps {
   onScheduleMeeting: () => void;
+  onAddLead?: () => void;
   onSelectLead: (leadId: string) => void;
 }
 
 export const MeetingsView: React.FC<MeetingsViewProps> = ({
   onScheduleMeeting,
+  onAddLead,
   onSelectLead,
 }) => {
-  const { accessibleMeetings, updateMeetingDebrief } = useCRMData();
+  const { accessibleMeetings, updateMeetingDebrief, accessibleLeads } = useCRMData();
   const { isAdmin } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'today' | 'upcoming' | 'past'>('today');
@@ -112,12 +116,24 @@ export const MeetingsView: React.FC<MeetingsViewProps> = ({
       {/* Meeting Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {currentList.length === 0 ? (
-          <div className="col-span-2 card">
-            <div className="empty-state">
-              <div className="empty-state-icon"><Calendar className="w-5 h-5 text-slate-500" /></div>
-              <p className="empty-state-title">No meetings here</p>
-              <p className="empty-state-desc">You're all caught up on scheduled syncs.</p>
-            </div>
+          <div className="md:col-span-2 card">
+            {accessibleLeads.length === 0 && onAddLead ? (
+              <EmptyState
+                icon={Users}
+                tone="brand"
+                title="Add a lead before booking a meeting"
+                description="Meetings and demos are linked to a lead, so start by adding one."
+                action={{ label: 'Add a lead', onClick: onAddLead, icon: Plus }}
+              />
+            ) : (
+              <EmptyState
+                icon={Calendar}
+                tone={activeTab === 'past' ? 'slate' : 'green'}
+                title={activeTab === 'today' ? 'No meetings today' : activeTab === 'upcoming' ? 'Nothing coming up' : 'No completed meetings yet'}
+                description={activeTab === 'past' ? 'Completed meetings and their debriefs will be listed here.' : 'Book a demo or call to keep deals moving.'}
+                action={activeTab === 'past' ? undefined : { label: 'Schedule meeting', onClick: onScheduleMeeting, icon: Plus }}
+              />
+            )}
           </div>
         ) : (
           currentList.map((m) => (

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Navigation, ExternalLink, Edit3 } from 'lucide-react';
-import { loadGoogleMapsSDK, GOOGLE_MAPS_API_KEY, geocodeAddress } from '../../utils/googleMaps';
+import type * as Leaflet from 'leaflet';
+import { geocodeAddress } from '../../utils/geocode';
+import { loadLeaflet, makeTileLayer, pinIcon } from '../../utils/maps';
 
 interface LocationMapProps {
   latitude?: number;
@@ -30,8 +32,12 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
   onCoordinatesResolved,
 }) => {
   const mapRef = useRef<HTMLDivElement>(null);
-  const [mapLoaded, setMapLoaded] = useState(false);
+  const mapObj = useRef<Leaflet.Map | null>(null);
+  const markerObj = useRef<Leaflet.Marker | null>(null);
+  const leafletObj = useRef<typeof Leaflet | null>(null);
+  const [ready, setReady] = useState(0);
   const [loadError, setLoadError] = useState(false);
+  const [tilesFailed, setTilesFailed] = useState(false);
   const [currentCoords, setCurrentCoords] = useState<{ lat: number; lng: number }>({
     lat: latitude || 19.076,
     lng: longitude || 72.8777,
@@ -62,70 +68,60 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
     }
   }, [latitude, longitude, fullAddress, city, state, postalCode, country, onCoordinatesResolved]);
 
+  const hasPin = typeof latitude === 'number' && typeof longitude === 'number' && latitude !== 0 && longitude !== 0;
+
+  // Create the map once (OpenStreetMap via Leaflet: no API key, no quota)
   useEffect(() => {
-    let isMounted = true;
-
-    loadGoogleMapsSDK(GOOGLE_MAPS_API_KEY)
-      .then(() => {
-        if (!isMounted || !mapRef.current) return;
-        const google = (window as any).google;
-        if (!google?.maps) {
-          setLoadError(true);
-          return;
-        }
-
-        const center = currentCoords;
-
-        const mapInstance = new google.maps.Map(mapRef.current, {
-          center,
-          zoom: latitude && longitude ? 16 : 14,
-          mapTypeId: google.maps.MapTypeId.ROADMAP,
-          disableDefaultUI: false,
-          zoomControl: true,
-          mapTypeControl: true,
-          streetViewControl: true,
-          fullscreenControl: true,
-        });
-
-        // Add prominent Pin Marker
-        const marker = new google.maps.Marker({
-          position: center,
-          map: mapInstance,
-          title: companyName,
-          animation: google.maps.Animation.DROP,
-        });
-
-        // Info Window with styled Customer Address details
-        const infoWindow = new google.maps.InfoWindow({
-          content: `
-            <div style="padding: 8px; font-family: 'Inter Variable', Inter, system-ui, sans-serif; max-width: 250px; color: #0F172A;">
-              <div style="font-weight: 800; font-size: 13px; color: #0F172A; margin-bottom: 2px;">${companyName}</div>
-              <div style="font-size: 11px; color: #475569; margin-bottom: 6px;">${fullAddress || city}</div>
-              <div style="font-size: 10px; font-weight: 700; color: #0878F9; display: flex; gap: 4px;">
-                <span>${city}</span> · <span>${state}</span> · <span>${postalCode || ''}</span>
-              </div>
-            </div>
-          `,
-        });
-
-        marker.addListener('click', () => {
-          infoWindow.open(mapInstance, marker);
-        });
-
-        // Open by default
-        infoWindow.open(mapInstance, marker);
-
-        setMapLoaded(true);
+    let cancelled = false;
+    loadLeaflet()
+      .then((L) => {
+        if (cancelled || !mapRef.current || mapObj.current) return;
+        const map = L.map(mapRef.current, { center: [currentCoords.lat, currentCoords.lng], zoom: hasPin ? 16 : 13, scrollWheelZoom: false, dragging: !L.Browser.mobile });
+        const road = makeTileLayer(L, 'roadmap', () => setTilesFailed(true)).addTo(map);
+        const sat = makeTileLayer(L, 'satellite');
+        L.control.layers({ Map: road, Satellite: sat }, undefined, { position: 'topright' }).addTo(map);
+        map.on('click', () => map.scrollWheelZoom.enable());
+        map.on('mouseout', () => map.scrollWheelZoom.disable());
+        leafletObj.current = L;
+        mapObj.current = map;
+        setReady((n) => n + 1);
       })
-      .catch((err) => {
-        console.error('Failed to load Google Maps SDK:', err);
-        if (isMounted) setLoadError(true);
-      });
-
+      .catch(() => { if (!cancelled) setLoadError(true); });
     return () => {
-      isMounted = false;
+      cancelled = true;
+      mapObj.current?.remove();
+      mapObj.current = null;
+      markerObj.current = null;
     };
-  }, [currentCoords, latitude, longitude, companyName, fullAddress, city, state, postalCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the pin, popup and view in step with the lead's location
+  useEffect(() => {
+    const map = mapObj.current;
+    const L = leafletObj.current;
+    if (!map || !L) return;
+    const pos: [number, number] = [currentCoords.lat, currentCoords.lng];
+
+    const card = document.createElement('div');
+    card.style.cssText = 'max-width:230px;color:#0B1730';
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:700;font-size:13px;margin-bottom:2px';
+    title.textContent = companyName;
+    const addr = document.createElement('div');
+    addr.style.cssText = 'font-size:12px;color:#475569';
+    addr.textContent = fullAddress || [city, state, postalCode].filter(Boolean).join(', ');
+    card.append(title, addr);
+
+    if (!markerObj.current) {
+      markerObj.current = L.marker(pos, { icon: pinIcon(L, '#0878F9', 40), title: companyName, alt: companyName, keyboard: true }).addTo(map);
+    } else {
+      markerObj.current.setLatLng(pos);
+    }
+    markerObj.current.unbindPopup().bindPopup(card);
+    map.setView(pos, hasPin ? 16 : 13, { animate: false });
+    if (hasPin) markerObj.current.openPopup();
+  }, [ready, currentCoords.lat, currentCoords.lng, companyName, fullAddress, city, state, postalCode, hasPin]);
 
   const mapsQuery = encodeURIComponent(
     latitude && longitude
@@ -170,26 +166,26 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
         </div>
       </div>
 
-      {/* Actual Google Map Canvas */}
-      <div className="relative w-full" style={{ height }}>
+      {/* Map (OpenStreetMap). isolate keeps Leaflet's layers below the page's menus and dialogs */}
+      <div className="relative w-full isolate" style={{ height }}>
         {loadError ? (
-          // Fallback if network or API key restricts iframe
           <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 p-6 text-center">
-            <MapPin className="w-8 h-8 text-brand mb-2" />
-            <span className="text-xs font-bold text-slate-800">{companyName}</span>
-            <p className="text-xs text-slate-500 max-w-sm mt-1">{fullAddress}</p>
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-            >
-              <span>View Location in Google Maps</span>
-              <ExternalLink className="w-3 h-3" />
+            <MapPin className="w-8 h-8 text-brand mb-2" aria-hidden="true" />
+            <span className="text-sm font-semibold text-ink">{companyName}</span>
+            <p className="text-xs text-slate-600 max-w-sm mt-1">{fullAddress}</p>
+            <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+              View location in Google Maps <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </div>
         ) : (
-          <div ref={mapRef} className="w-full h-full" />
+          <>
+            <div ref={mapRef} className="w-full h-full" role="application" aria-label={`Map showing ${companyName}`} />
+            {tilesFailed && (
+              <div role="status" className="absolute bottom-3 left-3 right-3 z-[500] bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-lg px-3 py-2">
+                Map tiles are not loading. Check your connection.
+              </div>
+            )}
+          </>
         )}
       </div>
 

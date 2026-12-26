@@ -17,7 +17,7 @@ import {
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { LeadPriority, LeadSource, PipelineStage, LeadStatus } from '../../types';
 import { POPULAR_TIMEZONES } from '../../utils/timezone';
-import { geocodeAddress } from '../../utils/googleMaps';
+import { geocodeAddress } from '../../utils/geocode';
 
 interface AddLeadModalProps {
   isOpen: boolean;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, MapPin, Search, Check, AlertCircle, Compass } from 'lucide-react';
-import { geocodeAddress } from '../../utils/googleMaps';
+import { geocodeAddress } from '../../utils/geocode';
 
 interface EditLocationModalProps {
   isOpen: boolean;

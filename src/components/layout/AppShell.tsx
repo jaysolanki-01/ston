@@ -232,7 +232,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <NotificationCenter onNavigate={onNavigate} />
 
             {/* Profile */}
-            <div ref={profileRef} className="relative ml-1 pl-2 border-l border-line">
+            <div ref={profileRef} className="relative ml-1">
               <button
                 type="button"
                 onClick={() => setProfileOpen((o) => !o)}

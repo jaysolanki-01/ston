@@ -304,3 +304,9 @@
     @apply border-t border-slate-100 my-4;
   }
 }
+
+/* ---- Maps (Leaflet) ---- */
+.ston-pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(11, 23, 48, 0.35)); }
+.leaflet-container { font-family: inherit; background: #eef2f7; }
+.leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 28px rgba(11, 23, 48, 0.18); }
+.leaflet-popup-content { margin: 12px 14px; }

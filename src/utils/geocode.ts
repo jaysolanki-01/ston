@@ -1,46 +1,9 @@
-export const GOOGLE_MAPS_API_KEY =
-  (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ||
-  'AIzaSyDd6YHm9t5m5VWMRIIZTonGY9wLvgjf8SY';
-
-let googleMapsPromise: Promise<void> | null = null;
-
 /**
- * Dynamically loads Google Maps JavaScript SDK with places & geometry libraries
+ * Address lookup without any API key.
+ * 1) a built-in list of major cities and business districts (instant, offline)
+ * 2) OpenStreetMap Nominatim (free; fine for the occasional lookup when a lead is saved)
+ * 3) a coarse city/state guess
  */
-export function loadGoogleMapsSDK(apiKey: string = GOOGLE_MAPS_API_KEY): Promise<void> {
-  if (typeof window === 'undefined') return Promise.resolve();
-
-  // If already loaded
-  if ((window as any).google?.maps) {
-    return Promise.resolve();
-  }
-
-  if (googleMapsPromise) {
-    return googleMapsPromise;
-  }
-
-  googleMapsPromise = new Promise<void>((resolve, reject) => {
-    // Check if script tag is already in head
-    const existingScript = document.getElementById('google-maps-script');
-    if (existingScript) {
-      existingScript.addEventListener('load', () => resolve());
-      existingScript.addEventListener('error', (e) => reject(e));
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = 'google-maps-script';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,marker`;
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = (err) => reject(err);
-    document.head.appendChild(script);
-  });
-
-  return googleMapsPromise;
-}
-
 // Offline high-precision geocoding lookup database for major cities and tech hubs
 const KNOWN_COORDINATES: Record<string, { lat: number; lng: number; formattedAddress: string; pincode: string; city: string; state: string; country: string }> = {
   // Mumbai & Maharashtra
@@ -98,13 +61,8 @@ function matchKnownLocation(query: string) {
   return null;
 }
 
-/**
- * Geocodes an address string using Google Maps Geocoder API with robust fallback
- */
-export async function geocodeAddress(
-  address: string,
-  apiKey: string = GOOGLE_MAPS_API_KEY
-): Promise<{
+
+interface Geo {
   lat: number;
   lng: number;
   formattedAddress: string;
@@ -112,63 +70,45 @@ export async function geocodeAddress(
   city: string;
   state: string;
   country: string;
-} | null> {
+}
+
+async function nominatim(address: string): Promise<Geo | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&accept-language=en&q=${encodeURIComponent(address)}`,
+      { signal: ctrl.signal, headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const r = rows?.[0];
+    if (!r) return null;
+    const a = r.address || {};
+    return {
+      lat: parseFloat(r.lat),
+      lng: parseFloat(r.lon),
+      formattedAddress: r.display_name || address,
+      pincode: a.postcode || '',
+      city: a.city || a.town || a.village || a.suburb || a.county || '',
+      state: a.state || '',
+      country: a.country || '',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function geocodeAddress(address: string): Promise<Geo | null> {
   if (!address || !address.trim()) return null;
 
-  // 1. Check local high-precision database first for instant zero-latency match
   const localMatch = matchKnownLocation(address);
-  if (localMatch) {
-    return localMatch;
-  }
+  if (localMatch) return localMatch;
 
-  // 2. Try Google Maps Geocoder if SDK is available and active
-  try {
-    if (typeof window !== 'undefined' && (window as any).google?.maps?.Geocoder) {
-      const geocoder = new (window as any).google.maps.Geocoder();
-      const response = await new Promise<any>((resolve) => {
-        geocoder.geocode({ address }, (results: any, status: any) => {
-          if (status === 'OK' && results && results.length > 0) {
-            resolve({ results });
-          } else {
-            resolve(null);
-          }
-        });
-      });
-
-      if (response?.results?.length > 0) {
-        const result = response.results[0];
-        const lat = typeof result.geometry.location.lat === 'function' ? result.geometry.location.lat() : result.geometry.location.lat;
-        const lng = typeof result.geometry.location.lng === 'function' ? result.geometry.location.lng() : result.geometry.location.lng;
-        const components = result.address_components || [];
-
-        let pincode = '';
-        let city = '';
-        let state = '';
-        let country = '';
-
-        for (const comp of components) {
-          if (comp.types.includes('postal_code')) pincode = comp.long_name;
-          if (comp.types.includes('locality') || comp.types.includes('administrative_area_level_2')) {
-            if (!city) city = comp.long_name;
-          }
-          if (comp.types.includes('administrative_area_level_1')) state = comp.long_name;
-          if (comp.types.includes('country')) country = comp.long_name;
-        }
-
-        return {
-          lat,
-          lng,
-          formattedAddress: result.formatted_address,
-          pincode,
-          city,
-          state,
-          country,
-        };
-      }
-    }
-  } catch {
-    // Geocoder API billing not active or restricted; gracefully fallback without throwing errors
-  }
+  const online = await nominatim(address);
+  if (online && Number.isFinite(online.lat) && Number.isFinite(online.lng)) return online;
 
   // 3. Fallback: Parse query tokens for reasonable coordinates
   const tokens = address.toLowerCase();

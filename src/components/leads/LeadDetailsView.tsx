@@ -329,7 +329,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 bg-white px-4 rounded-xl shadow-xs">
+      <div role="tablist" aria-label="Lead sections" className="flex overflow-x-auto border-b border-slate-200 bg-white px-2 sm:px-4 rounded-xl shadow-xs">
         {[
           { key: 'overview', label: 'Lead Overview' },
           { key: 'timeline', label: `Activity History (${activities.length})` },
@@ -339,8 +339,10 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
         ].map((tab) => (
           <button
             key={tab.key}
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key as any)}
-            className={`py-3.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+            className={`py-3.5 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === tab.key
                 ? 'border-brand text-brand'
                 : 'border-transparent text-slate-500 hover:text-slate-800'

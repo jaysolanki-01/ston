@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapPin, Navigation, ExternalLink, Layers, ZoomIn, ZoomOut, Edit3, Compass } from 'lucide-react';
+import { MapPin, Navigation, ExternalLink, Edit3 } from 'lucide-react';
 import { loadGoogleMapsSDK, GOOGLE_MAPS_API_KEY, geocodeAddress } from '../../utils/googleMaps';
 
 interface LocationMapProps {
@@ -135,47 +135,36 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`;
 
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      {/* Header bar */}
-      <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-red-50 text-brand flex items-center justify-center">
-            <MapPin className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 tracking-tight">Verified Google Maps Location</h4>
-            <p className="text-xs text-slate-500">Live satellite coordinates & client premise verification</p>
-          </div>
-        </div>
+  const hasGps = typeof latitude === 'number' && typeof longitude === 'number' && latitude !== 0 && longitude !== 0;
+  const gps = hasGps
+    ? `${Math.abs(latitude!).toFixed(4)}° ${latitude! >= 0 ? 'N' : 'S'}, ${Math.abs(longitude!).toFixed(4)}° ${longitude! >= 0 ? 'E' : 'W'}`
+    : null;
+  const iconLink = 'w-8 h-8 inline-flex items-center justify-center rounded-lg border border-line bg-white text-slate-600 hover:text-ink hover:bg-slate-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
-        <div className="flex items-center gap-2">
+  return (
+    <div className="card overflow-hidden">
+      {/* Header: what it is on the left, actions on the right, never competing for width */}
+      <div className="px-4 py-3 border-b border-line flex flex-wrap items-start gap-x-3 gap-y-2.5">
+        <div className="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+          <MapPin className="w-[18px] h-[18px]" />
+        </div>
+        <div className="min-w-0 flex-1 basis-32">
+          <h3 className="text-sm font-semibold text-ink leading-tight">Location</h3>
+          <p className="text-xs text-slate-600 truncate" title={fullAddress || city}>
+            {fullAddress || [city, state, country].filter(Boolean).join(', ') || 'No address on file'}
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0 w-full min-[420px]:w-auto">
+          <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+            <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
+            Directions
+          </a>
           {onEditLocation && (
-            <button
-              onClick={onEditLocation}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
-              title="Edit / Pinpoint Exact Location"
-            >
-              <Edit3 className="w-3 h-3 text-brand" />
-              <span>Pinpoint Location</span>
+            <button type="button" onClick={onEditLocation} className={iconLink} title="Pinpoint exact location" aria-label="Pinpoint exact location">
+              <Edit3 className="w-4 h-4" />
             </button>
           )}
-          <a
-            href={directionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
-          >
-            <Navigation className="w-3 h-3 text-white" />
-            <span>Directions</span>
-          </a>
-          <a
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-white transition-colors"
-            title="Open in Google Maps"
-          >
+          <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className={iconLink} title="Open in Google Maps" aria-label="Open in Google Maps (new tab)">
             <ExternalLink className="w-4 h-4" />
           </a>
         </div>
@@ -204,72 +193,28 @@ export const CustomerLocationMap: React.FC<LocationMapProps> = ({
         )}
       </div>
 
-      {/* Segregated Geographical Breakdown Below Map */}
-      <div className="p-4 bg-slate-50/60 border-t border-slate-100">
-        <div className="text-xs font-bold text-slate-500 mb-2.5">
-          Territory & Geographical Segmentation
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {/* Pincode */}
-          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold text-slate-500 block">
-              Pincode / Postal
-            </span>
-            <div className="tabular-nums font-bold text-sm text-slate-900">
-              {postalCode || 'Not Specified'}
-            </div>
-            <span className="text-xs text-slate-500">Postal delivery code</span>
+      {/* Place details */}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-3.5 border-t border-line text-sm">
+        {[
+          { label: 'City', value: city },
+          { label: 'State', value: state },
+          { label: 'Postal code', value: postalCode, tabular: true },
+          { label: 'Country', value: country },
+        ].map((f) => (
+          <div key={f.label} className="min-w-0">
+            <dt className="text-xs font-medium text-slate-600">{f.label}</dt>
+            <dd className={`font-semibold truncate ${f.value ? 'text-ink' : 'text-slate-500 font-normal'} ${f.tabular ? 'tabular-nums' : ''}`} title={f.value || undefined}>
+              {f.value || '—'}
+            </dd>
           </div>
-
-          {/* City */}
-          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold text-slate-500 block">
-              City / Metro
-            </span>
-            <div className="font-bold text-sm text-slate-900 truncate">
-              {city || 'Not Specified'}
-            </div>
-            <span className="text-xs text-slate-500">Operating municipal zone</span>
+        ))}
+        {gps && (
+          <div className="col-span-2 pt-2.5 border-t border-line flex items-center justify-between gap-2">
+            <dt className="text-xs font-medium text-slate-600">GPS</dt>
+            <dd className="text-xs tabular-nums text-slate-700">{gps}</dd>
           </div>
-
-          {/* State */}
-          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold text-slate-500 block">
-              State / Province
-            </span>
-            <div className="font-bold text-sm text-slate-900 truncate">
-              {state || 'Not Specified'}
-            </div>
-            <span className="text-xs text-slate-500">Regional sales territory</span>
-          </div>
-
-          {/* Country */}
-          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-0.5">
-            <span className="text-xs font-bold text-slate-500 block">
-              Country / Market
-            </span>
-            <div className="font-bold text-sm text-slate-900 truncate">
-              {country || 'Not Specified'}
-            </div>
-            <span className="text-xs text-slate-500">Jurisdiction & currency</span>
-          </div>
-        </div>
-
-        {/* Full address summary snippet */}
-        <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
-          <div className="flex items-center gap-1.5 truncate">
-            <span className="font-semibold text-slate-700">Full Premise:</span>
-            <span className="truncate text-slate-500">{fullAddress}</span>
-          </div>
-
-          {latitude && longitude && (
-            <div className="tabular-nums text-xs text-slate-500">
-              GPS: {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
-            </div>
-          )}
-        </div>
-      </div>
+        )}
+      </dl>
     </div>
   );
 };

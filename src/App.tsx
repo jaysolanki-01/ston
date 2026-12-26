@@ -4,6 +4,7 @@ import { CRMDataProvider, useCRMData } from './contexts/CRMDataContext';
 import { AppShell } from './components/layout/AppShell';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { useHashRoute } from './router';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Route-level code splitting: each view is loaded on first visit.
 const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType<any>>>, key: T) =>
@@ -156,10 +157,12 @@ const CRMAppContent: React.FC = () => {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CRMDataProvider>
-        <CRMAppContent />
-      </CRMDataProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <CRMDataProvider>
+          <CRMAppContent />
+        </CRMDataProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

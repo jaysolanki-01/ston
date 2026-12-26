@@ -84,7 +84,7 @@ export const NotificationCenter: React.FC<Props> = ({ onNavigate }) => {
         <div
           role="region"
           aria-label="Notifications"
-          className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[24rem] bg-white rounded-xl border border-line shadow-[0_12px_40px_rgba(11,23,48,0.16)] z-50 overflow-hidden"
+          className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[24rem] bg-white rounded-xl border border-line shadow-[0_12px_40px_rgba(11,23,48,0.16)] z-50 overflow-hidden origin-top-right animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="flex items-center justify-between gap-3 px-4 pt-3.5">
             <h2 className="text-sm font-semibold text-ink">Notifications</h2>

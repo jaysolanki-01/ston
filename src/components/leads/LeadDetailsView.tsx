@@ -705,7 +705,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
       {/* Lost Reason Modal */}
       {showLostModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-red-600">Mark Lead as Lost</h3>
             <p className="text-xs text-slate-600">
@@ -766,7 +766,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
 
       {/* Admin Reassign Owner Modal */}
       {showReassignModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-slate-900">Reassign Lead Ownership</h3>
             <p className="text-xs text-slate-500">

@@ -9,16 +9,11 @@ import {
   DollarSign,
   TrendingUp,
   FileText,
-  Clock,
   UserCheck,
-  Building,
-  Filter,
-  ArrowUpRight,
-  ExternalLink,
   Sparkles,
 } from 'lucide-react';
 import { Activity, Lead } from '../../types';
-import { formatRelativeTime, formatDate } from '../../utils/timezone';
+import { formatRelativeTime } from '../../utils/timezone';
 
 interface RecentActivityFeedProps {
   activities: Activity[];
@@ -34,10 +29,11 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   leads,
   onSelectLead,
   maxItems = 10,
-  title = 'Live Telemetry & Activity Feed',
+  title = 'Recent activity',
   showFilters = true,
 }) => {
   const [filterType, setFilterType] = useState<string>('ALL');
+  const [shown, setShown] = useState(maxItems);
 
   // Map lead lookup for quick company and person details
   const leadMap = useMemo(() => {
@@ -68,7 +64,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
     });
   }, [activities, filterType]);
 
-  const displayedActivities = filteredActivities.slice(0, maxItems);
+  const displayedActivities = filteredActivities.slice(0, shown);
 
   // Activity Visual Configuration
   const getActivityBadge = (type: Activity['type']) => {
@@ -149,127 +145,89 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-      {/* Header and Quick Category Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-            <ActivityIcon className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight">{title}</h3>
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Live chronological updates on lead progression, meetings, and follow-ups
-            </p>
-          </div>
+    <section className="card" aria-labelledby="activity-title">
+      <div className="p-5 pb-3">
+        <div className="flex items-center gap-2">
+          <h2 id="activity-title" className="section-title">{title}</h2>
+          <span className="flex h-2 w-2 relative" title="Updates live" aria-hidden="true">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
         </div>
+        <p className="section-subtitle">Stage moves, meetings, follow-ups and calls as they happen.</p>
 
-        {/* Category Filter Pills */}
         {showFilters && (
-          <div className="flex flex-wrap items-center gap-1 self-start sm:self-auto bg-slate-100 p-1 rounded-xl">
+          <div role="group" aria-label="Filter activity" className="mt-3 flex gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto relative">
             {[
               { id: 'ALL', label: 'All' },
-              { id: 'STATUS', label: 'Status & Stages' },
+              { id: 'STATUS', label: 'Stages' },
               { id: 'MEETINGS', label: 'Meetings' },
               { id: 'FOLLOWUPS', label: 'Follow-ups' },
               { id: 'COMMS', label: 'Outreach' },
-            ].map((f) => {
-              const isActive = filterType === f.id;
-              return (
-                <button
-                  key={f.id}
-                  onClick={() => setFilterType(f.id)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filterType === f.id}
+                onClick={() => { setFilterType(f.id); setShown(maxItems); }}
+                className={`px-2.5 py-1 text-xs rounded-md whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  filterType === f.id ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(11,23,48,0.12)]' : 'text-slate-600 font-medium hover:text-ink'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Feed List */}
-      <div className="relative pl-4 space-y-3.5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-        {displayedActivities.length === 0 ? (
-          <div className="py-8 text-center">
-            <ActivityIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-xs font-semibold text-slate-500">No activity recorded matching this category.</p>
-            <p className="text-xs text-slate-500 mt-0.5">As leads progress, meetings are booked, and calls are logged, they will appear here live.</p>
-          </div>
-        ) : (
-          displayedActivities.map((act) => {
+      {displayedActivities.length === 0 ? (
+        <div className="px-5 pb-8 pt-4 text-center">
+          <ActivityIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" aria-hidden="true" />
+          <p className="text-sm font-semibold text-slate-700">Nothing here yet</p>
+          <p className="text-sm text-slate-600 mt-0.5">Activity shows up as leads move, meetings are booked and calls are logged.</p>
+        </div>
+      ) : (
+        <ul className="px-5 pb-2">
+          {displayedActivities.map((act, i) => {
             const badge = getActivityBadge(act.type);
             const BadgeIcon = badge.icon;
             const targetLead = leadMap.get(act.leadId);
-            const timeDisplay = formatRelativeTime(act.createdAt || act.timestamp || new Date().toISOString());
-
+            const time = formatRelativeTime(act.createdAt || act.timestamp || new Date().toISOString());
             return (
-              <div key={act.id} className="relative group">
-                {/* Timeline Node Dot */}
-                <div
-                  className={`absolute -left-4 top-2 w-2.5 h-2.5 rounded-full border-2 border-white shadow-2xs ${badge.dot}`}
-                />
-
-                <div className="p-3.5 bg-slate-50/80 hover:bg-slate-50 rounded-xl border border-slate-200/70 hover:border-slate-300 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold border ${badge.bg}`}
-                      >
-                        <BadgeIcon className="w-3 h-3" />
-                        <span>{badge.label}</span>
-                      </span>
-
-                      {/* Associated Lead Company Tag */}
-                      {targetLead ? (
-                        <button
-                          onClick={() => onSelectLead?.(targetLead.id)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-white text-slate-900 border border-slate-200 hover:border-brand transition-colors cursor-pointer group/lead"
-                        >
-                          <Building className="w-3 h-3 text-brand" />
-                          <span className="group-hover/lead:underline">{targetLead.company}</span>
-                          <ArrowUpRight className="w-2.5 h-2.5 text-slate-500" />
+              <li key={act.id} className="relative flex gap-3 pb-4" style={{ animation: `ston-rise 360ms cubic-bezier(0.2,0.7,0.2,1) ${Math.min(i, 8) * 40}ms backwards` }}>
+                {i < displayedActivities.length - 1 && <span className="absolute left-[15px] top-8 bottom-0 w-px bg-line" aria-hidden="true" />}
+                <span className={`relative z-[1] w-8 h-8 rounded-full border flex items-center justify-center shrink-0 ${badge.bg}`} title={badge.label}>
+                  <BadgeIcon className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-ink leading-snug">
+                    <span className="font-semibold">{act.title || badge.label}</span>
+                    {targetLead && (
+                      <>
+                        {' '}<span className="text-slate-500">·</span>{' '}
+                        <button type="button" onClick={() => onSelectLead?.(targetLead.id)} className="font-medium text-brand hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-sm">
+                          {targetLead.company}
                         </button>
-                      ) : (
-                        <span className="text-xs font-semibold text-slate-700">Company Opportunity</span>
-                      )}
-
-                      <span className="text-xs text-slate-500">·</span>
-                      <span className="text-xs text-slate-500 tabular-nums">{timeDisplay}</span>
-                    </div>
-
-                    {/* Headline and Description */}
-                    <div className="text-xs font-semibold text-slate-900 pt-0.5">
-                      {act.title || badge.label}
-                    </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                      {act.description}
-                    </p>
-                  </div>
-
-                  {/* Right side: Rep Attribution badge */}
-                  <div className="shrink-0 flex items-center gap-1 text-xs text-slate-500 sm:self-center font-medium bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
-                    <UserCheck className="w-3.5 h-3.5 text-slate-500" />
-                    <span>{act.userName}</span>
-                  </div>
+                      </>
+                    )}
+                  </p>
+                  {act.description && <p className="text-sm text-slate-600 mt-0.5 line-clamp-2">{act.description}</p>}
+                  <p className="text-xs text-slate-600 mt-1">{act.userName} · <span className="tabular-nums">{time}</span></p>
                 </div>
-              </div>
+              </li>
             );
-          })
-        )}
-      </div>
-    </div>
+          })}
+        </ul>
+      )}
+
+      {filteredActivities.length > shown && (
+        <div className="px-5 pb-5">
+          <button type="button" onClick={() => setShown((n) => n + maxItems)} className="btn btn-secondary btn-sm w-full">
+            Show {Math.min(maxItems, filteredActivities.length - shown)} more
+          </button>
+        </div>
+      )}
+    </section>
   );
 };

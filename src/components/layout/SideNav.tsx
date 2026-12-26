@@ -36,7 +36,7 @@ interface AccountPanelProps {
 
 /** The dropdown behind the avatar: identity, "view as user" (admins), change password, sign out. */
 export const AccountPanel: React.FC<AccountPanelProps> = ({ user, isAdmin, users, canImpersonate, switchUser, logout, onChangePassword, onDone, className = '' }) => (
-  <div className={`absolute bg-white rounded-xl border border-line shadow-[0_12px_40px_rgba(11,23,48,0.16)] overflow-hidden z-50 ${className}`}>
+  <div className={`absolute bg-white rounded-xl border border-line shadow-[0_12px_40px_rgba(11,23,48,0.16)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 ${className}`}>
     <div className="px-3 py-2.5 bg-slate-50 border-b border-line">
       <div className="text-sm font-semibold text-ink truncate">{user.name}</div>
       <div className="text-xs text-slate-600 truncate">{user.email}</div>

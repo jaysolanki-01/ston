@@ -26,6 +26,8 @@ interface AppShellProps {
   onNavigate: (view: string) => void;
   onOpenAddLead: () => void;
   onSelectLead?: (leadId: string) => void;
+  /** Changes when the page changes, so the page entrance animation replays */
+  pageKey?: string;
   children: React.ReactNode;
 }
 
@@ -36,6 +38,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onNavigate,
   onOpenAddLead,
   onSelectLead,
+  pageKey,
   children,
 }) => {
   const { currentUser, isAdmin, users, pendingUsers, switchUser, logout, canImpersonate } = useAuth();
@@ -262,7 +265,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {/* Page content */}
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto outline-none">
-          {children}
+          <div key={pageKey ?? currentView} className="page-enter">{children}</div>
         </main>
       </div>
 

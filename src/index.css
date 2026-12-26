@@ -310,3 +310,58 @@
 .leaflet-container { font-family: inherit; background: #eef2f7; }
 .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 28px rgba(11, 23, 48, 0.18); }
 .leaflet-popup-content { margin: 12px 14px; }
+
+/* ---- Motion ---------------------------------------------------------------
+   Small, quick, and only transform/opacity. Everything here is switched off by the
+   prefers-reduced-motion rule above (animation-duration becomes ~0).            */
+@keyframes ston-in {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(var(--enter-x, 0), var(--enter-y, 0), 0) scale(var(--enter-scale, 1));
+  }
+}
+@keyframes ston-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+@keyframes ston-fade {
+  from { opacity: 0; }
+}
+@keyframes ston-pop {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+}
+@keyframes ston-bar {
+  from { transform: scaleX(0); }
+}
+
+/* The classes the app already used (fade-in, zoom-in-95, slide-in-from-*) now actually work */
+.animate-in { animation: ston-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-in.duration-100 { animation-duration: 100ms; }
+.animate-in.duration-150 { animation-duration: 150ms; }
+.animate-in.duration-200 { animation-duration: 200ms; }
+.fade-in { --enter-opacity: 0; }
+.zoom-in-95 { --enter-scale: 0.95; }
+.slide-in-from-left { --enter-x: -100%; }
+.slide-in-from-bottom-3 { --enter-y: 0.75rem; }
+
+/* Pages: the page fades up, then its sections follow one after another */
+.page-enter > :first-child { animation: ston-fade 220ms ease-out backwards; }
+.page-enter > :first-child > * { animation: ston-rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-enter > :first-child > :nth-child(1) { animation-delay: 0ms; }
+.page-enter > :first-child > :nth-child(2) { animation-delay: 50ms; }
+.page-enter > :first-child > :nth-child(3) { animation-delay: 100ms; }
+.page-enter > :first-child > :nth-child(4) { animation-delay: 150ms; }
+.page-enter > :first-child > :nth-child(5) { animation-delay: 200ms; }
+.page-enter > :first-child > :nth-child(6) { animation-delay: 250ms; }
+.page-enter > :first-child > :nth-child(n + 7) { animation-delay: 300ms; }
+
+/* Dialogs */
+.modal-backdrop { animation: ston-fade 160ms ease-out both; }
+.modal-backdrop > .modal { animation: ston-pop 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Press feedback and hover lift */
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.lift { transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(11, 23, 48, 0.09); border-color: #CBD5E1; }
+
+/* Bars that grow in (funnel) */
+.bar-grow { transform-origin: left center; animation: ston-bar 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }

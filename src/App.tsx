@@ -76,6 +76,7 @@ const CRMAppContent: React.FC = () => {
       onNavigate={(view) => navigate(view)}
       onOpenAddLead={() => setShowAddLeadModal(true)}
       onSelectLead={handleSelectLead}
+      pageKey={selectedLeadId ? `lead:${selectedLeadId}` : currentView}
     >
       <Suspense fallback={<PageSkeleton />}>
         {selectedLeadId ? (

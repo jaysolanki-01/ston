@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { isSupabaseEnabled, sb } from './supabase';
+import type { Lead, FollowUp, Meeting, Activity, Notification, AuditLog, PricingEntry } from '../types';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asUuid = (v: unknown): string | null => (typeof v === 'string' && UUID.test(v) ? v : null);
@@ -14,9 +15,20 @@ export interface TableSpec<T> {
   appendOnly?: boolean;
 }
 
-type Row = { id: string; owner_id: string | null; lead_id: string | null; data: any };
+/** Table definitions shared by live sync and the one-time browser-data import. */
+export const SPECS = {
+  leads: { table: 'leads', ownerOf: (l: Lead) => l.ownerId } as TableSpec<Lead>,
+  followUps: { table: 'follow_ups', ownerOf: (f: FollowUp) => f.userId, leadOf: (f: FollowUp) => f.leadId } as TableSpec<FollowUp>,
+  meetings: { table: 'meetings', ownerOf: (m: Meeting) => m.userId, leadOf: (m: Meeting) => m.leadId } as TableSpec<Meeting>,
+  activities: { table: 'activities', ownerOf: (a: Activity) => a.userId, leadOf: (a: Activity) => a.leadId } as TableSpec<Activity>,
+  notifications: { table: 'notifications', ownerOf: (n: Notification) => n.userId } as TableSpec<Notification>,
+  auditLogs: { table: 'audit_logs', ownerOf: (a: AuditLog) => a.userId, appendOnly: true } as TableSpec<AuditLog>,
+  pricing: { table: 'pricing_history', ownerOf: () => null, leadOf: (p: PricingEntry) => p.leadId } as TableSpec<PricingEntry>,
+};
 
-const toRow = <T extends { id: string }>(spec: TableSpec<T>, item: T): Row => ({
+export type Row = { id: string; owner_id: string | null; lead_id: string | null; data: any };
+
+export const toRow = <T extends { id: string }>(spec: TableSpec<T>, item: T): Row => ({
   id: item.id,
   owner_id: asUuid(spec.ownerOf(item)),
   lead_id: spec.leadOf?.(item) ?? null,

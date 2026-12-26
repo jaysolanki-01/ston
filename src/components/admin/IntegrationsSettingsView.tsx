@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { ImportBrowserData } from './ImportBrowserData';
 import { EmailNotificationService } from '../../services/emailNotificationService';
 import { EmailNotificationItem } from '../../types/emailNotifications';
 import { formatDate } from '../../utils/timezone';
@@ -203,6 +204,8 @@ export const IntegrationsSettingsView: React.FC = () => {
           Functions Live
         </span>
       </div>
+
+      <ImportBrowserData />
 
       {testNotice && (
         <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center gap-2 animate-in fade-in">

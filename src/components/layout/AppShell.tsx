@@ -15,7 +15,8 @@ import { Logo } from '../common/Logo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { NotificationCenter } from './NotificationCenter';
-import { SideNav, NavGroup } from './SideNav';
+import { SideNav, AccountPanel, NavGroup } from './SideNav';
+import { UserAvatar } from '../common/UserAvatar';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { localDateStr } from '../../utils/dates';
@@ -60,6 +61,17 @@ export const AppShell: React.FC<AppShellProps> = ({
     try { localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0'); } catch { /* storage unavailable */ }
     return next;
   });
+
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!profileOpen) return;
+    const down = (e: MouseEvent) => { if (profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setProfileOpen(false); };
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key); };
+  }, [profileOpen]);
 
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -181,7 +193,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar: search and notifications only. Identity lives in the sidebar. */}
+        {/* Top bar: search, notifications and the profile menu. */}
         <header className="h-14 bg-white border-b border-line px-4 sm:px-6 flex items-center gap-3 sticky top-0 z-20">
           <button
             ref={menuButtonRef}
@@ -218,6 +230,33 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Search className="w-[18px] h-[18px]" aria-hidden="true" />
             </button>
             <NotificationCenter onNavigate={onNavigate} />
+
+            {/* Profile */}
+            <div ref={profileRef} className="relative ml-1 pl-2 border-l border-line">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((o) => !o)}
+                aria-label="Profile menu"
+                aria-haspopup="true"
+                aria-expanded={profileOpen}
+                className={`flex items-center gap-2 rounded-lg p-1 cursor-pointer hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${profileOpen ? 'bg-slate-100' : ''}`}
+              >
+                <UserAvatar user={activeUser} size="sm" />
+                <span className="hidden lg:block text-left leading-tight pr-1">
+                  <span className="block text-sm font-semibold text-ink">{activeUser.name}</span>
+                  <span className="block text-xs text-slate-600">{activeUser.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}</span>
+                </span>
+              </button>
+              {profileOpen && (
+                <AccountPanel
+                  user={activeUser} isAdmin={isAdmin} users={users} canImpersonate={canImpersonate}
+                  switchUser={switchUser} logout={logout}
+                  onChangePassword={() => setShowChangePassword(true)}
+                  onDone={() => setProfileOpen(false)}
+                  className="top-full mt-2 right-0 w-72 max-w-[calc(100vw-1.5rem)]"
+                />
+              )}
+            </div>
           </div>
         </header>
 

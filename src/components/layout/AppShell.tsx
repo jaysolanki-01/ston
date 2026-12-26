@@ -9,23 +9,15 @@ import {
   ShieldCheck,
   Settings2,
   Search,
-  Plus,
-  LogOut,
-  ChevronDown,
   Menu,
-  X,
-  ArrowRight,
-  ChevronRight,
-  KeyRound,
 } from 'lucide-react';
 import { SarvopayaLogo } from '../common/SarvopayaLogo';
-import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { NotificationCenter } from './NotificationCenter';
+import { SideNav, NavGroup } from './SideNav';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
-import { toHash } from '../../router';
 import { localDateStr } from '../../utils/dates';
 
 interface AppShellProps {
@@ -36,16 +28,7 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const VIEW_META: Record<string, { title: string; description: string }> = {
-  dashboard: { title: 'Dashboard', description: 'Your sales command center' },
-  leads: { title: 'Leads', description: 'All client opportunities' },
-  pipeline: { title: 'Sales Pipeline', description: 'Kanban stage overview' },
-  meetings: { title: 'Meetings & Demos', description: 'Scheduled client interactions' },
-  followups: { title: 'Follow-ups', description: 'Pending follow-up actions' },
-  team: { title: 'Team & Credentials', description: 'Manage users and access' },
-  integrations: { title: 'Settings', description: 'Notifications and data tools' },
-  audit: { title: 'Security & Audit', description: 'Activity logs and audit trail' },
-};
+const COLLAPSE_KEY = 'ston.sidebar.collapsed';
 
 export const AppShell: React.FC<AppShellProps> = ({
   currentView,
@@ -54,46 +37,58 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSelectLead,
   children,
 }) => {
-  const { currentUser, isAdmin, users, switchUser, logout, canImpersonate } = useAuth();
+  const { currentUser, isAdmin, users, pendingUsers, switchUser, logout, canImpersonate } = useAuth();
   const { accessibleLeads, accessibleFollowUps } = useCRMData();
 
-  // Nav badge: pending follow-ups due today or overdue
+  // Nav badges: follow-ups due today or overdue; sign-up requests waiting for an admin
   const dueFollowUps = accessibleFollowUps.filter(
     (f) => f.status === 'PENDING' && f.dueDate <= localDateStr()
   ).length;
-  const badges: Record<string, number> = { followups: dueFollowUps };
+  const badges: Record<string, number> = {
+    followups: dueFollowUps,
+    ...(isAdmin ? { team: pendingUsers?.length ?? 0 } : {}),
+  };
 
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+  });
+  const toggleCollapsed = () => setCollapsed((c) => {
+    const next = !c;
+    try { localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0'); } catch { /* storage unavailable */ }
+    return next;
+  });
 
-  const userMenuRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const activeUser = currentUser || users[0];
 
-  // Close dropdowns on outside click
+  // Drawer: Escape closes, Tab stays inside, page behind does not scroll, focus returns to the menu button
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setShowUserMenu(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  // Escape closes open menus
-  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawerRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setShowUserMenu(false);
-        setMobileMenuOpen(false);
-      }
+      if (e.key === 'Escape') { setMobileMenuOpen(false); return; }
+      if (e.key !== 'Tab' || !drawerRef.current) return;
+      const f = Array.from(drawerRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+    const btn = menuButtonRef.current;
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+      btn?.focus();
+    };
+  }, [mobileMenuOpen]);
 
   // ⌘K shortcut
   useEffect(() => {
@@ -107,8 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     return () => document.removeEventListener('keydown', handler);
   }, []);
 
-  // Admin nav
-  const adminNav = [
+  const adminNav: NavGroup[] = [
     { group: 'Overview', items: [
       { id: 'dashboard', label: 'Command Center', icon: LayoutDashboard },
     ]},
@@ -125,8 +119,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     ]},
   ];
 
-  // Rep nav
-  const repNav = [
+  const repNav: NavGroup[] = [
     { group: 'Overview', items: [
       { id: 'dashboard', label: 'My Cockpit', icon: LayoutDashboard },
     ]},
@@ -139,9 +132,20 @@ export const AppShell: React.FC<AppShellProps> = ({
   ];
 
   const navGroups = isAdmin ? adminNav : repNav;
-  const flatNav = navGroups.flatMap(g => g.items);
-
-  const viewMeta = VIEW_META[currentView] || { title: currentView, description: '' };
+  const shared = {
+    groups: navGroups,
+    currentView,
+    onNavigate,
+    badges,
+    onOpenAddLead,
+    user: activeUser,
+    isAdmin,
+    users,
+    canImpersonate,
+    switchUser,
+    logout,
+    onChangePassword: () => setShowChangePassword(true),
+  };
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--bg-page)' }}>
@@ -153,262 +157,69 @@ export const AppShell: React.FC<AppShellProps> = ({
         Skip to content
       </a>
 
-      {/* ═══ DESKTOP SIDEBAR ═══ */}
+      {/* Desktop sidebar (collapsible) */}
       <aside
-        className="hidden md:flex w-56 flex-col shrink-0 sticky top-0 h-screen"
-        style={{ background: 'var(--sidebar-bg)', borderRight: '1px solid var(--sidebar-border)' }}
+        className={`hidden md:block shrink-0 sticky top-0 h-screen border-r border-line transition-[width] duration-200 ${collapsed ? 'w-[4.5rem]' : 'w-60'}`}
       >
-        {/* Logo */}
-        <div className="h-14 flex items-center px-4 shrink-0" style={{ borderBottom: '1px solid var(--sidebar-border)' }}>
-          <SarvopayaLogo size="sm" className="max-w-[140px]" />
-        </div>
-
-        {/* Create Lead CTA */}
-        <div className="p-3 shrink-0">
-          <button
-            onClick={onOpenAddLead}
-            className="btn btn-primary btn-md w-full text-xs font-semibold"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            New Lead
-          </button>
-        </div>
-
-        {/* Navigation */}
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 pb-2 space-y-4">
-          {navGroups.map((group) => (
-            <div key={group.group}>
-              <div
-                className="px-3 py-1 text-xs font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--sidebar-label)' }}
-              >
-                {group.group}
-              </div>
-              <div className="space-y-0.5 mt-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = currentView === item.id;
-                  return (
-                    <a
-                      key={item.id}
-                      href={toHash(item.id)}
-                      onClick={(e) => { e.preventDefault(); onNavigate(item.id); }}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`nav-item w-full text-left text-[13px] ${isActive ? 'active' : ''}`}
-                      style={isActive ? { paddingLeft: '10px' } : {}}
-                    >
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand' : ''}`} aria-hidden="true" />
-                      <span className="flex-1">{item.label}</span>
-                      {badges[item.id] > 0 && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-brand text-white text-xs font-semibold flex items-center justify-center">
-                          {badges[item.id]}
-                        </span>
-                      )}
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* User profile */}
-        <div className="p-3 shrink-0" style={{ borderTop: '1px solid var(--sidebar-border)' }}>
-          <div ref={userMenuRef} className="relative">
-            <button
-              onClick={() => setShowUserMenu(!showUserMenu)}
-              aria-label="Account menu"
-              aria-expanded={showUserMenu}
-              className="w-full flex items-center gap-2.5 p-2 rounded-lg transition-colors text-left"
-              style={{ background: showUserMenu ? 'var(--sidebar-active)' : 'transparent' }}
-              onMouseEnter={e => { if (!showUserMenu) (e.currentTarget as HTMLElement).style.background = 'var(--sidebar-hover)'; }}
-              onMouseLeave={e => { if (!showUserMenu) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-            >
-              <UserAvatar user={activeUser} size="sm" />
-              <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold truncate" style={{ color: 'var(--sidebar-text-active)' }}>
-                  {activeUser.name}
-                </div>
-                <div className="text-xs truncate" style={{ color: 'var(--sidebar-label)' }}>
-                  {activeUser.role === 'ADMIN' ? 'Administrator' : 'Sales Executive'}
-                </div>
-              </div>
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--sidebar-label)' }} />
-            </button>
-
-            {/* User dropdown */}
-            {showUserMenu && (
-              <div className="absolute bottom-full left-0 right-0 mb-2 bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden z-50">
-                <div className="px-3 py-2 bg-slate-50 border-b border-slate-100">
-                  <div className="text-xs font-semibold text-slate-900 truncate">{activeUser.name}</div>
-                  <div className="text-xs text-slate-500 truncate">{activeUser.email}</div>
-                </div>
-
-                {isAdmin && canImpersonate && (
-                <div className="p-1.5">
-                  <div className="px-2 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                    View as user
-                  </div>
-                  {users.filter(u => u.status === 'ACTIVE').map(u => (
-                    <button
-                      key={u.id}
-                      onClick={() => { switchUser(u.id); setShowUserMenu(false); }}
-                      className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                        u.id === activeUser.id
-                          ? 'bg-slate-100 text-slate-900 font-semibold'
-                          : 'text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <UserAvatar user={u} size="xs" />
-                      <span className="flex-1 truncate">{u.name}</span>
-                      {u.id === activeUser.id && (
-                        <span className="text-xs text-emerald-600 font-semibold">Active</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                )}
-
-                <div className="p-1.5 border-t border-slate-100">
-                  <button
-                    onClick={() => { setShowChangePassword(true); setShowUserMenu(false); }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <KeyRound className="w-3.5 h-3.5" />
-                    Change password
-                  </button>
-                  <button
-                    onClick={() => { logout(); setShowUserMenu(false); }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <SideNav variant="rail" collapsed={collapsed} onToggleCollapsed={toggleCollapsed} {...shared} />
       </aside>
 
-      {/* ═══ MAIN CONTENT ═══ */}
+      {/* Phone drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-40">
+          <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px] animate-in fade-in duration-150" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="absolute left-0 top-0 bottom-0 w-[19rem] max-w-[85vw] shadow-2xl animate-in slide-in-from-left duration-200"
+          >
+            <SideNav variant="drawer" onClose={() => setMobileMenuOpen(false)} {...shared} />
+          </div>
+        </div>
+      )}
+
       <div className="flex-1 flex flex-col min-w-0">
-
-        {/* ═══ HEADER ═══ */}
-        <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-
-          {/* Left: Mobile menu + page title */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden btn btn-ghost btn-sm p-1.5"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-
-            {/* Page breadcrumb */}
-            <div className="hidden md:flex items-center gap-1.5 text-sm">
-              <span className="text-slate-500 text-xs">STON</span>
-              <ChevronRight className="w-3 h-3 text-slate-300" />
-              <span className="font-semibold text-slate-900 text-sm">{viewMeta.title}</span>
-            </div>
-
-            <div className="md:hidden">
-              <SarvopayaLogo size="sm" variant="horizontal" />
-            </div>
+        {/* Top bar: search and notifications only. Identity lives in the sidebar. */}
+        <header className="h-14 bg-white border-b border-line px-4 sm:px-6 flex items-center gap-3 sticky top-0 z-20">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+            aria-haspopup="dialog"
+            className="md:hidden btn btn-ghost btn-sm p-1.5"
+          >
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <div className="md:hidden">
+            <SarvopayaLogo size="sm" variant="horizontal" />
           </div>
 
-          {/* Center: Global search */}
-          <div className="hidden sm:block flex-1 max-w-xs mx-6">
-            <button
-              onClick={() => setShowGlobalSearch(true)}
-              className="w-full flex items-center gap-2 px-3 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-xs hover:border-slate-300 hover:bg-white transition-colors cursor-text"
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span className="flex-1 text-left">Search leads, clients...</span>
-              <kbd className="text-xs tabular-nums text-slate-500 bg-white border border-slate-200 rounded px-1">⌘K</kbd>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowGlobalSearch(true)}
+            className="hidden sm:flex w-full max-w-md items-center gap-2 px-3 h-9 rounded-lg border border-line bg-slate-50 text-slate-600 text-sm hover:border-slate-300 hover:bg-white transition-colors cursor-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+            <span className="flex-1 text-left">Search leads, clients…</span>
+            <kbd className="text-xs tabular-nums text-slate-600 bg-white border border-line rounded px-1.5">⌘K</kbd>
+          </button>
 
-          {/* Right actions */}
-          <div className="flex items-center gap-1.5">
-            {/* Mobile search */}
+          <div className="ml-auto flex items-center gap-1.5">
             <button
+              type="button"
               onClick={() => setShowGlobalSearch(true)}
               aria-label="Search"
               className="sm:hidden btn btn-ghost btn-sm p-1.5"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-[18px] h-[18px]" aria-hidden="true" />
             </button>
-
             <NotificationCenter onNavigate={onNavigate} />
-
-            {/* User avatar (desktop) */}
-            <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200 ml-1">
-              <UserAvatar user={activeUser} size="sm" />
-              <div className="text-left">
-                <div className="text-xs font-semibold text-slate-900 leading-tight">{activeUser.name}</div>
-                <div className="text-xs text-slate-500 leading-tight">
-                  {activeUser.role === 'ADMIN' ? 'Admin' : 'Sales Rep'}
-                </div>
-              </div>
-            </div>
           </div>
         </header>
-
-        {/* Mobile nav drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-slate-200 z-10">
-            <div className="p-3">
-              <button
-                onClick={onOpenAddLead}
-                className="btn btn-primary btn-md w-full mb-3 text-sm"
-              >
-                <Plus className="w-4 h-4" />
-                New Lead
-              </button>
-            </div>
-            <nav className="px-3 pb-3 space-y-3">
-              {navGroups.map(group => (
-                <div key={group.group}>
-                  <div className="px-2 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                    {group.group}
-                  </div>
-                  {group.items.map(item => {
-                    const Icon = item.icon;
-                    const isActive = currentView === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => { onNavigate(item.id); setMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                          isActive
-                            ? 'bg-[#EAF3FF] text-brand'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <Icon className={`w-4 h-4 ${isActive ? 'text-brand' : 'text-slate-500'}`} />
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-
-              <div className="pt-2 border-t border-slate-100">
-                <button
-                  onClick={logout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </div>
-            </nav>
-          </div>
-        )}
 
         {/* Page content */}
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto outline-none">

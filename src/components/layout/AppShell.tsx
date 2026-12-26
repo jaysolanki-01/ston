@@ -216,8 +216,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             className="hidden sm:flex w-full max-w-md items-center gap-2 px-3 h-9 rounded-lg border border-line bg-slate-50 text-slate-600 text-sm hover:border-slate-300 hover:bg-white transition-colors cursor-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
-            <span className="flex-1 text-left">Search leads, clients…</span>
-            <kbd className="text-xs tabular-nums text-slate-600 bg-white border border-line rounded px-1.5">⌘K</kbd>
+            <span className="flex-1 text-left">Search leads, clients, pages…</span>
+            <kbd className="text-xs tabular-nums text-slate-600 bg-white border border-line rounded px-1.5">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
 
           <div className="ml-auto flex items-center gap-1.5">
@@ -287,6 +287,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           setShowGlobalSearch(false);
         }}
         onOpenAddLead={() => { onOpenAddLead(); setShowGlobalSearch(false); }}
+        pages={navGroups.flatMap((g) => g.items)}
+        onNavigate={onNavigate}
       />
     </div>
   );

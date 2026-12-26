@@ -8,7 +8,6 @@ import {
   Users,
   ShieldCheck,
   Settings2,
-  Bell,
   Search,
   Plus,
   LogOut,
@@ -16,10 +15,6 @@ import {
   Menu,
   X,
   ArrowRight,
-  CheckCircle2,
-  AlertCircle,
-  Info,
-  Calendar,
   ChevronRight,
   KeyRound,
 } from 'lucide-react';
@@ -27,6 +22,7 @@ import { SarvopayaLogo } from '../common/SarvopayaLogo';
 import { UserAvatar } from '../common/UserAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
+import { NotificationCenter } from './NotificationCenter';
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
 import { toHash } from '../../router';
@@ -51,14 +47,6 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
   audit: { title: 'Security & Audit', description: 'Activity logs and audit trail' },
 };
 
-function NotifIcon({ type }: { type: string }) {
-  if (type === 'DEAL_WON') return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
-  if (type === 'MEETING') return <Calendar className="w-4 h-4 text-blue-500" />;
-  if (type === 'FOLLOW_UP') return <Clock className="w-4 h-4 text-amber-500" />;
-  if (type === 'APPROVAL') return <AlertCircle className="w-4 h-4 text-orange-500" />;
-  return <Info className="w-4 h-4 text-slate-500" />;
-}
-
 export const AppShell: React.FC<AppShellProps> = ({
   currentView,
   onNavigate,
@@ -67,7 +55,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const { currentUser, isAdmin, users, switchUser, logout, canImpersonate } = useAuth();
-  const { unreadCount, notifications, markNotificationRead, accessibleLeads, accessibleFollowUps } = useCRMData();
+  const { accessibleLeads, accessibleFollowUps } = useCRMData();
 
   // Nav badge: pending follow-ups due today or overdue
   const dueFollowUps = accessibleFollowUps.filter(
@@ -75,13 +63,11 @@ export const AppShell: React.FC<AppShellProps> = ({
   ).length;
   const badges: Record<string, number> = { followups: dueFollowUps };
 
-  const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
 
-  const notifRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const activeUser = currentUser || users[0];
@@ -89,9 +75,6 @@ export const AppShell: React.FC<AppShellProps> = ({
   // Close dropdowns on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setShowNotifications(false);
-      }
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setShowUserMenu(false);
       }
@@ -104,7 +87,6 @@ export const AppShell: React.FC<AppShellProps> = ({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShowNotifications(false);
         setShowUserMenu(false);
         setMobileMenuOpen(false);
       }
@@ -361,59 +343,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Search className="w-4 h-4" />
             </button>
 
-            {/* Notifications */}
-            <div className="relative" ref={notifRef}>
-              <button
-                onClick={() => setShowNotifications(!showNotifications)}
-                aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-                aria-expanded={showNotifications}
-                className="btn btn-ghost btn-sm p-1.5 relative"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-brand border-2 border-white" />
-                )}
-              </button>
-
-              {showNotifications && (
-                <div className="absolute right-0 mt-1 w-80 bg-white rounded-xl border border-slate-200 shadow-xl z-50 overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-                    <span className="text-sm font-semibold text-slate-900">Notifications</span>
-                    {unreadCount > 0 && (
-                      <span className="badge badge-red">{unreadCount} new</span>
-                    )}
-                  </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
-                    {notifications.length === 0 ? (
-                      <div className="empty-state py-10">
-                        <div className="empty-state-icon"><Bell className="w-5 h-5 text-slate-500" /></div>
-                        <p className="empty-state-title">No notifications</p>
-                        <p className="empty-state-desc">You're all caught up!</p>
-                      </div>
-                    ) : (
-                      notifications.slice(0, 8).map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => { markNotificationRead(n.id); }}
-                          className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 transition-colors ${!n.read ? 'bg-blue-50/40' : ''}`}
-                        >
-                          <div className="mt-0.5 shrink-0">
-                            <NotifIcon type={n.type} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-slate-900 truncate">{n.title}</div>
-                            <div className="text-xs text-slate-500 mt-0.5 line-clamp-2">{n.message}</div>
-                          </div>
-                          {!n.read && (
-                            <div className="mt-1 w-2 h-2 rounded-full bg-brand shrink-0" />
-                          )}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+            <NotificationCenter onNavigate={onNavigate} />
 
             {/* User avatar (desktop) */}
             <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200 ml-1">

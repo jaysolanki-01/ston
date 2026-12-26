@@ -63,6 +63,7 @@ interface CRMDataContextType {
   // Notifications
   notifications: Notification[];
   markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
   unreadCount: number;
 
   // Admin filter: "ALL" | "MY_LEADS" | "EMPLOYEE"
@@ -679,6 +680,12 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
   };
 
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) =>
+      prev.map((n) => (!n.read && (n.userId === currentUser.id || isAdmin) ? { ...n, read: true } : n))
+    );
+  };
+
   const unreadCount = notifications.filter(
     (n) => !n.read && (n.userId === currentUser.id || isAdmin)
   ).length;
@@ -710,6 +717,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         auditLogs,
         notifications,
         markNotificationRead,
+        markAllNotificationsRead,
         unreadCount,
         adminLeadFilter,
         setAdminLeadFilter,

@@ -27,3 +27,19 @@ export function formatTime12(t?: string): string {
   const h = Number(m[1]);
   return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'pm' : 'am'}`;
 }
+
+/** "just now", "5m ago", "3h ago", "Yesterday", "4d ago", else "Sep 29". */
+export function timeAgo(iso: string, now: number = Date.now()): string {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '';
+  const sec = Math.max(0, Math.round((now - t) / 1000));
+  if (sec < 45) return 'just now';
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min}m ago`;
+  const hr = Math.round(min / 60);
+  if (hr < 24) return `${hr}h ago`;
+  const day = Math.round(hr / 24);
+  if (day === 1) return 'Yesterday';
+  if (day < 7) return `${day}d ago`;
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}

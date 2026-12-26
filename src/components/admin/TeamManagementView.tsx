@@ -1,27 +1,17 @@
 import React, { useState } from 'react';
 import {
-  Users,
   UserPlus,
-  Mail,
   Phone,
-  ShieldCheck,
   CheckCircle2,
   Trash2,
   KeyRound,
   X,
-  Lock,
   Edit3,
-  Eye,
-  EyeOff,
   UserCheck,
-  Shield,
-  Key,
   Copy,
   Check,
-  AlertTriangle,
   UserX,
-  ShieldAlert,
-  Clock,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCRMData } from '../../contexts/CRMDataContext';
@@ -47,6 +37,7 @@ export const TeamManagementView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'roster' | 'pending'>('roster');
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [search, setSearch] = useState('');
 
   // Add User State
   const [name, setName] = useState('');
@@ -203,46 +194,78 @@ export const TeamManagementView: React.FC = () => {
   };
 
   const activeUsers = users.filter((u) => u.status !== 'PENDING_APPROVAL');
+  const q = search.trim().toLowerCase();
+  const shownUsers = q
+    ? activeUsers.filter((u) => [u.name, u.email, u.title, u.phone].some((v) => (v || '').toLowerCase().includes(q)))
+    : activeUsers;
+  const adminCount = activeUsers.filter((u) => u.role === 'ADMIN').length;
+  const suspendedCount = activeUsers.filter((u) => u.status === 'INACTIVE').length;
+
+  const stats = (u: User) => {
+    const repLeads = leads.filter((l) => l.ownerId === u.id);
+    return {
+      count: repLeads.length,
+      pipeline: repLeads.filter((l) => l.stage !== 'WON' && l.stage !== 'LOST').reduce((a, l) => a + (l.dealValue || 0), 0),
+      won: repLeads.filter((l) => l.stage === 'WON').reduce((a, l) => a + (l.dealValue || 0), 0),
+    };
+  };
+
+  const iconBtn = 'p-1.5 rounded-lg text-slate-500 hover:text-ink hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 className="page-title">Team Management</h2>
-          <p className="page-description">Corporate access control with mandatory email verification.</p>
+          <h1 className="page-title">Team</h1>
+          <p className="page-description">Who can sign in, what they can do, and how their pipeline looks.</p>
         </div>
         {isAdmin && (
-          <button onClick={() => setShowAddUserModal(true)} className="btn btn-primary btn-md self-start sm:self-auto">
-            <UserPlus className="w-4 h-4 text-brand" />
-            Add User
+          <button type="button" onClick={() => setShowAddUserModal(true)} className="btn btn-primary btn-md self-start sm:self-auto">
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            Add user
           </button>
         )}
       </div>
 
+      {/* Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Members', value: activeUsers.length, sub: `${activeUsers.length - adminCount} sales · ${adminCount} admin` },
+          { label: 'Pending approval', value: pendingUsers.length, sub: pendingUsers.length ? 'Waiting for you' : 'All caught up', hot: pendingUsers.length > 0 },
+          { label: 'Suspended', value: suspendedCount, sub: suspendedCount ? 'Cannot sign in' : 'None' },
+          { label: 'Must change password', value: activeUsers.filter((u) => u.mustChangePassword).length, sub: 'At next sign-in' },
+        ].map((c) => (
+          <div key={c.label} className={`card px-4 py-3 ${c.hot ? '!border-amber-300' : ''}`}>
+            <div className="text-sm font-medium text-slate-600">{c.label}</div>
+            <div className={`text-2xl font-bold tabular-nums ${c.hot ? 'text-amber-700' : 'text-ink'}`}>{c.value}</div>
+            <div className="text-xs text-slate-600">{c.sub}</div>
+          </div>
+        ))}
+      </div>
+
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 bg-white rounded-t-xl">
-        <button
-          onClick={() => setActiveTab('roster')}
-          className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'roster' ? 'border-brand text-brand' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Team ({activeUsers.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('pending')}
-          className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
-            activeTab === 'pending' ? 'border-brand text-brand' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Pending Approval
-          {pendingUsers.length > 0 && (
-            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">
-              {pendingUsers.length}
-            </span>
-          )}
-        </button>
+      <div role="tablist" aria-label="Team sections" className="flex gap-1 border-b border-line">
+        {([
+          { id: 'roster', label: `Members (${activeUsers.length})` },
+          { id: 'pending', label: 'Pending approval', badge: pendingUsers.length },
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            type="button"
+            aria-selected={activeTab === t.id}
+            onClick={() => setActiveTab(t.id)}
+            className={`-mb-px py-2.5 px-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-t ${
+              activeTab === t.id ? 'border-brand text-brand' : 'border-transparent text-slate-600 hover:text-ink'
+            }`}
+          >
+            {t.label}
+            {'badge' in t && t.badge > 0 && (
+              <span className="min-w-5 h-5 px-1 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center">{t.badge}</span>
+            )}
+          </button>
+        ))}
       </div>
 
       {errorNotice && (
@@ -266,241 +289,172 @@ export const TeamManagementView: React.FC = () => {
       )}
 
       {successNotice && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span className="font-semibold">{successNotice}</span>
+        <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-900 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+          <span className="font-medium">{successNotice}</span>
         </div>
       )}
 
-      {/* PENDING APPROVAL QUEUE TAB */}
+      {/* PENDING */}
       {activeTab === 'pending' && (
-        <div className="space-y-4">
-          {pendingUsers.length === 0 ? (
-            <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-bold text-slate-900">No Pending Access Requests</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                All user accounts are vetted and authorized. Unregistered and random users cannot log in.
-              </p>
+        pendingUsers.length === 0 ? (
+          <div className="card p-10 text-center space-y-2">
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {pendingUsers.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-white rounded-2xl border-2 border-amber-300 p-5 shadow-xs space-y-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full inline-block mb-1">
-                        Requires Your Approval
-                      </span>
-                      <h3 className="text-sm font-bold text-slate-900">{p.name}</h3>
-                      <p className="text-xs text-slate-500">{p.title} · {p.role === 'ADMIN' ? 'Admin' : 'Sales Rep'}</p>
+            <h3 className="text-base font-semibold text-ink">No pending access requests</h3>
+            <p className="text-sm text-slate-600 max-w-md mx-auto">New sign-ups appear here. Nobody can use the CRM until you approve them.</p>
+          </div>
+        ) : (
+          <ul className="card divide-y divide-line">
+            {pendingUsers.map((p) => (
+              <li key={p.id} className="flex flex-col md:flex-row md:items-center gap-3 p-4">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 font-semibold">
+                    {(p.name || '?').trim()[0]?.toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-ink truncate">{p.name}</div>
+                    <div className="text-xs text-slate-600 truncate">{p.email}{p.phone ? ` · ${p.phone}` : ''}</div>
+                    <div className="text-xs text-slate-600">
+                      {p.title} · requested {p.requestedAt ? formatDate(p.requestedAt) : 'recently'}
                     </div>
-                    <Clock className="w-5 h-5 text-amber-500" />
-                  </div>
-
-                  <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs text-slate-700 border border-slate-200">
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-brand" />
-                      <span>Corporate Email: <strong>{p.email}</strong></span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Phone: {p.phone}</span>
-                    </div>
-                    <div className="text-xs text-slate-500 pt-1 border-t border-slate-200">
-                      Requested on: {p.requestedAt ? formatDate(p.requestedAt) : 'Recently'}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                    <button
-                      onClick={() => handleApprove(p)}
-                      className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <UserCheck className="w-4 h-4" />
-                      <span>Approve Access</span>
-                    </button>
-                    <button
-                      onClick={() => handleReject(p)}
-                      className="py-2 px-3 bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 border border-slate-200"
-                    >
-                      <UserX className="w-4 h-4" />
-                      <span>Decline</span>
-                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button type="button" onClick={() => handleApprove(p)} className="btn btn-primary btn-sm">
+                    <UserCheck className="w-4 h-4" aria-hidden="true" /> Approve
+                  </button>
+                  <button type="button" onClick={() => handleReject(p)} className="btn btn-secondary btn-sm">
+                    <UserX className="w-4 h-4" aria-hidden="true" /> Decline
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
-      {/* AUTHORIZED TEAM ROSTER TAB */}
+      {/* ROSTER */}
       {activeTab === 'roster' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {activeUsers.map((u) => {
-            const repLeads = leads.filter((l) => l.ownerId === u.id);
-            const repWon = repLeads.filter((l) => l.stage === 'WON');
-            const repPipeline = repLeads
-              .filter((l) => l.stage !== 'WON' && l.stage !== 'LOST')
-              .reduce((acc, l) => acc + (l.dealValue || 0), 0);
-            const repWonRev = repWon.reduce((acc, l) => acc + (l.dealValue || 0), 0);
+        <div className="space-y-3">
+          <div className="relative sm:max-w-xs">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" aria-hidden="true" />
+            <label htmlFor="team-search" className="sr-only">Search team members</label>
+            <input
+              id="team-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email or title"
+              className="input pl-9"
+            />
+          </div>
 
-            return (
-              <div
-                key={u.id}
-                className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between space-y-4"
-              >
-                <div>
-                  {/* User Header */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <UserAvatar user={u} size="lg" />
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                          <span>{u.name}</span>
-                          {u.id === currentUser?.id && (
-                            <span className="text-xs text-emerald-600 font-semibold">(You)</span>
-                          )}
-                          {u.status === 'INACTIVE' && (
-                            <span className="text-xs text-red-600 bg-red-50 px-1.5 py-0.5 rounded font-bold">
-                              Suspended
+          <div className="card overflow-hidden">
+            <div className="overflow-x-auto relative">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-semibold text-slate-600 bg-slate-50 border-b border-line">
+                    <th scope="col" className="px-4 py-2.5">Member</th>
+                    <th scope="col" className="px-3 py-2.5 hidden md:table-cell">Role</th>
+                    <th scope="col" className="px-3 py-2.5 hidden lg:table-cell">Status</th>
+                    <th scope="col" className="px-3 py-2.5 text-right hidden sm:table-cell">Pipeline</th>
+                    <th scope="col" className="px-3 py-2.5 text-right hidden lg:table-cell">Won</th>
+                    <th scope="col" className="px-3 py-2.5 hidden xl:table-cell">Last sign-in</th>
+                    {isAdmin && <th scope="col" className="px-3 py-2.5 text-right"><span className="sr-only">Actions</span></th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {shownUsers.map((u) => {
+                    const st = stats(u);
+                    const isMe = u.id === currentUser?.id;
+                    return (
+                      <tr key={u.id} className="hover:bg-slate-50/60">
+                        <td className="px-3 sm:px-4 py-3 max-w-[14rem] sm:max-w-none">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <UserAvatar user={u} size="md" />
+                            <div className="min-w-0">
+                              <div className="font-semibold text-ink flex items-center gap-1.5 flex-wrap">
+                                <span className="truncate">{u.name}</span>
+                                {isMe && <span className="text-xs font-semibold text-emerald-700">(you)</span>}
+                                {u.status === 'INACTIVE' && <span className="lg:hidden badge badge-red">Suspended</span>}
+                              </div>
+                              <div className="text-xs text-slate-600 truncate">{u.title}</div>
+                              <div className="text-xs text-slate-600 truncate select-all">{u.email}</div>
+                              <div className="md:hidden text-xs text-slate-600 mt-0.5">
+                                {u.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}
+                                <span className="sm:hidden"> · {formatCurrency(st.pipeline)} pipeline</span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 hidden md:table-cell">
+                          <span className={`badge ${u.role === 'ADMIN' ? 'badge-blue' : 'badge-slate'}`}>
+                            {u.role === 'ADMIN' ? 'Administrator' : 'Sales executive'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 hidden lg:table-cell">
+                          {u.status === 'INACTIVE' ? (
+                            <span className="badge badge-red">Suspended</span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Active
                             </span>
                           )}
-                        </h3>
-                        <p className="text-xs text-slate-500">{u.title}</p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
-                              u.role === 'ADMIN'
-                                ? 'bg-red-50 text-red-700 border border-red-200'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            {u.role === 'ADMIN' ? '👑 Administrator' : 'Sales Executive'}
-                          </span>
-                          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                            ✓ Authorized
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {isAdmin && (
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => openEditModal(u)}
-                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                          title="Update credentials / email"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-
-                        {u.id !== 'user-admin' && (
-                          <button
-                            onClick={() => {
-                              if (confirm(`Revoke authorization and delete account for ${u.name}?`)) {
-                                deleteUser(u.id);
-                              }
-                            }}
-                            className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                            title="Delete User"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {u.mustChangePassword && <div className="text-xs text-amber-700 mt-0.5">Password change pending</div>}
+                        </td>
+                        <td className="px-3 py-3 text-right tabular-nums hidden sm:table-cell">
+                          <div className="font-semibold text-ink">{formatCurrency(st.pipeline)}</div>
+                          <div className="text-xs text-slate-600">{st.count} lead{st.count === 1 ? '' : 's'}</div>
+                        </td>
+                        <td className="px-3 py-3 text-right tabular-nums font-semibold text-emerald-700 hidden lg:table-cell">{formatCurrency(st.won)}</td>
+                        <td className="px-3 py-3 text-xs text-slate-600 hidden xl:table-cell whitespace-nowrap">
+                          {u.lastLogin ? formatDate(u.lastLogin) : 'Never'}
+                        </td>
+                        {isAdmin && (
+                          <td className="px-3 py-3">
+                            <div className="flex items-center justify-end gap-0.5">
+                              <button type="button" onClick={() => handleCopyEmail(u)} className={`${iconBtn} hidden sm:inline-flex`} title="Copy login email" aria-label={`Copy email of ${u.name}`}>
+                                {copiedId === u.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                              </button>
+                              {!isMe && (
+                                <button type="button" onClick={() => handleResetPassword(u)} className={iconBtn} title="Reset password" aria-label={`Reset password for ${u.name}`}>
+                                  <KeyRound className="w-4 h-4" />
+                                </button>
+                              )}
+                              <button type="button" onClick={() => openEditModal(u)} className={iconBtn} title="Edit account" aria-label={`Edit ${u.name}`}>
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                              {u.id !== 'user-admin' && !isMe && (
+                                <button
+                                  type="button"
+                                  onClick={() => { if (confirm(`Revoke authorization and delete account for ${u.name}?`)) deleteUser(u.id); }}
+                                  className={`${iconBtn} hover:!text-red-600 hover:!bg-red-50`}
+                                  title="Delete user"
+                                  aria-label={`Delete ${u.name}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
                         )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Mandatory Email Credential Display */}
-                  <div className="mt-3.5 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
-                    <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-200/70">
-                      <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <Key className="w-3.5 h-3.5 text-brand" />
-                        Sign-in account
-                      </span>
-                      <button
-                        onClick={() => handleCopyEmail(u)}
-                        className="text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 cursor-pointer"
-                        title="Copy login email"
-                      >
-                        {copiedId === u.id ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-600" />
-                            <span className="text-emerald-700">Copied!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            <span>Copy email</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs">
-                      <div>
-                        <span className="text-xs text-slate-500 font-bold block">
-                          Required Login Email
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-slate-500" />
-                          <span className="font-bold text-slate-900 select-all">{u.email}</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-1">
-                        <span className="text-xs text-slate-500 font-bold block">Password</span>
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="flex items-center gap-1.5 text-slate-700">
-                            <Lock className="w-3.5 h-3.5 text-slate-500" />
-                            <span className="font-semibold">Set (hidden)</span>
-                            {u.mustChangePassword && <span className="text-xs text-amber-700 font-semibold">· change pending</span>}
-                          </span>
-                          {u.id !== currentUser?.id && (
-                            <button
-                              type="button"
-                              onClick={() => handleResetPassword(u)}
-                              className="text-xs font-bold text-brand hover:underline cursor-pointer"
-                            >
-                              Reset password
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-1 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200/50">
-                      <span>Phone: {u.phone}</span>
-                      <span>Last login: {u.lastLogin ? formatDate(u.lastLogin) : 'Pending first sign-in'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Rep Pipeline Scope Stats */}
-                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-xs">
-                  <div className="p-2.5 bg-slate-50 rounded-xl">
-                    <span className="text-xs font-bold text-slate-500 block">
-                      {u.role === 'ADMIN' ? 'Company Pipeline' : 'Assigned Pipeline'}
-                    </span>
-                    <span className="tabular-nums font-bold text-slate-900">{formatCurrency(repPipeline)}</span>
-                  </div>
-                  <div className="p-2.5 bg-emerald-50 rounded-xl">
-                    <span className="text-xs font-bold text-emerald-800 block">
-                      {u.role === 'ADMIN' ? 'Total Won' : 'Rep Won Deals'}
-                    </span>
-                    <span className="tabular-nums font-bold text-emerald-800">{formatCurrency(repWonRev)}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                      </tr>
+                    );
+                  })}
+                  {shownUsers.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-600">
+                        {q ? <>No members match “{search}”.</> : 'No team members yet.'}
+                        {q && <button type="button" onClick={() => setSearch('')} className="ml-2 font-semibold text-brand hover:underline cursor-pointer">Clear search</button>}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 

@@ -45,6 +45,7 @@ interface CRMDataContextType {
   accessibleFollowUps: FollowUp[];
   addFollowUp: (followUp: Omit<FollowUp, 'id' | 'createdAt' | 'userId' | 'userName' | 'status'>) => void;
   completeFollowUp: (id: string, notes?: string) => void;
+  rescheduleFollowUp: (id: string, dueDate: string, dueTime?: string) => void;
 
   // Meetings
   meetings: Meeting[];
@@ -556,6 +557,29 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     ]);
   };
 
+  const rescheduleFollowUp = (id: string, dueDate: string, dueTime?: string) => {
+    const target = followUps.find((f) => f.id === id);
+    if (!target || target.status === 'COMPLETED') return;
+    const time = dueTime || target.dueTime;
+    setFollowUps((prev) =>
+      prev.map((f) => (f.id === id ? { ...f, dueDate, dueTime: time, status: 'PENDING' as const } : f))
+    );
+    updateLead(target.leadId, { nextAction: target.action, nextFollowUpDate: dueDate, nextFollowUpTime: time });
+    setActivities((prev) => [
+      {
+        id: `act-${Date.now()}`,
+        leadId: target.leadId,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        type: 'FOLLOW_UP',
+        title: `Follow-up Rescheduled: ${target.action}`,
+        description: `Moved from ${target.dueDate} to ${dueDate} at ${time}.`,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
+  };
+
   const completeFollowUp = (id: string, notes?: string) => {
     setFollowUps((prev) =>
       prev.map((fu) => {
@@ -727,6 +751,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         accessibleFollowUps,
         addFollowUp,
         completeFollowUp,
+        rescheduleFollowUp,
         meetings,
         accessibleMeetings,
         addMeeting,

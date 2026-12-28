@@ -6,6 +6,8 @@ import { POPULAR_TIMEZONES } from '../../utils/timezone';
 import { geocodeAddress } from '../../utils/geocode';
 import { localDateStr } from '../../utils/dates';
 import { STAGES } from '../../utils/stages';
+import { citiesOf, hasPlaces, statesOf } from '../../data/places';
+import { LocationPreviewMap } from './LocationPreviewMap';
 
 interface AddLeadModalProps {
   isOpen: boolean;
@@ -64,7 +66,10 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
   const [postalCode, setPostalCode] = useState('');
   const [fullAddress, setFullAddress] = useState('');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
+  const [stateOther, setStateOther] = useState(false);
+  const [cityOther, setCityOther] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [pinZoom, setPinZoom] = useState(11);
   const [locating, setLocating] = useState(false);
   const [locateMsg, setLocateMsg] = useState('');
 
@@ -111,29 +116,59 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
   const net = Math.max(0, num(price) - num(discount));
   const weighted = net * (probability / 100);
 
+  const COUNTRY_VIEW: Record<string, { c: [number, number]; z: number }> = {
+    India: { c: [22.6, 79.0], z: 4 }, 'United States': { c: [39.5, -98.35], z: 3 }, 'United Kingdom': { c: [54.0, -2.5], z: 5 },
+    UAE: { c: [24.5, 54.5], z: 6 }, Singapore: { c: [1.35, 103.82], z: 11 }, Australia: { c: [-25.3, 134.0], z: 3 }, Canada: { c: [56.0, -96.0], z: 3 },
+  };
+  const view = COUNTRY_VIEW[country] || { c: [20, 0] as [number, number], z: 2 };
+  const listed = hasPlaces(country);
+  const states = statesOf(country);
+  const cities = citiesOf(country, state);
+
   const changeCountry = (c: string) => {
     setCountry(c);
     const tz = POPULAR_TIMEZONES.find((t) => t.country === c);
     if (tz) setTimezone(tz.value);
+    setState(''); setCity(''); setStateOther(false); setCityOther(false);
+    setCoords(null); setLocateMsg('');
   };
 
+  const changeState = (v: string) => {
+    setCity(''); setCityOther(false); setCoords(null); setLocateMsg('');
+    if (v === '__other') { setStateOther(true); setState(''); }
+    else { setStateOther(false); setState(v); }
+  };
+
+  const changeCity = (v: string) => {
+    setLocateMsg('');
+    if (v === '__other') { setCityOther(true); setCity(''); return; }
+    setCityOther(false);
+    setCity(v);
+    const hit = cities.find((c) => c.name === v);
+    if (hit) { setCoords({ lat: hit.lat, lng: hit.lng }); setPinZoom(11); }
+  };
+
+  const movePin = (lat: number, lng: number) => { setCoords({ lat, lng }); setPinZoom((z) => Math.max(z, 14)); setLocateMsg(''); };
+
   const locate = async () => {
-    const q = fullAddress.trim() || [city, state, postalCode, country].filter(Boolean).join(', ');
-    if (!q.trim()) return;
+    const q = [fullAddress.trim(), city, state, postalCode, country].filter(Boolean).join(', ');
+    if (!fullAddress.trim() && !city.trim() && !postalCode.trim()) return;
     setLocating(true);
     setLocateMsg('');
     try {
       const geo = await geocodeAddress(q);
       if (geo) {
         setCoords({ lat: geo.lat, lng: geo.lng });
+        setPinZoom(fullAddress.trim() ? 16 : 12);
         if (geo.pincode && !postalCode) setPostalCode(geo.pincode);
-        if (geo.city && !city) setCity(geo.city);
-        if (geo.state && !state) setState(geo.state);
+        if (geo.city && !city) { setCity(geo.city); setCityOther(true); }
+        if (geo.state && !state) { setState(geo.state); setStateOther(true); }
+        if (geo.approximate && fullAddress.trim()) setLocateMsg('Could not find that exact address, so the pin is at the city centre. Drag it to the right spot.');
       } else {
-        setLocateMsg('Could not find that place. Check the spelling or add more of the address.');
+        setLocateMsg(coords ? 'Could not find that exact address, so the pin stays where it is. Drag it to adjust.' : 'Could not find that place. Check the spelling, or click the map to place the pin yourself.');
       }
     } catch {
-      setLocateMsg('Could not look that up right now. You can save the lead and add the location later.');
+      setLocateMsg('Could not look that up right now. Click the map to place the pin, or add the location later.');
     } finally {
       setLocating(false);
     }
@@ -286,11 +321,33 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
                     </div>
                     <div>
                       <label htmlFor="al-state" className="label">State</label>
-                      <input id="al-state" type="text" value={state} onChange={(e) => setState(e.target.value)} className="input" />
+                      {listed && !stateOther ? (
+                        <select id="al-state" value={state} onChange={(e) => changeState(e.target.value)} className="select">
+                          <option value="">Choose…</option>
+                          {states.map((x) => <option key={x} value={x}>{x}</option>)}
+                          <option value="__other">Other (type it)</option>
+                        </select>
+                      ) : (
+                        <div className="flex gap-1.5">
+                          <input id="al-state" type="text" value={state} onChange={(e) => setState(e.target.value)} className="input" />
+                          {listed && <button type="button" onClick={() => { setStateOther(false); setState(''); setCity(''); setCityOther(false); }} className="btn btn-ghost btn-sm shrink-0" aria-label="Back to the state list">List</button>}
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="al-city" className="label">City</label>
-                      <input id="al-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className="input" />
+                      {listed && !stateOther && !cityOther ? (
+                        <select id="al-city" value={city} onChange={(e) => changeCity(e.target.value)} disabled={!state} className="select disabled:bg-slate-100 disabled:cursor-not-allowed">
+                          <option value="">{state ? 'Choose…' : 'Pick a state first'}</option>
+                          {cities.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+                          {state && <option value="__other">Other (type it)</option>}
+                        </select>
+                      ) : (
+                        <div className="flex gap-1.5">
+                          <input id="al-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className="input" />
+                          {listed && !stateOther && <button type="button" onClick={() => { setCityOther(false); setCity(''); }} className="btn btn-ghost btn-sm shrink-0" aria-label="Back to the city list">List</button>}
+                        </div>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="al-zip" className="label">Pincode</label>
@@ -299,17 +356,22 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
                   </div>
                   <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
                     <div className="flex-1">
-                      <label htmlFor="al-addr" className="label">Address</label>
+                      <label htmlFor="al-addr" className="label">Street address <span className="text-slate-500 font-normal">(optional)</span></label>
                       <input id="al-addr" type="text" value={fullAddress} onChange={(e) => setFullAddress(e.target.value)} placeholder="Floor, building, road, landmark" className="input" />
                     </div>
                     <button type="button" onClick={locate} disabled={locating || !(fullAddress.trim() || city.trim() || postalCode.trim())} className="btn btn-secondary btn-md disabled:opacity-50 disabled:cursor-not-allowed">
                       {locating ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Navigation className="w-4 h-4" aria-hidden="true" />}
-                      {locating ? 'Locating…' : 'Find on map'}
+                      {locating ? 'Locating…' : 'Find address'}
                     </button>
                   </div>
-                  <div aria-live="polite">
-                    {coords && <p className="text-sm text-emerald-800 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" /> Pinned at <span className="tabular-nums font-medium">{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span></p>}
-                    {locateMsg && <p className="text-sm text-amber-700">{locateMsg}</p>}
+                  <LocationPreviewMap coords={coords} zoom={pinZoom} fallbackCenter={view.c} fallbackZoom={view.z} onPick={movePin} />
+                  <div aria-live="polite" className="text-sm">
+                    {coords ? (
+                      <p className="text-emerald-800 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" /><span>Pin saved at <span className="tabular-nums font-medium">{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span>. Drag it or click the map to adjust.</span></p>
+                    ) : (
+                      <p className="text-slate-600">Choose a city to drop a pin, or type a street address and press Find address. You can also click the map.</p>
+                    )}
+                    {locateMsg && <p className="text-amber-700 mt-1">{locateMsg}</p>}
                   </div>
                   <div>
                     <label htmlFor="al-tz" className="label">Client&rsquo;s timezone</label>

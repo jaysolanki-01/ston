@@ -51,16 +51,20 @@ const KNOWN_COORDINATES: Record<string, { lat: number; lng: number; formattedAdd
   'new york': { lat: 40.7128, lng: -74.0060, formattedAddress: 'New York, NY, USA', pincode: '10001', city: 'New York', state: 'New York', country: 'United States' },
 };
 
+const CITY_ALIASES = new Set(['bangalore', 'gurugram', 'delhi']);
+
 function matchKnownLocation(query: string) {
   const normalized = query.toLowerCase();
+  // The most specific (longest) name wins, so "Koramangala, Bengaluru" finds Koramangala, not the city centre.
+  let best: { key: string; val: (typeof KNOWN_COORDINATES)[string] } | null = null;
   for (const [key, val] of Object.entries(KNOWN_COORDINATES)) {
-    if (normalized.includes(key)) {
-      return val;
-    }
+    if (normalized.includes(key) && (!best || key.length > best.key.length)) best = { key, val };
   }
-  return null;
+  if (!best) return null;
+  // A match on a whole city (not a district or landmark) is only a rough position.
+  const cityLevel = best.key === best.val.city.toLowerCase() || CITY_ALIASES.has(best.key);
+  return { ...best.val, approximate: cityLevel };
 }
-
 
 interface Geo {
   lat: number;
@@ -70,6 +74,8 @@ interface Geo {
   city: string;
   state: string;
   country: string;
+  /** True when this is only a rough guess (a city centre), not the address that was asked for. */
+  approximate?: boolean;
 }
 
 async function nominatim(address: string): Promise<Geo | null> {
@@ -105,24 +111,29 @@ export async function geocodeAddress(address: string): Promise<Geo | null> {
   if (!address || !address.trim()) return null;
 
   const localMatch = matchKnownLocation(address);
-  if (localMatch) return localMatch;
+  // A specific place we know (a district or landmark) is exact enough: answer instantly, offline.
+  if (localMatch && !localMatch.approximate) return localMatch;
 
+  // Otherwise ask OpenStreetMap, so a street address inside a known city gets its real position.
   const online = await nominatim(address);
   if (online && Number.isFinite(online.lat) && Number.isFinite(online.lng)) return online;
+
+  // Offline or not found: a known city centre is better than nothing, and is flagged as approximate.
+  if (localMatch) return localMatch;
 
   // 3. Fallback: Parse query tokens for reasonable coordinates
   const tokens = address.toLowerCase();
   if (tokens.includes('mumbai') || tokens.includes('maharashtra')) {
-    return KNOWN_COORDINATES['mumbai'];
+    return { ...KNOWN_COORDINATES['mumbai'], approximate: true };
   }
   if (tokens.includes('bangalore') || tokens.includes('bengaluru') || tokens.includes('karnataka')) {
-    return KNOWN_COORDINATES['bengaluru'];
+    return { ...KNOWN_COORDINATES['bengaluru'], approximate: true };
   }
   if (tokens.includes('delhi') || tokens.includes('ncr')) {
-    return KNOWN_COORDINATES['delhi'];
+    return { ...KNOWN_COORDINATES['delhi'], approximate: true };
   }
   if (tokens.includes('ahmedabad') || tokens.includes('gujarat')) {
-    return KNOWN_COORDINATES['ahmedabad'];
+    return { ...KNOWN_COORDINATES['ahmedabad'], approximate: true };
   }
 
   return null;

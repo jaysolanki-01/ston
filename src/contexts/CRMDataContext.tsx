@@ -51,6 +51,7 @@ interface CRMDataContextType {
   accessibleMeetings: Meeting[];
   addMeeting: (meeting: Omit<Meeting, 'id' | 'createdAt' | 'userId' | 'userName'>) => Meeting;
   updateMeetingDebrief: (id: string, debrief: Partial<Meeting>) => void;
+  cancelMeeting: (id: string) => void;
 
   // Activities
   activities: Activity[];
@@ -659,6 +660,25 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
   };
 
+  const cancelMeeting = (id: string) => {
+    const target = meetings.find((m) => m.id === id);
+    if (!target || target.status === 'Cancelled') return;
+    setMeetings((prev) => prev.map((m) => (m.id === id ? { ...m, status: 'Cancelled' as const } : m)));
+    setActivities((prev) => [
+      {
+        id: `act-${Date.now()}`,
+        leadId: target.leadId,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        type: 'MEETING',
+        title: `Meeting Cancelled: ${target.title}`,
+        description: `${target.meetingType} planned for ${target.date} at ${target.time} was cancelled.`,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
+  };
+
   const getLeadActivities = (leadId: string): Activity[] => {
     return activities.filter((a) => a.leadId === leadId).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   };
@@ -711,6 +731,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         accessibleMeetings,
         addMeeting,
         updateMeetingDebrief,
+        cancelMeeting,
         activities,
         getLeadActivities,
         addActivity,

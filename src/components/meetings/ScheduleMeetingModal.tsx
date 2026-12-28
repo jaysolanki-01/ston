@@ -1,310 +1,267 @@
-import { localDateStr } from '../../utils/dates';
-import React, { useState } from 'react';
-import {
-  Calendar,
-  Clock,
-  Video,
-  User as UserIcon,
-  X,
-  ExternalLink,
-  CheckCircle2,
-  Copy,
-  Check,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Building2, CalendarPlus, ExternalLink, MapPin, Phone, Search, Video, X } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { Lead, MeetingType } from '../../types';
-import { POPULAR_TIMEZONES, getCurrentTimeInZone } from '../../utils/timezone';
+import { POPULAR_TIMEZONES } from '../../utils/timezone';
 import { createGoogleCalendarUrl } from '../../utils/googleCalendar';
+import { localDateStr } from '../../utils/dates';
 
 interface ScheduleMeetingModalProps {
-  lead: Lead;
+  /** Fixed lead (opened from a lead's own page). Omit to let the user pick one. */
+  lead?: Lead;
+  /** Leads to choose from when no fixed lead is given. */
+  leads?: Lead[];
   isOpen: boolean;
   onClose: () => void;
   onMeetingScheduled?: () => void;
 }
 
-export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({
-  lead,
-  isOpen,
-  onClose,
-  onMeetingScheduled,
-}) => {
+const TYPES: { id: MeetingType; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'Google Meet', label: 'Video call', icon: Video },
+  { id: 'Phone Call', label: 'Phone call', icon: Phone },
+  { id: 'Office', label: 'In office', icon: Building2 },
+  { id: 'Client Location', label: 'On-site', icon: MapPin },
+];
+const DURATIONS = [15, 30, 45, 60, 90];
+
+const defaultTitle = (l?: Lead) => (l ? `Discovery call — ${l.company}` : '');
+
+/** The rep's start time is in IST (the app's home timezone); show the same moment in the client's timezone. */
+const inZone = (date: string, time: string, tz: string) => {
+  const [y, mo, d] = date.split('-').map(Number);
+  const [h, mi] = time.split(':').map(Number);
+  if (!y || Number.isNaN(h)) return null;
+  const at = new Date(Date.UTC(y, mo - 1, d, h, mi) - 330 * 60000);
+  try {
+    const text = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true, weekday: 'short' }).format(at);
+    const hour24 = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hour12: false }).format(at)) % 24;
+    return { text, working: hour24 >= 9 && hour24 < 19 };
+  } catch {
+    return null;
+  }
+};
+
+export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({ lead: fixedLead, leads = [], isOpen, onClose, onMeetingScheduled }) => {
   const { addMeeting } = useCRMData();
 
-  const [title, setTitle] = useState(`Discovery & Requirement Sync — ${lead.company}`);
+  const [leadId, setLeadId] = useState(fixedLead?.id || '');
+  const [leadQuery, setLeadQuery] = useState('');
+  const lead = fixedLead || leads.find((l) => l.id === leadId);
+
+  const [title, setTitle] = useState(defaultTitle(fixedLead));
+  const [titleEdited, setTitleEdited] = useState(false);
   const [date, setDate] = useState(localDateStr());
   const [time, setTime] = useState('14:30');
   const [durationMinutes, setDurationMinutes] = useState(45);
-  const [clientTimezone, setClientTimezone] = useState(lead.timezone || 'Asia/Kolkata');
+  const [clientTimezone, setClientTimezone] = useState(fixedLead?.timezone || 'Asia/Kolkata');
   const [meetingType, setMeetingType] = useState<MeetingType>('Google Meet');
-  const [location, setLocation] = useState(lead.fullAddress || '');
+  const [meetUrl, setMeetUrl] = useState('');
+  const [location, setLocation] = useState(fixedLead?.fullAddress || '');
+  const [attendeeEmail, setAttendeeEmail] = useState(fixedLead?.email || '');
   const [notes, setNotes] = useState('');
-  const [attendeeEmail, setAttendeeEmail] = useState(lead.email || '');
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [openInGoogleCalendar, setOpenInGoogleCalendar] = useState(true);
+  const [openCalendar, setOpenCalendar] = useState(false);
+  const firstField = useRef<HTMLInputElement>(null);
 
-  // Generate standardized Google Meet code
-  const generatedMeetCode = `meet.google.com/srv-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;
-  const fullMeetUrl = `https://${generatedMeetCode}`;
+  useEffect(() => { if (isOpen) firstField.current?.focus(); }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [isOpen, onClose]);
+
+  const pickLead = (id: string) => {
+    setLeadId(id);
+    const l = leads.find((x) => x.id === id);
+    if (!l) return;
+    if (!titleEdited) setTitle(defaultTitle(l));
+    setClientTimezone(l.timezone || 'Asia/Kolkata');
+    setAttendeeEmail(l.email || '');
+    setLocation(l.fullAddress || '');
+  };
+
+  const filtered = useMemo(() => {
+    const q = leadQuery.trim().toLowerCase();
+    const list = [...leads].sort((a, b) => a.company.localeCompare(b.company));
+    return q ? list.filter((l) => `${l.company} ${l.name}`.toLowerCase().includes(q)) : list;
+  }, [leads, leadQuery]);
+
+  const today = localDateStr();
+  const startsAt = new Date(`${date}T${time || '00:00'}:00+05:30`).getTime();
+  const inPast = !!date && !!time && startsAt < Date.now() - 60000;
+  const clientTime = inZone(date, time, clientTimezone);
+  const tzLabel = POPULAR_TIMEZONES.find((t) => t.value === clientTimezone)?.label || clientTimezone;
+  const needsPlace = meetingType === 'Office' || meetingType === 'Client Location';
+  const canSubmit = !!lead && !!title.trim() && !!date && !!time && !inPast;
 
   if (!isOpen) return null;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(fullMeetUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2500);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    const attendees = [attendeeEmail].filter(Boolean);
-
+    if (!canSubmit || !lead) return;
+    const attendees = [attendeeEmail.trim()].filter(Boolean);
+    const link = meetingType === 'Google Meet' && meetUrl.trim() ? (/^https?:\/\//i.test(meetUrl.trim()) ? meetUrl.trim() : `https://${meetUrl.trim()}`) : undefined;
     addMeeting({
       leadId: lead.id,
       leadName: lead.name,
       leadCompany: lead.company,
       leadEmail: lead.email,
-      title,
+      title: title.trim(),
       date,
       time,
       durationMinutes,
       clientTimezone,
       meetingType,
-      location: meetingType === 'Office' || meetingType === 'Client Location' ? location : undefined,
-      googleMeetUrl: meetingType === 'Google Meet' ? fullMeetUrl : undefined,
+      location: needsPlace ? location.trim() || undefined : undefined,
+      googleMeetUrl: link,
       status: 'Scheduled',
       notes,
       attendees,
     });
-
-    if (openInGoogleCalendar) {
-      const gcalUrl = createGoogleCalendarUrl({
-        title,
-        startDate: date,
-        startTime: time,
-        durationMinutes,
-        location: meetingType === 'Google Meet' ? fullMeetUrl : location || 'Google Meet',
-        description: `Client: ${lead.company} (${lead.name})\nClient Email: ${attendeeEmail}\nNotes: ${notes}\nGoogle Meet Room: ${fullMeetUrl}`,
-        attendees,
-      });
-      window.open(gcalUrl, '_blank', 'noopener,noreferrer');
+    if (openCalendar) {
+      window.open(
+        createGoogleCalendarUrl({
+          title: title.trim(),
+          startDate: date,
+          startTime: time,
+          durationMinutes,
+          location: link || location || meetingType,
+          description: `Client: ${lead.company} (${lead.name})${notes ? `\nAgenda: ${notes}` : ''}${link ? `\nMeet: ${link}` : ''}`,
+          attendees,
+        }),
+        '_blank',
+        'noopener,noreferrer'
+      );
     }
-
     onClose();
-    if (onMeetingScheduled) onMeetingScheduled();
+    onMeetingScheduled?.();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/60 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 tracking-tight">Schedule Google Meet / Meeting</h2>
-              <p className="text-xs text-slate-500">With {lead.name} • {lead.company}</p>
+    <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal max-w-xl" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+        <div className="modal-header">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true"><CalendarPlus className="w-5 h-5" /></span>
+            <div className="min-w-0">
+              <h2 id="sm-title" className="text-base font-semibold text-ink">Schedule a meeting</h2>
+              <p className="text-sm text-slate-600 truncate">{lead ? `With ${lead.name} · ${lead.company}` : 'Pick a lead, then choose a time'}</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"><X className="w-4 h-4" aria-hidden="true" /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Meeting Title
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-200 focus:border-violet-600 outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+        <form id="sm-form" onSubmit={submit} className="modal-body space-y-5">
+          {!fixedLead && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Date</label>
-              <input
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-200 focus:border-violet-600 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Time</label>
-              <input
-                type="time"
-                required
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-200 focus:border-violet-600 outline-none tabular-nums"
-              />
-            </div>
-          </div>
-
-          {/* Timezone conversion card */}
-          <div className="p-3 bg-violet-50/70 border border-violet-200/80 rounded-xl space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-violet-950 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-violet-600" />
-                Dual Timezone Conversion (IST ⇄ Client Local)
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div>
-                <label className="text-xs font-bold text-slate-500">Client Timezone</label>
-                <select
-                  value={clientTimezone}
-                  onChange={(e) => setClientTimezone(e.target.value)}
-                  className="w-full px-2 py-1 text-xs border border-violet-200 bg-white rounded-md mt-0.5"
-                >
-                  {POPULAR_TIMEZONES.map((tz) => (
-                    <option key={tz.value} value={tz.value}>
-                      {tz.label}
-                    </option>
-                  ))}
-                </select>
+              <label htmlFor="sm-lead-q" className="label">Lead</label>
+              <div className="relative mb-2">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" aria-hidden="true" />
+                <input id="sm-lead-q" ref={firstField} type="search" value={leadQuery} onChange={(e) => setLeadQuery(e.target.value)} placeholder="Search by company or contact" className="input pl-9" />
               </div>
-
-              <div className="flex flex-col justify-end bg-white p-2 rounded-md border border-violet-100">
-                <span className="text-xs text-slate-500">Client Current Local Time:</span>
-                <span className="tabular-nums font-bold text-slate-900 text-xs">
-                  {getCurrentTimeInZone(clientTimezone)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Meeting Channel</label>
-              <select
-                value={meetingType}
-                onChange={(e) => setMeetingType(e.target.value as MeetingType)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-semibold"
-              >
-                <option value="Google Meet">Google Meet Video Call</option>
-                <option value="Phone Call">Phone Call</option>
-                <option value="Office">Office Meeting</option>
-                <option value="Client Location">Client Location / On-site</option>
+              <label htmlFor="sm-lead" className="sr-only">Choose a lead</label>
+              <select id="sm-lead" required value={leadId} onChange={(e) => pickLead(e.target.value)} className="select">
+                <option value="">{filtered.length ? 'Choose a lead…' : 'No leads match'}</option>
+                {filtered.map((l) => <option key={l.id} value={l.id}>{l.company} — {l.name}</option>)}
               </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
-              <select
-                value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white tabular-nums"
-              >
-                <option value={15}>15 Minutes (Quick Sync)</option>
-                <option value={30}>30 Minutes</option>
-                <option value={45}>45 Minutes (Demo Pitch)</option>
-                <option value={60}>60 Minutes (Full Scope Review)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Google Meet Generated Link Box */}
-          {meetingType === 'Google Meet' && (
-            <div className="p-3 bg-emerald-50/80 border border-emerald-200 rounded-xl space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                  <Video className="w-4 h-4 text-emerald-600" />
-                  Google Meet Video Room
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer"
-                >
-                  {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
-                </button>
-              </div>
-              <div className="tabular-nums text-xs text-slate-800 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200 truncate">
-                {fullMeetUrl}
-              </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Client Invitee Email (Meeting Attendee)
-            </label>
-            <input
-              type="email"
-              value={attendeeEmail}
-              onChange={(e) => setAttendeeEmail(e.target.value)}
-              placeholder="client@company.com"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-            />
+            <label htmlFor="sm-title-in" className="label">Title</label>
+            <input id="sm-title-in" ref={fixedLead ? firstField : undefined} type="text" required value={title} onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }} placeholder="e.g. Product demo" className="input" />
+          </div>
+
+          <fieldset>
+            <legend className="label">How will you meet?</legend>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup">
+              {TYPES.map((t) => (
+                <button key={t.id} type="button" role="radio" aria-checked={meetingType === t.id} onClick={() => setMeetingType(t.id)}
+                  className={`flex items-center justify-center gap-1.5 py-2 text-sm font-medium rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${meetingType === t.id ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-line hover:border-slate-400'}`}>
+                  <t.icon className="w-4 h-4" aria-hidden="true" />{t.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="sm-date" className="label">Date</label>
+              <input id="sm-date" type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} className="input tabular-nums" />
+            </div>
+            <div>
+              <label htmlFor="sm-time" className="label">Start time <span className="text-slate-500 font-normal">(IST)</span></label>
+              <input id="sm-time" type="time" required value={time} onChange={(e) => setTime(e.target.value)} className="input tabular-nums" />
+            </div>
+          </div>
+          {inPast && <p role="alert" className="text-sm text-red-600 -mt-3">That time has already passed. Pick a later time.</p>}
+
+          <fieldset>
+            <legend className="label">Length</legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup">
+              {DURATIONS.map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={durationMinutes === d} onClick={() => setDurationMinutes(d)}
+                  className={`px-3.5 py-1.5 text-sm font-medium rounded-full border cursor-pointer tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${durationMinutes === d ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-line hover:border-slate-400'}`}>
+                  {d} min
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="rounded-xl border border-line bg-slate-50 p-3.5 space-y-2.5">
+            <div>
+              <label htmlFor="sm-tz" className="label">Client&rsquo;s timezone</label>
+              <select id="sm-tz" value={clientTimezone} onChange={(e) => setClientTimezone(e.target.value)} className="select">
+                {!POPULAR_TIMEZONES.some((t) => t.value === clientTimezone) && <option value={clientTimezone}>{clientTimezone}</option>}
+                {POPULAR_TIMEZONES.map((tz) => <option key={tz.value} value={tz.value}>{tz.label}</option>)}
+              </select>
+            </div>
+            {clientTime && (
+              <p className="text-sm text-slate-700" aria-live="polite">
+                For the client that is <span className="font-semibold text-ink tabular-nums">{clientTime.text}</span> <span className="text-slate-600">({tzLabel})</span>.
+                {!clientTime.working && <span className="block text-amber-700 font-medium mt-0.5">That&rsquo;s outside normal working hours there.</span>}
+              </p>
+            )}
+          </div>
+
+          {meetingType === 'Google Meet' && (
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="sm-link" className="label !mb-0">Video link <span className="text-slate-500 font-normal">(optional)</span></label>
+                <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-brand hover:underline inline-flex items-center gap-1">
+                  Create a Google Meet <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+              <input id="sm-link" type="text" inputMode="url" value={meetUrl} onChange={(e) => setMeetUrl(e.target.value)} placeholder="Paste the link here, e.g. meet.google.com/abc-defg-hij" className="input mt-1.5" />
+            </div>
+          )}
+          {needsPlace && (
+            <div>
+              <label htmlFor="sm-loc" className="label">{meetingType === 'Office' ? 'Room or office' : 'Client address'} <span className="text-slate-500 font-normal">(optional)</span></label>
+              <input id="sm-loc" type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="input" />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="sm-email" className="label">Client email <span className="text-slate-500 font-normal">(for the calendar invite)</span></label>
+            <input id="sm-email" type="email" value={attendeeEmail} onChange={(e) => setAttendeeEmail(e.target.value)} placeholder="client@company.com" className="input" />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Agenda & Prep Notes</label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Topics to pitch, commercial terms to clarify, slides to share..."
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-            />
+            <label htmlFor="sm-notes" className="label">Agenda <span className="text-slate-500 font-normal">(optional)</span></label>
+            <textarea id="sm-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Topics to cover, terms to clarify, slides to share…" className="textarea" />
           </div>
 
-          <div className="p-3 bg-violet-50/70 border border-violet-200/80 rounded-xl flex items-center justify-between">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-violet-950">
-              <input
-                type="checkbox"
-                checked={openInGoogleCalendar}
-                onChange={(e) => setOpenInGoogleCalendar(e.target.checked)}
-                className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500 border-slate-300"
-              />
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-violet-600" />
-                <span>Open event in Google Calendar immediately upon booking</span>
-              </div>
-            </label>
-            <span className="text-xs text-violet-600 font-bold bg-violet-100/80 px-2 py-0.5 rounded-full">
-              Instant Sync
-            </span>
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-            <span className="text-xs text-slate-500 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Firebase Cloud Functions auto-reminder enabled</span>
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-lg cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                Schedule Google Meet & Alert Host
-              </button>
-            </div>
-          </div>
+          <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+            <input type="checkbox" checked={openCalendar} onChange={(e) => setOpenCalendar(e.target.checked)} className="mt-0.5 w-4 h-4 rounded border-slate-300 accent-brand" />
+            <span>Also open this in Google Calendar after booking<span className="block text-xs text-slate-600">Opens a new tab with the event ready to save.</span></span>
+          </label>
         </form>
+
+        <div className="modal-footer">
+          <button type="button" onClick={onClose} className="btn btn-secondary btn-md">Cancel</button>
+          <button type="submit" form="sm-form" disabled={!canSubmit} className="btn btn-primary btn-md disabled:opacity-50 disabled:cursor-not-allowed">Schedule meeting</button>
+        </div>
       </div>
     </div>
   );

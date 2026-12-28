@@ -139,9 +139,9 @@ const CRMAppContent: React.FC = () => {
           />
         )}
 
-        {defaultLead && showScheduleMeetingModal && (
+        {accessibleLeads.length > 0 && showScheduleMeetingModal && (
           <ScheduleMeetingModal
-            lead={defaultLead}
+            leads={accessibleLeads}
             isOpen={showScheduleMeetingModal}
             onClose={() => setShowScheduleMeetingModal(false)}
           />

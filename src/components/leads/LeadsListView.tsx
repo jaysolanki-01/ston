@@ -1,22 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Plus,
   Phone,
   MessageCircle,
   Clock,
-  AlertTriangle,
   Download,
+  Upload,
   X,
   SlidersHorizontal,
   FileText,
   ArrowUpDown,
   Users,
   SearchX,
+  Trash2,
+  CheckCircle2,
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { Lead } from '../../types';
+import { Lead, PipelineStage } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/timezone';
 import { localDateStr } from '../../utils/dates';
 import { PRIORITY_RANK, STAGES, priorityBadge, stageMeta } from '../../utils/stages';
@@ -24,6 +26,7 @@ import { EmptyState } from '../common/EmptyState';
 import { QuickLogModal } from '../common/QuickLogModal';
 import { usePersistentState } from '../../utils/usePersistentState';
 import { LeadDrawer } from './LeadDrawer';
+import { ImportLeadsModal } from './ImportLeadsModal';
 
 interface LeadsListViewProps {
   onSelectLead: (leadId: string) => void;
@@ -57,7 +60,16 @@ const FilterTag: React.FC<{ label: string; onRemove: () => void }> = ({ label, o
 );
 
 export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAddLead }) => {
-  const { accessibleLeads } = useCRMData();
+  const {
+    accessibleLeads,
+    followUps,
+    meetings,
+    activities,
+    pricingHistory,
+    bulkDeleteLeads,
+    bulkUpdateStage,
+    bulkReassignLeads,
+  } = useCRMData();
   const { isAdmin, users } = useAuth();
 
   // Filters persist while you open leads and come back; they only clear when you cancel them.
@@ -71,6 +83,40 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
 
   const [drawerLeadId, setDrawerLeadId] = useState<string | null>(null);
   const [quickLog, setQuickLog] = useState<{ lead: Lead; channel: 'CALL' | 'WHATSAPP' | 'NOTE' } | null>(null);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [bulkStage, setBulkStage] = useState<PipelineStage | ''>('');
+  const [bulkOwner, setBulkOwner] = useState('');
+  const [showBulkDelete, setShowBulkDelete] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
+  const showToast = (msg: string) => {
+    setNotice(msg);
+  };
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // Drop selected IDs that are no longer accessible (e.g. deleted or reassigned away)
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      const valid = new Set(accessibleLeads.map((l) => l.id));
+      const next = new Set([...prev].filter((id) => valid.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [accessibleLeads]);
+
+  useEffect(() => {
+    if (!showBulkDelete) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowBulkDelete(false); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [showBulkDelete]);
 
   const todayStr = localDateStr();
 
@@ -151,10 +197,44 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
 
   const drawerLead = drawerLeadId ? accessibleLeads.find((l) => l.id === drawerLeadId) ?? null : null;
 
-  const handleExportCSV = () => {
+  const visibleIds = rows.map((l) => l.id);
+  const selectedVisibleCount = visibleIds.filter((id) => selectedIds.has(id)).length;
+  const allVisibleSelected = rows.length > 0 && selectedVisibleCount === rows.length;
+  const someVisibleSelected = selectedVisibleCount > 0 && !allVisibleSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = someVisibleSelected;
+  }, [someVisibleSelected]);
+
+  const toggleRow = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        visibleIds.forEach((id) => next.delete(id));
+      } else {
+        visibleIds.forEach((id) => next.add(id));
+      }
+      return next;
+    });
+  };
+
+  const selectedArray = [...selectedIds];
+  const selectedLeads = accessibleLeads.filter((l) => selectedIds.has(l.id));
+  const activeUsers = users.filter((u) => u.status === 'ACTIVE');
+
+  const exportLeadsToCSV = (list: Lead[], filenamePrefix: string) => {
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const headers = ['Company','Contact Name','Phone','Email','City','State','Pincode','Country','Status','Priority','Stage','Deal Value','Probability','Assigned Employee'];
-    const lines = rows.map((l) =>
+    const lines = list.map((l) =>
       [l.company, l.name, l.phone, l.email, l.city, l.state, l.postalCode, l.country, l.status, l.priority, l.stage, l.dealValue, l.probability, l.ownerName]
         .map(esc)
         .join(',')
@@ -163,11 +243,36 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ston_leads_${localDateStr()}.csv`;
+    a.download = `${filenamePrefix}_${localDateStr()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportCSV = () => exportLeadsToCSV(rows, 'ston_leads');
+
+  const handleBulkStage = (stage: PipelineStage) => {
+    const count = bulkUpdateStage(selectedArray, stage);
+    const label = stageMeta(stage).label;
+    setBulkStage('');
+    if (count > 0) showToast(`Moved ${count} lead${count === 1 ? '' : 's'} to ${label}.`);
+    else showToast(`Selected leads are already in ${label}.`);
+  };
+
+  const handleBulkAssign = (ownerId: string) => {
+    const rep = activeUsers.find((u) => u.id === ownerId);
+    const count = bulkReassignLeads(selectedArray, ownerId);
+    setBulkOwner('');
+    if (count > 0 && rep) showToast(`Assigned ${count} lead${count === 1 ? '' : 's'} to ${rep.name}.`);
+    else if (rep) showToast(`Selected leads are already assigned to ${rep.name}.`);
+  };
+
+  const handleConfirmBulkDelete = () => {
+    const count = bulkDeleteLeads(selectedArray);
+    setShowBulkDelete(false);
+    setSelectedIds(new Set());
+    if (count > 0) showToast(`Deleted ${count} lead${count === 1 ? '' : 's'}.`);
   };
 
   const followUpCell = (l: Lead) => {
@@ -200,15 +305,30 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
             {openValue > 0 && <> · open pipeline <span className="font-semibold text-ink">{formatCurrency(openValue)}</span></>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={handleExportCSV} className="btn btn-secondary btn-md">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowImportModal(true)} className="btn btn-secondary btn-md">
+            <Upload className="w-4 h-4" aria-hidden="true" /> Import
+          </button>
+          <button type="button" onClick={handleExportCSV} className="btn btn-secondary btn-md">
             <Download className="w-4 h-4" aria-hidden="true" /> Export
           </button>
-          <button onClick={onAddLead} className="btn btn-primary btn-md">
+          <button type="button" onClick={onAddLead} className="btn btn-primary btn-md">
             <Plus className="w-4 h-4" aria-hidden="true" /> New Lead
           </button>
         </div>
       </div>
+
+      {notice && (
+        <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-900 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+            {notice}
+          </span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss notification" className="p-1 rounded hover:bg-emerald-100 cursor-pointer">
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Toolbar */}
       <div className="card p-3 space-y-3">
@@ -327,11 +447,121 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
         )}
       </div>
 
+      {/* Bulk action bar */}
+      {selectedIds.size > 0 && (
+        <div
+          role="region"
+          aria-label="Bulk actions"
+          className="card p-3 border-brand/40 bg-brand-light/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+        >
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold text-ink tabular-nums">
+              {selectedIds.size} selected
+            </span>
+            {!allVisibleSelected && rows.length > 0 && (
+              <button
+                type="button"
+                onClick={toggleAllVisible}
+                className="text-xs font-semibold text-brand hover:underline cursor-pointer"
+              >
+                Select all {rows.length} shown
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="btn btn-ghost btn-sm text-slate-600"
+            >
+              Clear
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Bulk change stage */}
+            <label className="sr-only" htmlFor="bulk-stage">
+              Change stage for selected leads
+            </label>
+            <select
+              id="bulk-stage"
+              value={bulkStage}
+              onChange={(e) => {
+                const v = e.target.value as PipelineStage | '';
+                setBulkStage(v);
+                if (v) handleBulkStage(v);
+              }}
+              className="select py-1.5 text-sm bg-white w-auto"
+            >
+              <option value="">Move to stage…</option>
+              {STAGES.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+
+            {/* Bulk assign rep (admins only) */}
+            {isAdmin && (
+              <>
+                <label className="sr-only" htmlFor="bulk-owner">
+                  Assign selected leads to rep
+                </label>
+                <select
+                  id="bulk-owner"
+                  value={bulkOwner}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setBulkOwner(v);
+                    if (v) handleBulkAssign(v);
+                  }}
+                  className="select py-1.5 text-sm bg-white w-auto"
+                >
+                  <option value="">Assign rep…</option>
+                  {activeUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => exportLeadsToCSV(selectedLeads, 'ston_leads_selected')}
+              className="btn btn-secondary btn-sm bg-white"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export selected
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowBulkDelete(true)}
+              className="btn btn-danger btn-sm"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Delete
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Desktop table */}
       <div className="hidden md:block table-container">
         <table className="table">
           <thead>
             <tr>
+              <th scope="col" className="w-10 pr-0">
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  checked={allVisibleSelected}
+                  onChange={toggleAllVisible}
+                  disabled={rows.length === 0}
+                  aria-label="Select all visible leads"
+                  className="w-4 h-4 rounded border-slate-300 accent-brand cursor-pointer disabled:opacity-40"
+                />
+              </th>
               <th scope="col">Company &amp; contact</th>
               <th scope="col">Stage</th>
               <th scope="col">Priority</th>
@@ -344,7 +574,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7}>
+                <td colSpan={8}>
                   {leadsEmpty ? firstLeadState : noMatchState}
                 </td>
               </tr>
@@ -352,6 +582,7 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
               rows.map((lead) => {
                 const sm = stageMeta(lead.stage);
                 const selected = lead.id === drawerLeadId;
+                const checked = selectedIds.has(lead.id);
                 return (
                   <tr
                     key={lead.id}
@@ -359,8 +590,22 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
                     onClick={() => setDrawerLeadId(lead.id)}
                     onKeyDown={(e) => rowKey(e, lead.id)}
                     aria-label={`${lead.company}, open details`}
-                    className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${selected ? 'bg-brand-light/60' : ''}`}
+                    className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${
+                      checked ? 'bg-brand-light/50' : selected ? 'bg-brand-light/60' : ''
+                    }`}
                   >
+                    <td
+                      className="w-10 pr-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleRow(lead.id)}
+                        aria-label={`Select ${lead.company}`}
+                        className="w-4 h-4 rounded border-slate-300 accent-brand cursor-pointer"
+                      />
+                    </td>
                     <td>
                       <div className="font-semibold text-ink">{lead.company}</div>
                       <div className="text-xs text-slate-600">{lead.name} · {lead.city}</div>
@@ -422,31 +667,45 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
         ) : (
           rows.map((lead) => {
             const sm = stageMeta(lead.stage);
+            const checked = selectedIds.has(lead.id);
             return (
-              <button
+              <div
                 key={lead.id}
-                type="button"
-                onClick={() => setDrawerLeadId(lead.id)}
-                className="card-hover w-full text-left p-4 space-y-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className={`card-hover w-full p-4 space-y-3 ${checked ? 'border-brand ring-1 ring-brand/30 bg-brand-light/20' : ''}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-semibold text-ink truncate">{lead.company}</div>
-                    <div className="text-xs text-slate-600 truncate">{lead.name} · {lead.city}</div>
-                  </div>
-                  <div className="font-semibold text-sm text-ink shrink-0">{formatCurrency(lead.dealValue, lead.currency)}</div>
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleRow(lead.id)}
+                    aria-label={`Select ${lead.company}`}
+                    className="w-4 h-4 mt-0.5 rounded border-slate-300 accent-brand cursor-pointer shrink-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerLeadId(lead.id)}
+                    className="flex-1 min-w-0 text-left space-y-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-ink truncate">{lead.company}</div>
+                        <div className="text-xs text-slate-600 truncate">{lead.name} · {lead.city}</div>
+                      </div>
+                      <div className="font-semibold text-sm text-ink shrink-0">{formatCurrency(lead.dealValue, lead.currency)}</div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${sm.tint}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${sm.dot}`} aria-hidden="true" />{sm.label}
+                      </span>
+                      <span className={`badge ${priorityBadge(lead.priority)}`}>{lead.priority}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-line text-xs text-slate-600">
+                      <span>{lead.ownerName}</span>
+                      {followUpCell(lead)}
+                    </div>
+                  </button>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${sm.tint}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${sm.dot}`} aria-hidden="true" />{sm.label}
-                  </span>
-                  <span className={`badge ${priorityBadge(lead.priority)}`}>{lead.priority}</span>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-line text-xs text-slate-600">
-                  <span>{lead.ownerName}</span>
-                  {followUpCell(lead)}
-                </div>
-              </button>
+              </div>
             );
           })
         )}
@@ -461,6 +720,77 @@ export const LeadsListView: React.FC<LeadsListViewProps> = ({ onSelectLead, onAd
       {quickLog && (
         <QuickLogModal lead={quickLog.lead} isOpen defaultChannel={quickLog.channel} onClose={() => setQuickLog(null)} />
       )}
+
+      <ImportLeadsModal isOpen={showImportModal} onClose={() => setShowImportModal(false)} />
+
+      {/* Bulk delete confirmation dialog */}
+      {showBulkDelete && (() => {
+        const fuCount = followUps.filter((f) => selectedIds.has(f.leadId)).length;
+        const mtCount = meetings.filter((m) => selectedIds.has(m.leadId)).length;
+        const actCount = activities.filter((a) => selectedIds.has(a.leadId)).length;
+        const prCount = pricingHistory.filter((p) => selectedIds.has(p.leadId)).length;
+        const extras: string[] = [];
+        if (fuCount > 0) extras.push(`${fuCount} follow-up${fuCount === 1 ? '' : 's'}`);
+        if (mtCount > 0) extras.push(`${mtCount} meeting${mtCount === 1 ? '' : 's'}`);
+        if (actCount > 0) extras.push(`${actCount} activit${actCount === 1 ? 'y' : 'ies'}`);
+        if (prCount > 0) extras.push(`${prCount} pricing entr${prCount === 1 ? 'y' : 'ies'}`);
+
+        return (
+          <div
+            className="modal-backdrop"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setShowBulkDelete(false);
+            }}
+          >
+            <div
+              className="modal max-w-md"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="bdl-title"
+              aria-describedby="bdl-desc"
+            >
+              <div className="modal-header">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <Trash2 className="w-5 h-5" />
+                  </span>
+                  <h2 id="bdl-title" className="text-base font-semibold text-ink">
+                    Delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}?
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBulkDelete(false)}
+                  aria-label="Close"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="modal-body space-y-2 text-sm text-slate-700" id="bdl-desc">
+                <p>
+                  This will permanently delete <strong className="font-semibold text-ink">{selectedIds.size}</strong> selected lead{selectedIds.size === 1 ? '' : 's'}.
+                </p>
+                {extras.length > 0 && (
+                  <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-red-800">
+                    This will also remove {extras.join(', ')}.
+                  </p>
+                )}
+                <p className="text-slate-600">This action cannot be undone. A summary entry will be kept in the audit log.</p>
+              </div>
+              <div className="modal-footer">
+                <button type="button" onClick={() => setShowBulkDelete(false)} className="btn btn-secondary btn-md">
+                  Cancel
+                </button>
+                <button type="button" onClick={handleConfirmBulkDelete} className="btn btn-danger btn-md">
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  Delete {selectedIds.size} lead{selectedIds.size === 1 ? '' : 's'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

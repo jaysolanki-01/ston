@@ -67,8 +67,6 @@ const CRMAppContent: React.FC = () => {
   const handleBackToLeads = () => navigate('leads');
   const handleLeadCreated = (newLeadId: string) => navigate('leads', newLeadId);
 
-  // Fallback lead for standalone meeting / follow-up modal triggers
-  const defaultLead = accessibleLeads[0];
 
   return (
     <AppShell
@@ -147,9 +145,9 @@ const CRMAppContent: React.FC = () => {
           />
         )}
 
-        {defaultLead && showScheduleFollowUpModal && (
+        {accessibleLeads.length > 0 && showScheduleFollowUpModal && (
           <ScheduleFollowUpModal
-            lead={defaultLead}
+            leads={accessibleLeads}
             isOpen={showScheduleFollowUpModal}
             onClose={() => setShowScheduleFollowUpModal(false)}
           />

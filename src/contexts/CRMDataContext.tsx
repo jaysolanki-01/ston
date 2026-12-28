@@ -24,6 +24,14 @@ import { EmailNotificationService } from '../services/emailNotificationService';
 import { DiscordNotificationService } from '../services/discordNotificationService';
 import { isSupabaseEnabled } from '../lib/supabase';
 import { SPECS, useSupabaseSync } from '../lib/supabaseSync';
+import { normalizeEmail, normalizePhone } from '../utils/importLeads';
+
+export type DuplicateMatchField = 'phone' | 'whatsapp' | 'email' | 'company';
+
+export interface DuplicateLeadMatch {
+  lead: Lead;
+  matchedBy: DuplicateMatchField[];
+}
 
 interface CRMDataContextType {
   // Leads
@@ -40,6 +48,10 @@ interface CRMDataContextType {
   bulkUpdateStage: (ids: string[], newStage: PipelineStage) => number;
   reassignLead: (leadId: string, newOwnerId: string) => void;
   bulkReassignLeads: (ids: string[], newOwnerId: string) => number;
+  findDuplicateLead: (
+    input: { phone?: string; whatsapp?: string; email?: string; company?: string },
+    excludeId?: string
+  ) => DuplicateLeadMatch | undefined;
   checkDuplicateLead: (phone: string, email: string, company: string, excludeId?: string) => Lead | undefined;
 
   // Pricing
@@ -200,20 +212,63 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return m.userId === currentUser.id;
   });
 
-  // Duplicate Check
-  const checkDuplicateLead = (phone: string, email: string, company: string, excludeId?: string): Lead | undefined => {
-    const cleanPhone = phone?.replace(/\D/g, '');
-    const cleanEmail = email?.trim().toLowerCase();
-    const cleanCompany = company?.trim().toLowerCase();
+  // Duplicate Check (normalized phone/WhatsApp cross-check, email, and company)
+  const findDuplicateLead = (
+    input: { phone?: string; whatsapp?: string; email?: string; company?: string },
+    excludeId?: string
+  ): DuplicateLeadMatch | undefined => {
+    const cleanPhone = normalizePhone(input.phone);
+    const cleanWa = normalizePhone(input.whatsapp);
+    const cleanEmail = normalizeEmail(input.email);
+    const cleanCompany = (input.company || '').trim().toLowerCase();
 
-    return leads.find((l) => {
-      if (excludeId && l.id === excludeId) return false;
-      const pMatch = cleanPhone && l.phone?.replace(/\D/g, '') === cleanPhone;
-      const eMatch = cleanEmail && l.email?.trim().toLowerCase() === cleanEmail;
-      const cMatch = cleanCompany && l.company?.trim().toLowerCase() === cleanCompany;
-      return pMatch || eMatch || cMatch;
-    });
+    const checkPhone = cleanPhone.length >= 7;
+    const checkWa = cleanWa.length >= 7;
+    const checkEmail = cleanEmail.includes('@') && cleanEmail.length >= 5;
+    const checkCompany = cleanCompany.length >= 3;
+
+    if (!checkPhone && !checkWa && !checkEmail && !checkCompany) return undefined;
+
+    let companyFallback: DuplicateLeadMatch | undefined;
+
+    for (const l of leads) {
+      if (excludeId && l.id === excludeId) continue;
+
+      const leadPhone = normalizePhone(l.phone);
+      const leadWa = normalizePhone(l.whatsapp);
+      const leadEmail = normalizeEmail(l.email);
+      const leadCompany = (l.company || '').trim().toLowerCase();
+
+      const matchedBy: DuplicateMatchField[] = [];
+      if (checkPhone && ((leadPhone && leadPhone === cleanPhone) || (leadWa && leadWa === cleanPhone))) {
+        matchedBy.push('phone');
+      }
+      if (checkWa && ((leadWa && leadWa === cleanWa) || (leadPhone && leadPhone === cleanWa))) {
+        matchedBy.push('whatsapp');
+      }
+      if (checkEmail && leadEmail && leadEmail === cleanEmail) {
+        matchedBy.push('email');
+      }
+      if (checkCompany && leadCompany && leadCompany === cleanCompany) {
+        matchedBy.push('company');
+      }
+
+      if (matchedBy.length === 0) continue;
+
+      // Return immediately on exact phone/WhatsApp/email matches
+      if (matchedBy.some((f) => f !== 'company')) {
+        return { lead: l, matchedBy };
+      }
+      if (!companyFallback) {
+        companyFallback = { lead: l, matchedBy };
+      }
+    }
+
+    return companyFallback;
   };
+
+  const checkDuplicateLead = (phone: string, email: string, company: string, excludeId?: string): Lead | undefined =>
+    findDuplicateLead({ phone, email, company }, excludeId)?.lead;
 
   // Add Lead
   const addLead = (leadData: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'ownerId' | 'ownerName'>): Lead => {
@@ -1101,6 +1156,7 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         bulkUpdateStage,
         reassignLead,
         bulkReassignLeads,
+        findDuplicateLead,
         checkDuplicateLead,
         pricingHistory,
         addPricingEntry,

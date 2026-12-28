@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Loader2, MapPin, Navigation, UserPlus, X } from 'lucide-react';
+import { Check, CheckCircle2, Loader2, MapPin, Navigation, UserPlus, X } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { LeadPriority, LeadSource, LeadStatus, PipelineStage } from '../../types';
 import { POPULAR_TIMEZONES } from '../../utils/timezone';
@@ -8,6 +8,7 @@ import { localDateStr } from '../../utils/dates';
 import { STAGES } from '../../utils/stages';
 import { citiesOf, hasPlaces, statesOf } from '../../data/places';
 import { LocationPreviewMap } from './LocationPreviewMap';
+import { DuplicateLeadWarning } from './DuplicateLeadWarning';
 
 interface AddLeadModalProps {
   isOpen: boolean;
@@ -47,7 +48,7 @@ const num = (s: string) => (s.trim() === '' ? 0 : Math.max(0, Number(s) || 0));
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onLeadCreated }) => {
-  const { addLead, checkDuplicateLead } = useCRMData();
+  const { addLead, findDuplicateLead } = useCRMData();
   const [step, setStep] = useState<Step>('contact');
   const [submitted, setSubmitted] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
@@ -111,7 +112,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
   const contactOk = !errors.company && !errors.name && !errors.phone && !errors.email;
   const show = (k: keyof typeof errors) => (submitted ? errors[k] : '');
 
-  const dup = company.trim().length > 2 || phoneDigits.length > 5 || email.trim().length > 5 ? checkDuplicateLead(phone, email, company) : undefined;
+  const dup = findDuplicateLead({ phone, whatsapp, email, company });
 
   const net = Math.max(0, num(price) - num(discount));
   const weighted = net * (probability / 100);
@@ -258,12 +259,7 @@ export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onL
           ))}
         </div>
 
-        {dup && (
-          <div role="status" className="px-6 py-3 bg-amber-50 border-b border-amber-200 flex items-start gap-3 text-sm text-amber-900 shrink-0">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-            <div><span className="font-semibold">This may already be in your CRM:</span> {dup.company} ({dup.name}), owned by {dup.ownerName}. You can still save it.</div>
-          </div>
-        )}
+        {dup && <DuplicateLeadWarning match={dup} onOpenExisting={onClose} />}
 
         <form id="al-form" onSubmit={save} noValidate className="modal-body" aria-labelledby={`al-tab-${step}`}>
           <div id="al-panel" role="tabpanel" aria-labelledby={`al-tab-${step}`} className="space-y-4">

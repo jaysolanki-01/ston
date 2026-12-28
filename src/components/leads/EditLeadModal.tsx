@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Pencil, X } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { Lead, LeadPriority, LeadSource, LeadStatus } from '../../types';
 import { formatCurrency, POPULAR_TIMEZONES } from '../../utils/timezone';
+import { DuplicateLeadWarning } from './DuplicateLeadWarning';
 
 interface EditLeadModalProps {
   lead: Lead;
@@ -61,7 +62,7 @@ const PRIORITIES: { id: LeadPriority; label: string; on: string }[] = [
 const num = (s: string) => (s.trim() === '' ? 0 : Math.max(0, Number(s) || 0));
 
 export const EditLeadModal: React.FC<EditLeadModalProps> = ({ lead, isOpen, onClose }) => {
-  const { updateLead, checkDuplicateLead } = useCRMData();
+  const { updateLead, findDuplicateLead } = useCRMData();
   const [tab, setTab] = useState<Tab>('contact');
   const [submitted, setSubmitted] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
@@ -145,10 +146,7 @@ export const EditLeadModal: React.FC<EditLeadModalProps> = ({ lead, isOpen, onCl
   const contactOk = !errors.company && !errors.name && !errors.phone && !errors.email;
   const show = (k: keyof typeof errors) => (submitted ? errors[k] : '');
 
-  const dup =
-    company.trim().length > 2 || phoneDigits.length > 5 || email.trim().length > 5
-      ? checkDuplicateLead(phone, email, company, lead.id)
-      : undefined;
+  const dup = findDuplicateLead({ phone, whatsapp, email, company }, lead.id);
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
@@ -251,16 +249,11 @@ export const EditLeadModal: React.FC<EditLeadModalProps> = ({ lead, isOpen, onCl
         </div>
 
         {dup && (
-          <div
-            role="status"
-            className="px-6 py-3 bg-amber-50 border-b border-amber-200 flex items-start gap-3 text-sm text-amber-900 shrink-0"
-          >
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <span className="font-semibold">Possible duplicate:</span> {dup.company} ({dup.name}), owned by{' '}
-              {dup.ownerName}. You can still save changes.
-            </div>
-          </div>
+          <DuplicateLeadWarning
+            match={dup}
+            onOpenExisting={onClose}
+            note="You can still save changes if this is a separate deal."
+          />
         )}
 
         <form id="el-form" onSubmit={save} noValidate className="modal-body" aria-labelledby={`el-tab-${tab}`}>

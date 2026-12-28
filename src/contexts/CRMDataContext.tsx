@@ -30,10 +30,16 @@ interface CRMDataContextType {
   leads: Lead[];
   accessibleLeads: Lead[];
   addLead: (lead: Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'ownerId' | 'ownerName'>) => Lead;
+  importLeads: (
+    items: Array<Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'ownerId' | 'ownerName'> & { ownerId?: string }>
+  ) => number;
   updateLead: (id: string, updates: Partial<Lead>) => void;
   deleteLead: (id: string) => void;
+  bulkDeleteLeads: (ids: string[]) => number;
   updateLeadStage: (id: string, newStage: PipelineStage) => void;
+  bulkUpdateStage: (ids: string[], newStage: PipelineStage) => number;
   reassignLead: (leadId: string, newOwnerId: string) => void;
+  bulkReassignLeads: (ids: string[], newOwnerId: string) => number;
   checkDuplicateLead: (phone: string, email: string, company: string, excludeId?: string) => Lead | undefined;
 
   // Pricing
@@ -473,6 +479,245 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     ]);
   };
 
+  // Batch Import Leads (single state update per table, unique IDs, no webhook spam)
+  const importLeads = (
+    items: Array<Omit<Lead, 'id' | 'createdAt' | 'updatedAt' | 'ownerId' | 'ownerName'> & { ownerId?: string }>
+  ): number => {
+    if (!items.length) return 0;
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const salt = Math.random().toString(36).slice(2, 6);
+
+    const newLeads: Lead[] = [];
+    const newPricing: PricingEntry[] = [];
+    const newActivities: Activity[] = [];
+
+    items.forEach((raw, idx) => {
+      const { ownerId: requestedOwnerId, ...leadData } = raw;
+      const targetOwner = requestedOwnerId ? users.find((u) => u.id === requestedOwnerId) : undefined;
+      const ownerId = targetOwner?.id || currentUser?.id || 'user-admin';
+      const ownerName = targetOwner?.name || currentUser?.name || 'Administrator';
+      const id = `lead-${now}-${idx}-${salt}`;
+
+      const lead: Lead = {
+        ...leadData,
+        id,
+        ownerId,
+        ownerName,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      newLeads.push(lead);
+
+      if (lead.initialPricePitched > 0) {
+        newPricing.push({
+          id: `pr-${now}-${idx}-${salt}`,
+          leadId: id,
+          amount: lead.initialPricePitched,
+          currency: lead.currency || 'INR',
+          discountAmount: lead.discountOffered || 0,
+          discountPercentage: lead.discountPercentage || 0,
+          notes: 'Imported deal pricing',
+          createdBy: ownerId,
+          createdByName: ownerName,
+          createdAt: nowIso,
+        });
+      }
+
+      newActivities.push({
+        id: `act-${now}-${idx}-${salt}`,
+        leadId: id,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        type: 'NOTE',
+        title: 'Lead Imported',
+        description: `Imported by ${currentUser.name} (source: ${lead.source}, stage: ${lead.stage.replace(/_/g, ' ')}).`,
+        createdAt: nowIso,
+      });
+    });
+
+    setLeads((prev) => [...newLeads, ...prev]);
+    if (newPricing.length > 0) setPricingHistory((prev) => [...newPricing, ...prev]);
+    setActivities((prev) => [...newActivities, ...prev]);
+    setAuditLogs((prev) => [
+      {
+        id: `log-${now}-${salt}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        entityType: 'LEAD',
+        entityId: 'bulk-import',
+        entityName: `${newLeads.length} lead${newLeads.length === 1 ? '' : 's'}`,
+        action: 'Leads Imported',
+        newValue: String(newLeads.length),
+        details: `Imported ${newLeads.length} lead(s) from spreadsheet by ${currentUser.name}.`,
+        createdAt: nowIso,
+      },
+      ...prev,
+    ]);
+
+    return newLeads.length;
+  };
+
+  // Bulk Delete Leads (cascade delete related rows + single summary audit log)
+  const bulkDeleteLeads = (ids: string[]): number => {
+    const idSet = new Set(ids);
+    const targets = leads.filter((l) => idSet.has(l.id));
+    if (!targets.length) return 0;
+
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const targetIds = new Set(targets.map((l) => l.id));
+
+    const removedFollowUps = followUps.filter((f) => targetIds.has(f.leadId)).length;
+    const removedMeetings = meetings.filter((m) => targetIds.has(m.leadId)).length;
+    const removedActivities = activities.filter((a) => targetIds.has(a.leadId)).length;
+    const removedPricing = pricingHistory.filter((p) => targetIds.has(p.leadId)).length;
+
+    setLeads((prev) => prev.filter((l) => !targetIds.has(l.id)));
+    setFollowUps((prev) => prev.filter((f) => !targetIds.has(f.leadId)));
+    setMeetings((prev) => prev.filter((m) => !targetIds.has(m.leadId)));
+    setActivities((prev) => prev.filter((a) => !targetIds.has(a.leadId)));
+    setPricingHistory((prev) => prev.filter((p) => !targetIds.has(p.leadId)));
+
+    setAuditLogs((prev) => [
+      {
+        id: `log-${now}-bdel`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        entityType: 'LEAD',
+        entityId: 'bulk-delete',
+        entityName: `${targets.length} lead${targets.length === 1 ? '' : 's'}`,
+        action: 'Bulk Leads Deleted',
+        details: `Deleted ${targets.length} lead(s) (${targets.slice(0, 5).map((t) => t.company).join(', ')}${targets.length > 5 ? ', …' : ''}) along with ${removedFollowUps} follow-up(s), ${removedMeetings} meeting(s), ${removedActivities} activit(y/ies), and ${removedPricing} pricing entry/entries.`,
+        createdAt: nowIso,
+      },
+      ...prev,
+    ]);
+
+    return targets.length;
+  };
+
+  // Bulk Stage Change
+  const bulkUpdateStage = (ids: string[], newStage: PipelineStage): number => {
+    const idSet = new Set(ids);
+    const targets = leads.filter((l) => idSet.has(l.id) && l.stage !== newStage);
+    if (!targets.length) return 0;
+
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const salt = Math.random().toString(36).slice(2, 6);
+    const targetIds = new Set(targets.map((l) => l.id));
+
+    const stageExtras: Partial<Lead> =
+      newStage === 'WON'
+        ? { status: 'Won', probability: 100 }
+        : newStage === 'LOST'
+          ? { status: 'Lost', probability: 0 }
+          : {};
+
+    setLeads((prev) =>
+      prev.map((l) =>
+        targetIds.has(l.id) ? { ...l, stage: newStage, ...stageExtras, updatedAt: nowIso } : l
+      )
+    );
+
+    const newActivities: Activity[] = targets.map((t, idx) => ({
+      id: `act-${now}-${idx}-${salt}`,
+      leadId: t.id,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      type: 'STAGE_CHANGE',
+      title: 'Stage Moved',
+      description: `Moved stage from ${t.stage.replace(/_/g, ' ')} to ${newStage.replace(/_/g, ' ')} (bulk update).`,
+      createdAt: nowIso,
+    }));
+    setActivities((prev) => [...newActivities, ...prev]);
+
+    setAuditLogs((prev) => [
+      {
+        id: `log-${now}-${salt}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        entityType: 'STATUS',
+        entityId: 'bulk-stage',
+        entityName: `${targets.length} lead${targets.length === 1 ? '' : 's'}`,
+        action: 'Bulk Stage Updated',
+        newValue: newStage,
+        details: `Moved ${targets.length} lead(s) to ${newStage.replace(/_/g, ' ')}.`,
+        createdAt: nowIso,
+      },
+      ...prev,
+    ]);
+
+    return targets.length;
+  };
+
+  // Bulk Reassign Leads
+  const bulkReassignLeads = (ids: string[], newOwnerId: string): number => {
+    const targetUser = users.find((u) => u.id === newOwnerId);
+    if (!targetUser) return 0;
+
+    const idSet = new Set(ids);
+    const targets = leads.filter((l) => idSet.has(l.id) && l.ownerId !== targetUser.id);
+    if (!targets.length) return 0;
+
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const salt = Math.random().toString(36).slice(2, 6);
+    const targetIds = new Set(targets.map((l) => l.id));
+
+    setLeads((prev) =>
+      prev.map((l) =>
+        targetIds.has(l.id)
+          ? { ...l, ownerId: targetUser.id, ownerName: targetUser.name, updatedAt: nowIso }
+          : l
+      )
+    );
+
+    const newActivities: Activity[] = targets.map((t, idx) => ({
+      id: `act-${now}-${idx}-${salt}`,
+      leadId: t.id,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      type: 'ASSIGNMENT',
+      title: 'Lead Reassigned',
+      description: `Reassigned from ${t.ownerName} to ${targetUser.name} (bulk update).`,
+      createdAt: nowIso,
+    }));
+    setActivities((prev) => [...newActivities, ...prev]);
+
+    setNotifications((prev) => [
+      {
+        id: `notif-${now}-${salt}`,
+        userId: targetUser.id,
+        title: `${targets.length} Lead${targets.length === 1 ? '' : 's'} Assigned to You`,
+        message: `${targets.length} lead${targets.length === 1 ? '' : 's'} (${targets.slice(0, 3).map((t) => t.company).join(', ')}${targets.length > 3 ? ', …' : ''}) assigned by ${currentUser.name}.`,
+        type: 'ASSIGNMENT',
+        read: false,
+        createdAt: nowIso,
+      },
+      ...prev,
+    ]);
+
+    setAuditLogs((prev) => [
+      {
+        id: `log-${now}-${salt}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        entityType: 'ASSIGNMENT',
+        entityId: 'bulk-reassign',
+        entityName: `${targets.length} lead${targets.length === 1 ? '' : 's'}`,
+        action: 'Bulk Ownership Reassigned',
+        newValue: targetUser.name,
+        details: `Reassigned ${targets.length} lead(s) to ${targetUser.name}.`,
+        createdAt: nowIso,
+      },
+      ...prev,
+    ]);
+
+    return targets.length;
+  };
+
   // Drag and drop stage change with activity recording
   const updateLeadStage = (id: string, newStage: PipelineStage) => {
     const targetLead = leads.find((l) => l.id === id);
@@ -848,10 +1093,14 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         leads,
         accessibleLeads,
         addLead,
+        importLeads,
         updateLead,
         deleteLead,
+        bulkDeleteLeads,
         updateLeadStage,
+        bulkUpdateStage,
         reassignLead,
+        bulkReassignLeads,
         checkDuplicateLead,
         pricingHistory,
         addPricingEntry,

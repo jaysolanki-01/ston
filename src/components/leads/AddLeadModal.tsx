@@ -1,23 +1,11 @@
-import { localDateStr } from '../../utils/dates';
-import React, { useState } from 'react';
-import {
-  X,
-  Building,
-  User as UserIcon,
-  Phone,
-  Mail,
-  Globe,
-  MapPin,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle2,
-  Navigation,
-  Loader2,
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Check, CheckCircle2, Loader2, MapPin, Navigation, UserPlus, X } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
-import { LeadPriority, LeadSource, PipelineStage, LeadStatus } from '../../types';
+import { LeadPriority, LeadSource, LeadStatus, PipelineStage } from '../../types';
 import { POPULAR_TIMEZONES } from '../../utils/timezone';
 import { geocodeAddress } from '../../utils/geocode';
+import { localDateStr } from '../../utils/dates';
+import { STAGES } from '../../utils/stages';
 
 interface AddLeadModalProps {
   isOpen: boolean;
@@ -25,784 +13,426 @@ interface AddLeadModalProps {
   onLeadCreated?: (leadId: string) => void;
 }
 
-export const AddLeadModal: React.FC<AddLeadModalProps> = ({
-  isOpen,
-  onClose,
-  onLeadCreated,
-}) => {
+type Step = 'contact' | 'needs' | 'deal';
+const STEPS: { id: Step; label: string }[] = [
+  { id: 'contact', label: 'Contact' },
+  { id: 'needs', label: 'Needs' },
+  { id: 'deal', label: 'Deal' },
+];
+
+const SOURCES: LeadSource[] = ['Website', 'Google', 'Instagram', 'Facebook', 'LinkedIn', 'WhatsApp', 'Referral', 'Cold Call', 'Email', 'Advertisement', 'Exhibition/Event', 'Existing Client', 'Other'];
+const COUNTRIES = ['India', 'United States', 'United Kingdom', 'UAE', 'Singapore', 'Australia', 'Canada', 'Other'];
+const TIMELINES = ['Immediate (This week)', 'Within 30 Days', 'Within 60 Days', 'Next Quarter'];
+const PRIORITIES: { id: LeadPriority; label: string; on: string }[] = [
+  { id: 'LOW', label: 'Low', on: 'bg-slate-700 border-slate-700' },
+  { id: 'MEDIUM', label: 'Medium', on: 'bg-brand border-brand' },
+  { id: 'HIGH', label: 'High', on: 'bg-amber-600 border-amber-600' },
+  { id: 'URGENT', label: 'Hot', on: 'bg-red-600 border-red-600' },
+];
+
+const STATUS_FOR_STAGE: Record<PipelineStage, LeadStatus> = {
+  NEW: 'New Lead',
+  CONTACTED: 'Contacted',
+  QUALIFIED: 'Interested',
+  MEETING_SCHEDULED: 'Meeting Pending',
+  PROPOSAL_SENT: 'Proposal Sent',
+  NEGOTIATION: 'Negotiation',
+  WON: 'Won',
+  LOST: 'Lost',
+};
+
+const num = (s: string) => (s.trim() === '' ? 0 : Math.max(0, Number(s) || 0));
+const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+export const AddLeadModal: React.FC<AddLeadModalProps> = ({ isOpen, onClose, onLeadCreated }) => {
   const { addLead, checkDuplicateLead } = useCRMData();
+  const [step, setStep] = useState<Step>('contact');
+  const [submitted, setSubmitted] = useState(false);
+  const firstField = useRef<HTMLInputElement>(null);
 
-  // Form State
-  const [activeTab, setActiveTab] = useState<'basic' | 'qualification' | 'sales'>('basic');
-
-  // Basic info
-  const [name, setName] = useState('');
+  // Contact
   const [company, setCompany] = useState('');
-  const [contactPerson, setContactPerson] = useState('');
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
+  const [source, setSource] = useState<LeadSource>('Website');
   const [country, setCountry] = useState('India');
-  const [state, setState] = useState('Maharashtra');
-  const [city, setCity] = useState('Mumbai');
+  const [state, setState] = useState('');
+  const [city, setCity] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [fullAddress, setFullAddress] = useState('');
-  const [latitude, setLatitude] = useState<number | undefined>(undefined);
-  const [longitude, setLongitude] = useState<number | undefined>(undefined);
-  const [mapsLocationUrl, setMapsLocationUrl] = useState('');
-  const [isGeocoding, setIsGeocoding] = useState(false);
   const [timezone, setTimezone] = useState('Asia/Kolkata');
-  const [source, setSource] = useState<LeadSource>('Website');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateMsg, setLocateMsg] = useState('');
 
-  // Qualification
-  const [industry, setIndustry] = useState('B2B Technology / SaaS');
-  const [businessType, setBusinessType] = useState('B2B Enterprise');
-  const [clientType, setClientType] = useState('Corporate');
+  // Needs
+  const [priority, setPriority] = useState<LeadPriority>('MEDIUM');
+  const [industry, setIndustry] = useState('');
+  const [productService, setProductService] = useState('');
   const [requirement, setRequirement] = useState('');
-  const [productServiceRequired, setProductServiceRequired] = useState('Custom Sales CRM Suite');
-  const [estimatedBudget, setEstimatedBudget] = useState<number>(500000);
+  const [budget, setBudget] = useState('');
+  const [timeline, setTimeline] = useState('');
   const [decisionMaker, setDecisionMaker] = useState('');
-  const [numberOfDecisionMakers, setNumberOfDecisionMakers] = useState<number>(1);
-  const [expectedPurchaseTimeline, setExpectedPurchaseTimeline] = useState('Within 30 Days');
-  const [priority, setPriority] = useState<LeadPriority>('HIGH');
 
-  // Sales Info
-  const [initialPricePitched, setInitialPricePitched] = useState<number>(500000);
-  const [currency, setCurrency] = useState('INR');
-  const [discountOffered, setDiscountOffered] = useState<number>(0);
-  const [competitorInvolved, setCompetitorInvolved] = useState(false);
-  const [competitorName, setCompetitorName] = useState('');
+  // Deal
   const [stage, setStage] = useState<PipelineStage>('NEW');
-  const [status, setStatus] = useState<LeadStatus>('New Lead');
-  const [probability, setProbability] = useState<number>(40);
-  const [expectedClosingDate, setExpectedClosingDate] = useState(
-    new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  );
-  const [paymentTerms, setPaymentTerms] = useState('50% advance, 50% delivery');
+  const [price, setPrice] = useState('');
+  const [discount, setDiscount] = useState('');
+  const [probability, setProbability] = useState(20);
+  const [closing, setClosing] = useState(localDateStr(new Date(Date.now() + 30 * 864e5)));
+  const [competitor, setCompetitor] = useState(false);
+  const [competitorName, setCompetitorName] = useState('');
 
-  // Duplicate state
-  const [duplicateWarning, setDuplicateWarning] = useState<{
-    exists: boolean;
-    leadName?: string;
-    leadCompany?: string;
-    ownerName?: string;
-  } | null>(null);
+  useEffect(() => { if (isOpen) firstField.current?.focus(); }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  // Real-time duplicate check
-  const handleContactBlur = () => {
-    if (phone.length > 5 || email.length > 5 || company.length > 2) {
-      const match = checkDuplicateLead(phone, email, company);
-      if (match) {
-        setDuplicateWarning({
-          exists: true,
-          leadName: match.name,
-          leadCompany: match.company,
-          ownerName: match.ownerName,
-        });
-        return;
-      }
-    }
-    setDuplicateWarning(null);
+  const phoneDigits = phone.replace(/\D/g, '');
+  const errors = {
+    company: company.trim() ? '' : 'Enter the company name.',
+    name: name.trim() ? '' : 'Enter a contact name.',
+    phone: phoneDigits.length >= 7 ? '' : 'Enter a phone number with at least 7 digits.',
+    email: !email.trim() || /^\S+@\S+\.\S+$/.test(email.trim()) ? '' : 'That email address looks incomplete.',
+  };
+  const contactOk = !errors.company && !errors.name && !errors.phone && !errors.email;
+  const show = (k: keyof typeof errors) => (submitted ? errors[k] : '');
+
+  const dup = company.trim().length > 2 || phoneDigits.length > 5 || email.trim().length > 5 ? checkDuplicateLead(phone, email, company) : undefined;
+
+  const net = Math.max(0, num(price) - num(discount));
+  const weighted = net * (probability / 100);
+
+  const changeCountry = (c: string) => {
+    setCountry(c);
+    const tz = POPULAR_TIMEZONES.find((t) => t.country === c);
+    if (tz) setTimezone(tz.value);
   };
 
-  const handleCountryChange = (selectedCountry: string) => {
-    setCountry(selectedCountry);
-    const tzMatch = POPULAR_TIMEZONES.find((t) => t.country === selectedCountry);
-    if (tzMatch) {
-      setTimezone(tzMatch.value);
-    }
-  };
-
-  const handleAutoGeocode = async () => {
-    const query = fullAddress || `${city}, ${state} ${postalCode}, ${country}`;
-    if (!query.trim()) return;
-
-    setIsGeocoding(true);
+  const locate = async () => {
+    const q = fullAddress.trim() || [city, state, postalCode, country].filter(Boolean).join(', ');
+    if (!q.trim()) return;
+    setLocating(true);
+    setLocateMsg('');
     try {
-      const geo = await geocodeAddress(query);
+      const geo = await geocodeAddress(q);
       if (geo) {
-        setLatitude(geo.lat);
-        setLongitude(geo.lng);
+        setCoords({ lat: geo.lat, lng: geo.lng });
         if (geo.pincode && !postalCode) setPostalCode(geo.pincode);
         if (geo.city && !city) setCity(geo.city);
         if (geo.state && !state) setState(geo.state);
-        if (geo.country && !country) setCountry(geo.country);
-        if (!mapsLocationUrl) {
-          setMapsLocationUrl(`https://maps.google.com/?q=${geo.lat},${geo.lng}`);
-        }
+      } else {
+        setLocateMsg('Could not find that place. Check the spelling or add more of the address.');
       }
+    } catch {
+      setLocateMsg('Could not look that up right now. You can save the lead and add the location later.');
     } finally {
-      setIsGeocoding(false);
+      setLocating(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!company.trim() || !name.trim() || !phone.trim()) {
-      alert('Please fill in required fields: Company Name, Contact Name, and Phone Number.');
-      return;
-    }
-
-    const discountPercentage = initialPricePitched > 0 ? (discountOffered / initialPricePitched) * 100 : 0;
-    const finalDealValue = Math.max(0, initialPricePitched - discountOffered);
-    const expectedRevenue = Math.round(finalDealValue * (probability / 100));
-
-    const newLead = addLead({
-      name,
-      company,
-      contactPerson: contactPerson || name,
-      phone,
-      whatsapp: whatsapp || phone,
-      email,
-      website,
+  const save = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setSubmitted(true);
+    if (!contactOk) { setStep('contact'); return; }
+    const price0 = num(price);
+    const disc = Math.min(num(discount), price0);
+    const dealValue = Math.max(0, price0 - disc);
+    const place = [city, state, postalCode, country].filter(Boolean).join(', ');
+    const lead = addLead({
+      name: name.trim(),
+      company: company.trim(),
+      contactPerson: name.trim(),
+      phone: phone.trim(),
+      whatsapp: whatsapp.trim() || phone.trim(),
+      email: email.trim(),
+      website: website.trim() || undefined,
       country,
-      state,
-      city,
-      postalCode: postalCode || undefined,
-      fullAddress: fullAddress || `${city}, ${state} ${postalCode}, ${country}`,
-      latitude,
-      longitude,
-      mapsLocationUrl: mapsLocationUrl || (latitude && longitude ? `https://maps.google.com/?q=${latitude},${longitude}` : undefined),
+      state: state.trim() || undefined,
+      city: city.trim(),
+      postalCode: postalCode.trim() || undefined,
+      fullAddress: fullAddress.trim() || place,
+      latitude: coords?.lat,
+      longitude: coords?.lng,
+      mapsLocationUrl: coords ? `https://www.openstreetmap.org/?mlat=${coords.lat}&mlon=${coords.lng}#map=16/${coords.lat}/${coords.lng}` : undefined,
       timezone,
       source,
-      industry,
-      businessType,
-      clientType,
-      requirement: requirement || 'Custom Solution Required',
-      productServiceRequired,
-      estimatedBudget,
-      decisionMaker: decisionMaker || name,
-      numberOfDecisionMakers,
-      expectedPurchaseTimeline,
+      industry: industry.trim() || undefined,
+      requirement: requirement.trim() || 'To be discussed',
+      productServiceRequired: productService.trim() || 'To be discussed',
+      estimatedBudget: num(budget),
+      decisionMaker: decisionMaker.trim() || name.trim(),
+      expectedPurchaseTimeline: timeline || undefined,
       priority,
-      initialPricePitched,
-      latestPricePitched: initialPricePitched,
-      currency,
-      dealValue: finalDealValue,
-      expectedRevenue,
-      discountOffered,
-      discountPercentage: Math.round(discountPercentage * 10) / 10,
-      competitorInvolved,
-      competitorName: competitorInvolved ? competitorName : undefined,
+      initialPricePitched: price0,
+      latestPricePitched: price0,
+      currency: 'INR',
+      dealValue,
+      expectedRevenue: Math.round(dealValue * (probability / 100)),
+      discountOffered: disc,
+      discountPercentage: price0 > 0 ? Math.round((disc / price0) * 1000) / 10 : 0,
+      competitorInvolved: competitor,
+      competitorName: competitor ? competitorName.trim() || undefined : undefined,
       stage,
-      status,
+      status: STATUS_FOR_STAGE[stage],
       probability,
-      expectedClosingDate,
-      paymentTerms,
+      expectedClosingDate: closing,
       nextAction: 'Call',
       nextFollowUpDate: localDateStr(),
       nextFollowUpTime: '11:00',
     });
-
     onClose();
-    if (onLeadCreated) {
-      onLeadCreated(newLead.id);
-    }
+    onLeadCreated?.(lead.id);
   };
 
+  const err = (id: string, msg: string) => msg ? <p id={id} className="text-sm text-red-600 mt-1">{msg}</p> : null;
+  const stepDone = (s: Step) => (s === 'contact' ? contactOk : s === 'needs' ? !!(requirement || productService || budget) : !!price);
+  const idx = STEPS.findIndex((s) => s.id === step);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-slate-50/50 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-bold">
-              <Building className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 tracking-tight">Create New Sales Lead</h2>
-              <p className="text-xs text-slate-500">Record inbound prospect, qualification & initial pricing</p>
+    <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal max-w-2xl" role="dialog" aria-modal="true" aria-labelledby="al-title">
+        <div className="modal-header">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true"><UserPlus className="w-5 h-5" /></span>
+            <div className="min-w-0">
+              <h2 id="al-title" className="text-base font-semibold text-ink">Add a lead</h2>
+              <p className="text-sm text-slate-600">Only name, company and phone are needed. The rest can wait.</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"><X className="w-4 h-4" aria-hidden="true" /></button>
         </div>
 
-        {/* Duplicate Warning Banner */}
-        {duplicateWarning && (
-          <div className="px-6 py-3 bg-amber-50 border-b border-amber-200 flex items-center gap-3 text-amber-900 text-xs">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-            <div>
-              <span className="font-semibold">Possible Duplicate Lead Detected:</span> Record matching &quot;{duplicateWarning.leadCompany}&quot; ({duplicateWarning.leadName}) already exists under {duplicateWarning.ownerName}.
-            </div>
+        <div role="tablist" aria-label="Lead details" className="flex border-b border-line px-3 shrink-0">
+          {STEPS.map((s, i) => (
+            <button key={s.id} type="button" role="tab" id={`al-tab-${s.id}`} aria-selected={step === s.id} aria-controls="al-panel" onClick={() => setStep(s.id)}
+              className={`flex items-center gap-2 px-3.5 py-3 text-sm font-medium border-b-2 -mb-px cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:bg-slate-50 ${step === s.id ? 'border-brand text-brand font-semibold' : 'border-transparent text-slate-600 hover:text-ink'}`}>
+              <span className={`w-5 h-5 rounded-full text-xs font-semibold flex items-center justify-center ${stepDone(s.id) && step !== s.id ? 'bg-emerald-100 text-emerald-700' : step === s.id ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700'}`}>
+                {stepDone(s.id) && step !== s.id ? <Check className="w-3 h-3" aria-hidden="true" /> : i + 1}
+              </span>
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        {dup && (
+          <div role="status" className="px-6 py-3 bg-amber-50 border-b border-amber-200 flex items-start gap-3 text-sm text-amber-900 shrink-0">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div><span className="font-semibold">This may already be in your CRM:</span> {dup.company} ({dup.name}), owned by {dup.ownerName}. You can still save it.</div>
           </div>
         )}
 
-        {/* Section Tabs */}
-        <div className="flex border-b border-slate-200 px-6 bg-white shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('basic')}
-            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-              activeTab === 'basic'
-                ? 'border-brand text-brand'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            1. Basic & Contact Info
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('qualification')}
-            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-              activeTab === 'qualification'
-                ? 'border-brand text-brand'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            2. Qualification & Needs
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('sales')}
-            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-              activeTab === 'sales'
-                ? 'border-brand text-brand'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            3. Pricing & Sales Stage
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-          {activeTab === 'basic' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Company Name <span className="text-brand">*</span>
-                  </label>
-                  <div className="relative">
-                    <Building className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                    <input
-                      type="text"
-                      required
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      onBlur={handleContactBlur}
-                      placeholder="e.g. Reliance Retail / BlueWave Inc."
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Primary Contact Person <span className="text-brand">*</span>
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (!contactPerson) setContactPerson(e.target.value);
-                      }}
-                      onBlur={handleContactBlur}
-                      placeholder="e.g. Vikram Singhania"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Phone Number <span className="text-brand">*</span>
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                    <input
-                      type="text"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      onBlur={handleContactBlur}
-                      placeholder="+91 98200 00000"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    WhatsApp Number
-                  </label>
-                  <input
-                    type="text"
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder="Defaults to Phone"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onBlur={handleContactBlur}
-                      placeholder="contact@company.com"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Company Website
-                  </label>
-                  <div className="relative">
-                    <Globe className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                    <input
-                      type="text"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      placeholder="https://company.com"
-                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Lead Source <span className="text-brand">*</span>
-                  </label>
-                  <select
-                    value={source}
-                    onChange={(e) => setSource(e.target.value as LeadSource)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand bg-white"
-                  >
-                    {[
-                      'Website',
-                      'Google',
-                      'Instagram',
-                      'Facebook',
-                      'LinkedIn',
-                      'WhatsApp',
-                      'Referral',
-                      'Cold Call',
-                      'Email',
-                      'Advertisement',
-                      'Exhibition/Event',
-                      'Existing Client',
-                      'Other',
-                    ].map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Geographic & International Timezone Section */}
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                <div className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-brand" />
-                  <span>Location & Client Timezone</span>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <form id="al-form" onSubmit={save} noValidate className="modal-body" aria-labelledby={`al-tab-${step}`}>
+          <div id="al-panel" role="tabpanel" aria-labelledby={`al-tab-${step}`} className="space-y-4">
+            {step === 'contact' && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Country</label>
-                    <select
-                      value={country}
-                      onChange={(e) => handleCountryChange(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-                    >
-                      <option value="India">India</option>
-                      <option value="United States">United States</option>
-                      <option value="United Kingdom">United Kingdom</option>
-                      <option value="UAE">United Arab Emirates</option>
-                      <option value="Singapore">Singapore</option>
-                      <option value="Australia">Australia</option>
-                      <option value="Canada">Canada</option>
-                      <option value="Other">Other</option>
+                    <label htmlFor="al-company" className="label">Company <span className="text-red-600" aria-hidden="true">*</span></label>
+                    <input id="al-company" ref={firstField} type="text" required aria-required="true" aria-invalid={!!show('company')} aria-describedby={show('company') ? 'al-company-e' : undefined} value={company} onChange={(e) => setCompany(e.target.value)} placeholder="e.g. BlueWave Inc." className="input" autoComplete="organization" />
+                    {err('al-company-e', show('company'))}
+                  </div>
+                  <div>
+                    <label htmlFor="al-name" className="label">Contact person <span className="text-red-600" aria-hidden="true">*</span></label>
+                    <input id="al-name" type="text" required aria-required="true" aria-invalid={!!show('name')} aria-describedby={show('name') ? 'al-name-e' : undefined} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Vikram Singhania" className="input" autoComplete="off" />
+                    {err('al-name-e', show('name'))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="al-phone" className="label">Phone <span className="text-red-600" aria-hidden="true">*</span></label>
+                    <input id="al-phone" type="tel" required aria-required="true" aria-invalid={!!show('phone')} aria-describedby={show('phone') ? 'al-phone-e' : undefined} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98200 00000" className="input tabular-nums" autoComplete="off" />
+                    {err('al-phone-e', show('phone'))}
+                  </div>
+                  <div>
+                    <label htmlFor="al-wa" className="label">WhatsApp <span className="text-slate-500 font-normal">(if different)</span></label>
+                    <input id="al-wa" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="input tabular-nums" />
+                  </div>
+                  <div>
+                    <label htmlFor="al-email" className="label">Email</label>
+                    <input id="al-email" type="email" aria-invalid={!!show('email')} aria-describedby={show('email') ? 'al-email-e' : undefined} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" className="input" />
+                    {err('al-email-e', show('email'))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="al-web" className="label">Website</label>
+                    <input id="al-web" type="text" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="company.com" className="input" />
+                  </div>
+                  <div>
+                    <label htmlFor="al-source" className="label">Where did the lead come from?</label>
+                    <select id="al-source" value={source} onChange={(e) => setSource(e.target.value as LeadSource)} className="select">
+                      {SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
-                    <input
-                      type="text"
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                      placeholder="e.g. Maharashtra, California"
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">City</label>
-                    <input
-                      type="text"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="e.g. Mumbai, New York"
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Pincode / Postal <span className="text-brand">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                      placeholder="e.g. 400021, 94111"
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white tabular-nums"
-                    />
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Full Office Address</label>
-                    <input
-                      type="text"
-                      value={fullAddress}
-                      onChange={(e) => setFullAddress(e.target.value)}
-                      placeholder="Floor, Building, Road, Landmark"
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-                    />
+                <fieldset className="rounded-xl border border-line bg-slate-50 p-4 space-y-3">
+                  <legend className="px-1 text-sm font-semibold text-ink flex items-center gap-1.5"><MapPin className="w-4 h-4 text-brand" aria-hidden="true" /> Location</legend>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label htmlFor="al-country" className="label">Country</label>
+                      <select id="al-country" value={country} onChange={(e) => changeCountry(e.target.value)} className="select">
+                        {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="al-state" className="label">State</label>
+                      <input id="al-state" type="text" value={state} onChange={(e) => setState(e.target.value)} className="input" />
+                    </div>
+                    <div>
+                      <label htmlFor="al-city" className="label">City</label>
+                      <input id="al-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className="input" />
+                    </div>
+                    <div>
+                      <label htmlFor="al-zip" className="label">Pincode</label>
+                      <input id="al-zip" type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="input tabular-nums" />
+                    </div>
                   </div>
-
-                  <div>
-                    <button
-                      type="button"
-                      onClick={handleAutoGeocode}
-                      disabled={isGeocoding}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                    >
-                      {isGeocoding ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Locating...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Navigation className="w-3.5 h-3.5 text-white" />
-                          <span>Locate on Map</span>
-                        </>
-                      )}
+                  <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
+                    <div className="flex-1">
+                      <label htmlFor="al-addr" className="label">Address</label>
+                      <input id="al-addr" type="text" value={fullAddress} onChange={(e) => setFullAddress(e.target.value)} placeholder="Floor, building, road, landmark" className="input" />
+                    </div>
+                    <button type="button" onClick={locate} disabled={locating || !(fullAddress.trim() || city.trim() || postalCode.trim())} className="btn btn-secondary btn-md disabled:opacity-50 disabled:cursor-not-allowed">
+                      {locating ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Navigation className="w-4 h-4" aria-hidden="true" />}
+                      {locating ? 'Locating…' : 'Find on map'}
                     </button>
                   </div>
-                </div>
+                  <div aria-live="polite">
+                    {coords && <p className="text-sm text-emerald-800 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" /> Pinned at <span className="tabular-nums font-medium">{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span></p>}
+                    {locateMsg && <p className="text-sm text-amber-700">{locateMsg}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="al-tz" className="label">Client&rsquo;s timezone</label>
+                    <select id="al-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} className="select">
+                      {!POPULAR_TIMEZONES.some((t) => t.value === timezone) && <option value={timezone}>{timezone}</option>}
+                      {POPULAR_TIMEZONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                    </select>
+                  </div>
+                </fieldset>
+              </>
+            )}
 
-                {latitude && longitude && (
-                  <div className="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>GPS Coordinates Pinpointed:</span>
-                      <strong className="tabular-nums">{latitude.toFixed(4)}, {longitude.toFixed(4)}</strong>
+            {step === 'needs' && (
+              <>
+                <fieldset>
+                  <legend className="label">How hot is this lead?</legend>
+                  <div className="grid grid-cols-4 gap-2" role="radiogroup">
+                    {PRIORITIES.map((p) => (
+                      <button key={p.id} type="button" role="radio" aria-checked={priority === p.id} onClick={() => setPriority(p.id)}
+                        className={`py-2 text-sm font-medium rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${priority === p.id ? `${p.on} text-white` : 'bg-white text-slate-700 border-line hover:border-slate-400'}`}>
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="al-ind" className="label">Industry</label>
+                    <input id="al-ind" type="text" value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g. Logistics, Retail" className="input" />
+                  </div>
+                  <div>
+                    <label htmlFor="al-prod" className="label">What do they want to buy?</label>
+                    <input id="al-prod" type="text" value={productService} onChange={(e) => setProductService(e.target.value)} placeholder="e.g. ERP and a mobile sales app" className="input" />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="al-req" className="label">What problem are they solving?</label>
+                  <textarea id="al-req" rows={3} value={requirement} onChange={(e) => setRequirement(e.target.value)} placeholder="Current tools, pain points, what a good outcome looks like…" className="textarea" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="al-budget" className="label">Their budget (₹)</label>
+                    <input id="al-budget" type="number" inputMode="numeric" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Not known" className="input tabular-nums" />
+                  </div>
+                  <div>
+                    <label htmlFor="al-time" className="label">Planning to buy</label>
+                    <select id="al-time" value={timeline} onChange={(e) => setTimeline(e.target.value)} className="select">
+                      <option value="">Not known</option>
+                      {TIMELINES.map((t) => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="al-dm" className="label">Who decides?</label>
+                    <input id="al-dm" type="text" value={decisionMaker} onChange={(e) => setDecisionMaker(e.target.value)} placeholder="Defaults to the contact" className="input" />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {step === 'deal' && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="al-stage" className="label">Pipeline stage</label>
+                    <select id="al-stage" value={stage} onChange={(e) => setStage(e.target.value as PipelineStage)} className="select">
+                      {STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="al-close" className="label">Expected close date</label>
+                    <input id="al-close" type="date" value={closing} onChange={(e) => setClosing(e.target.value)} className="input tabular-nums" />
+                  </div>
+                </div>
+                <div className="rounded-xl border border-line bg-slate-50 p-4 space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label htmlFor="al-price" className="label">Price you pitched (₹)</label>
+                      <input id="al-price" type="number" inputMode="numeric" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Not pitched yet" className="input tabular-nums" />
                     </div>
-                    <span className="text-xs text-emerald-700">Verified via Google Maps API</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'qualification' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Industry</label>
-                  <input
-                    type="text"
-                    value={industry}
-                    onChange={(e) => setIndustry(e.target.value)}
-                    placeholder="e.g. Logistics, Healthcare, Retail"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Lead Priority</label>
-                  <select
-                    value={priority}
-                    onChange={(e) => setPriority(e.target.value as LeadPriority)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-semibold"
-                  >
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                    <option value="URGENT">Urgent (Hot Deal)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Product / Service Scope Required
-                </label>
-                <input
-                  type="text"
-                  value={productServiceRequired}
-                  onChange={(e) => setProductServiceRequired(e.target.value)}
-                  placeholder="e.g. Sarvopaya Custom ERP + Mobile Sales App"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Detailed Client Requirement & Pain Points
-                </label>
-                <textarea
-                  rows={3}
-                  value={requirement}
-                  onChange={(e) => setRequirement(e.target.value)}
-                  placeholder="Summarize what the client is trying to solve, existing tools, expected outcomes..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Estimated Client Budget (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={estimatedBudget}
-                    onChange={(e) => setEstimatedBudget(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg tabular-nums font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Purchase Timeline
-                  </label>
-                  <select
-                    value={expectedPurchaseTimeline}
-                    onChange={(e) => setExpectedPurchaseTimeline(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
-                  >
-                    <option value="Immediate (This week)">Immediate (This week)</option>
-                    <option value="Within 30 Days">Within 30 Days</option>
-                    <option value="Within 60 Days">Within 60 Days</option>
-                    <option value="Next Quarter">Next Quarter</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Key Decision Maker
-                  </label>
-                  <input
-                    type="text"
-                    value={decisionMaker}
-                    onChange={(e) => setDecisionMaker(e.target.value)}
-                    placeholder="e.g. Managing Director & Board"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'sales' && (
-            <div className="space-y-4">
-              <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
-                <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Commercial & Deal Value Setup</span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Initial Price Pitched
-                    </label>
-                    <input
-                      type="number"
-                      value={initialPricePitched}
-                      onChange={(e) => setInitialPricePitched(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm tabular-nums font-bold text-slate-900 bg-white border border-slate-300 rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Discount Concession (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={discountOffered}
-                      onChange={(e) => setDiscountOffered(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm tabular-nums font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Final Net Deal Value
-                    </label>
-                    <div className="w-full px-3 py-2 text-sm tabular-nums font-black text-emerald-700 bg-emerald-100/50 border border-emerald-300 rounded-lg">
-                      ₹{Math.max(0, initialPricePitched - discountOffered).toLocaleString('en-IN')}
+                    <div>
+                      <label htmlFor="al-disc" className="label">Discount (₹)</label>
+                      <input id="al-disc" type="number" inputMode="numeric" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" className="input tabular-nums" />
+                    </div>
+                    <div>
+                      <div className="label">Deal value</div>
+                      <div className="h-10 flex items-center px-3 rounded-lg border border-line bg-white font-semibold tabular-nums text-ink" aria-live="polite">{net > 0 ? inr(net) : '—'}</div>
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Initial Pipeline Stage
-                  </label>
-                  <select
-                    value={stage}
-                    onChange={(e) => setStage(e.target.value as PipelineStage)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-semibold"
-                  >
-                    <option value="NEW">1. New</option>
-                    <option value="CONTACTED">2. Contacted</option>
-                    <option value="QUALIFIED">3. Qualified</option>
-                    <option value="MEETING_SCHEDULED">4. Meeting Scheduled</option>
-                    <option value="PROPOSAL_SENT">5. Proposal Sent</option>
-                    <option value="NEGOTIATION">6. Negotiation</option>
-                    <option value="WON">7. Won</option>
-                    <option value="LOST">8. Lost</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Probability % ({probability}%)
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="5"
-                    value={probability}
-                    onChange={(e) => setProbability(Number(e.target.value))}
-                    className="w-full accent-brand mt-2"
-                  />
-                  <div className="flex justify-between text-xs text-slate-500 tabular-nums mt-1">
-                    <span>0% (Low)</span>
-                    <span>Weighted: ₹{Math.round(Math.max(0, initialPricePitched - discountOffered) * (probability / 100)).toLocaleString('en-IN')}</span>
-                    <span>100% (Certain)</span>
+                  <div>
+                    <label htmlFor="al-prob" className="label">Chance of winning: <span className="tabular-nums">{probability}%</span></label>
+                    <input id="al-prob" type="range" min="0" max="100" step="5" value={probability} onChange={(e) => setProbability(Number(e.target.value))} className="w-full accent-brand" />
+                    <p className="text-sm text-slate-600 mt-1">Expected revenue: <span className="font-semibold text-ink tabular-nums">{net > 0 ? inr(weighted) : '—'}</span></p>
                   </div>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Target Closing Date
-                  </label>
-                  <input
-                    type="date"
-                    value={expectedClosingDate}
-                    onChange={(e) => setExpectedClosingDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg">
-                  <input
-                    type="checkbox"
-                    id="compCheck"
-                    checked={competitorInvolved}
-                    onChange={(e) => setCompetitorInvolved(e.target.checked)}
-                    className="w-4 h-4 text-brand rounded-sm accent-brand"
-                  />
-                  <label htmlFor="compCheck" className="text-xs font-semibold text-slate-800 cursor-pointer">
-                    Competitor Vendor Involved in Evaluation
-                  </label>
-                </div>
-
-                {competitorInvolved && (
+                <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                  <input type="checkbox" checked={competitor} onChange={(e) => setCompetitor(e.target.checked)} className="w-4 h-4 rounded border-slate-300 accent-brand" />
+                  A competitor is also being considered
+                </label>
+                {competitor && (
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Competitor Name
-                    </label>
-                    <input
-                      type="text"
-                      value={competitorName}
-                      onChange={(e) => setCompetitorName(e.target.value)}
-                      placeholder="e.g. SAP / Zoho / Local Vendor"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                    />
+                    <label htmlFor="al-comp" className="label">Competitor</label>
+                    <input id="al-comp" type="text" value={competitorName} onChange={(e) => setCompetitorName(e.target.value)} placeholder="e.g. Zoho, a local vendor" className="input" />
                   </div>
                 )}
-              </div>
-            </div>
-          )}
-
-          {/* Modal Footer */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-between shrink-0">
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Auto-alerts employee email via Firebase Cloud Functions</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-
-              {activeTab !== 'sales' && company.trim().length > 0 && (
-                <button
-                  type="submit"
-                  className="px-3.5 py-2 text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
-                  title="Save lead immediately with standard defaults"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Quick Create Now</span>
-                </button>
-              )}
-
-              {activeTab !== 'sales' ? (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(activeTab === 'basic' ? 'qualification' : 'sales')}
-                  className="px-4 py-2 text-xs font-bold text-white bg-brand hover:bg-brand-dark rounded-lg transition-colors cursor-pointer"
-                >
-                  Continue →
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-brand hover:bg-[#D32F2F] rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  Save & Open Lead
-                </button>
-              )}
-            </div>
+              </>
+            )}
           </div>
+          <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
         </form>
+
+        <div className="modal-footer">
+          {submitted && !contactOk && <span role="alert" className="mr-auto text-sm text-red-600">Fix the highlighted fields on the Contact step.</span>}
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-md">Cancel</button>
+          {idx > 0 && <button type="button" onClick={() => setStep(STEPS[idx - 1].id)} className="btn btn-secondary btn-md">Back</button>}
+          {idx < STEPS.length - 1 ? (
+            <>
+              <button type="button" onClick={() => save()} className="btn btn-secondary btn-md">Save lead</button>
+              <button type="button" onClick={() => setStep(STEPS[idx + 1].id)} className="btn btn-primary btn-md">Next</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => save()} className="btn btn-primary btn-md">Save lead</button>
+          )}
+        </div>
       </div>
     </div>
   );

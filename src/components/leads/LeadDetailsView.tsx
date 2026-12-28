@@ -19,6 +19,8 @@ import {
   Zap,
   AlertTriangle,
   XCircle,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { Lead, LostReason, PipelineStage } from '../../types';
 import { useCRMData } from '../../contexts/CRMDataContext';
@@ -32,6 +34,8 @@ import { UpdatePricingModal } from './UpdatePricingModal';
 import { AddActivityModal } from './AddActivityModal';
 import { CustomerLocationMap } from './CustomerLocationMap';
 import { EditLocationModal } from './EditLocationModal';
+import { EditLeadModal } from './EditLeadModal';
+import { DeleteLeadModal } from './DeleteLeadModal';
 import { createGoogleCalendarUrl, downloadIcsFile } from '../../utils/googleCalendar';
 
 interface LeadDetailsViewProps {
@@ -43,6 +47,7 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
   const {
     leads,
     updateLead,
+    deleteLead,
     updateLeadStage,
     reassignLead,
     getLeadActivities,
@@ -65,6 +70,8 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
   const [showReassignModal, setShowReassignModal] = useState(false);
   const [showLostModal, setShowLostModal] = useState(false);
   const [showEditLocationModal, setShowEditLocationModal] = useState(false);
+  const [showEditLeadModal, setShowEditLeadModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   // Lost form
   const [lostReason, setLostReason] = useState<LostReason>('Price Too High');
@@ -170,13 +177,26 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
           <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-ink truncate" aria-current="page">{lead.company}</span>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowEditLeadModal(true)} className="btn btn-secondary btn-sm">
+            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+            Edit
+          </button>
           {isAdmin && (
             <button type="button" onClick={() => setShowReassignModal(true)} className="btn btn-secondary btn-sm">
               <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
               Reassign owner
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShowDeleteModal(true)}
+            className="btn btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700"
+            aria-label="Delete lead"
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Delete
+          </button>
           <DualTimeDisplay clientTimezone={lead.timezone} clientCity={lead.city} />
         </div>
       </div>
@@ -829,6 +849,30 @@ export const LeadDetailsView: React.FC<LeadDetailsViewProps> = ({ leadId, onBack
           }}
         />
       )}
+      {/* Edit Lead Details Modal */}
+      <EditLeadModal
+        lead={lead}
+        isOpen={showEditLeadModal}
+        onClose={() => setShowEditLeadModal(false)}
+      />
+
+      {/* Delete Lead Confirmation Modal */}
+      <DeleteLeadModal
+        lead={lead}
+        isOpen={showDeleteModal}
+        counts={{
+          followUps: leadFollowUps.length,
+          meetings: leadMeetings.length,
+          activities: activities.length,
+          pricing: leadPricing.length,
+        }}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={() => {
+          deleteLead(lead.id);
+          setShowDeleteModal(false);
+          onBack();
+        }}
+      />
     </div>
   );
 };

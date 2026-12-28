@@ -10,6 +10,8 @@ import {
   Clock,
   User as UserIcon,
   Target,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import { Lead, PipelineStage } from '../../types';
 import { useCRMData } from '../../contexts/CRMDataContext';
@@ -17,6 +19,8 @@ import { formatCurrency, formatDate, formatRelativeTime } from '../../utils/time
 import { STAGES, priorityBadge, stageMeta } from '../../utils/stages';
 import { DualTimeDisplay } from '../common/DualTimeDisplay';
 import { QuickLogModal } from '../common/QuickLogModal';
+import { EditLeadModal } from './EditLeadModal';
+import { DeleteLeadModal } from './DeleteLeadModal';
 
 interface LeadDrawerProps {
   lead: Lead | null;
@@ -33,10 +37,14 @@ const digits = (s: string) => (s || '').replace(/[^\d]/g, '');
  * leaving the list or board. The full workspace stays one click away.
  */
 export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFull }) => {
-  const { activities, updateLeadStage } = useCRMData();
+  const { activities, followUps, meetings, pricingHistory, updateLeadStage, deleteLead } = useCRMData();
   const [logChannel, setLogChannel] = useState<Channel | null>(null);
+  const [showEdit, setShowEdit] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const childOpenRef = useRef(false);
+  childOpenRef.current = !!logChannel || showEdit || showDelete;
 
   // Focus management: move focus in on open, restore it on close; Escape closes.
   useEffect(() => {
@@ -44,7 +52,7 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
     returnFocusRef.current = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !logChannel) onClose();
+      if (e.key === 'Escape' && !childOpenRef.current) onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -81,14 +89,34 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
               {lead.name}
             </p>
           </div>
-          <button
-            ref={closeRef}
-            onClick={onClose}
-            aria-label="Close lead panel"
-            className="p-2 -mr-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0 -mr-2">
+            <button
+              type="button"
+              onClick={() => setShowEdit(true)}
+              aria-label="Edit lead"
+              title="Edit lead"
+              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Pencil className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowDelete(true)}
+              aria-label="Delete lead"
+              title="Delete lead"
+              className="p-2 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              ref={closeRef}
+              onClick={onClose}
+              aria-label="Close lead panel"
+              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
@@ -240,6 +268,23 @@ export const LeadDrawer: React.FC<LeadDrawerProps> = ({ lead, onClose, onOpenFul
       {logChannel && (
         <QuickLogModal lead={lead} isOpen defaultChannel={logChannel} onClose={() => setLogChannel(null)} />
       )}
+      <EditLeadModal lead={lead} isOpen={showEdit} onClose={() => setShowEdit(false)} />
+      <DeleteLeadModal
+        lead={lead}
+        isOpen={showDelete}
+        counts={{
+          followUps: followUps.filter((f) => f.leadId === lead.id).length,
+          meetings: meetings.filter((m) => m.leadId === lead.id).length,
+          activities: activities.filter((a) => a.leadId === lead.id).length,
+          pricing: pricingHistory.filter((p) => p.leadId === lead.id).length,
+        }}
+        onClose={() => setShowDelete(false)}
+        onConfirm={() => {
+          deleteLead(lead.id);
+          setShowDelete(false);
+          onClose();
+        }}
+      />
     </>
   );
 };

@@ -34,7 +34,7 @@ interface CRMDataContextType {
   deleteLead: (id: string) => void;
   updateLeadStage: (id: string, newStage: PipelineStage) => void;
   reassignLead: (leadId: string, newOwnerId: string) => void;
-  checkDuplicateLead: (phone: string, email: string, company: string) => Lead | undefined;
+  checkDuplicateLead: (phone: string, email: string, company: string, excludeId?: string) => Lead | undefined;
 
   // Pricing
   pricingHistory: PricingEntry[];
@@ -195,12 +195,13 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   // Duplicate Check
-  const checkDuplicateLead = (phone: string, email: string, company: string): Lead | undefined => {
+  const checkDuplicateLead = (phone: string, email: string, company: string, excludeId?: string): Lead | undefined => {
     const cleanPhone = phone?.replace(/\D/g, '');
     const cleanEmail = email?.trim().toLowerCase();
     const cleanCompany = company?.trim().toLowerCase();
 
     return leads.find((l) => {
+      if (excludeId && l.id === excludeId) return false;
       const pMatch = cleanPhone && l.phone?.replace(/\D/g, '') === cleanPhone;
       const eMatch = cleanEmail && l.email?.trim().toLowerCase() === cleanEmail;
       const cMatch = cleanCompany && l.company?.trim().toLowerCase() === cleanCompany;
@@ -284,85 +285,192 @@ export const CRMDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Update Lead
   const updateLead = (id: string, updates: Partial<Lead>) => {
-    setLeads((prev) =>
-      prev.map((l) => {
-        if (l.id === id) {
-          const updated = { ...l, ...updates, updatedAt: new Date().toISOString() };
-          
-          // Check for status changes for activity feed and audit
-          if (updates.status !== undefined && updates.status !== l.status) {
-            const act: Activity = {
-              id: `act-${Date.now()}`,
-              leadId: l.id,
-              userId: currentUser.id,
-              userName: currentUser.name,
-              type: 'STATUS_CHANGE',
-              title: `Status: ${updates.status}`,
-              description: `Status changed from "${l.status}" to "${updates.status}" by ${currentUser.name}.`,
-              createdAt: new Date().toISOString(),
-            };
-            setActivities((aPrev) => [act, ...aPrev]);
+    const existing = leads.find((l) => l.id === id);
+    if (!existing) return;
 
-            setAuditLogs((aPrev) => [
-              {
-                id: `log-${Date.now()}`,
-                userId: currentUser.id,
-                userName: currentUser.name,
-                entityType: 'LEAD',
-                entityId: l.id,
-                entityName: l.company,
-                action: 'Lead Status Updated',
-                oldValue: l.status,
-                newValue: updates.status || '',
-                createdAt: new Date().toISOString(),
-              },
-              ...aPrev,
-            ]);
-          }
+    const updated: Lead = { ...existing, ...updates, updatedAt: new Date().toISOString() };
+    const nowIso = updated.updatedAt;
 
-          // Check for stage changes for activity feed (if changed via updateLead)
-          if (updates.stage !== undefined && updates.stage !== l.stage) {
-            const act: Activity = {
-              id: `act-${Date.now() + 1}`,
-              leadId: l.id,
-              userId: currentUser.id,
-              userName: currentUser.name,
-              type: 'STAGE_CHANGE',
-              title: `Stage: ${updates.stage.replace(/_/g, ' ')}`,
-              description: `Stage shifted from ${l.stage.replace(/_/g, ' ')} to ${updates.stage.replace(/_/g, ' ')}.`,
-              createdAt: new Date().toISOString(),
-            };
-            setActivities((aPrev) => [act, ...aPrev]);
-          }
+    setLeads((prev) => prev.map((l) => (l.id === id ? updated : l)));
 
-          // Check for deal value changes for audit
-          if (updates.dealValue !== undefined && updates.dealValue !== l.dealValue) {
-            setAuditLogs((aPrev) => [
-              {
-                id: `log-${Date.now()}`,
-                userId: currentUser.id,
-                userName: currentUser.name,
-                entityType: 'PRICING',
-                entityId: l.id,
-                entityName: l.company,
-                action: 'Deal Value Changed',
-                oldValue: `${l.currency} ${l.dealValue.toLocaleString()}`,
-                newValue: `${updated.currency} ${updated.dealValue.toLocaleString()}`,
-                createdAt: new Date().toISOString(),
-              },
-              ...aPrev,
-            ]);
-          }
+    // Keep denormalized snapshots on follow-ups and meetings aligned when identity fields change
+    const identityChanged =
+      (updates.company !== undefined && updates.company !== existing.company) ||
+      (updates.name !== undefined && updates.name !== existing.name) ||
+      (updates.phone !== undefined && updates.phone !== existing.phone) ||
+      (updates.email !== undefined && updates.email !== existing.email);
 
-          return updated;
-        }
-        return l;
-      })
-    );
+    if (identityChanged) {
+      setFollowUps((prev) =>
+        prev.map((f) =>
+          f.leadId === id
+            ? {
+                ...f,
+                leadCompany: updated.company,
+                leadName: updated.name,
+                leadPhone: updated.phone,
+              }
+            : f
+        )
+      );
+      setMeetings((prev) =>
+        prev.map((m) =>
+          m.leadId === id
+            ? {
+                ...m,
+                leadCompany: updated.company,
+                leadName: updated.name,
+                leadEmail: updated.email,
+              }
+            : m
+        )
+      );
+    }
+
+    // Check for status changes for activity feed and audit
+    if (updates.status !== undefined && updates.status !== existing.status) {
+      const act: Activity = {
+        id: `act-${Date.now()}`,
+        leadId: existing.id,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        type: 'STATUS_CHANGE',
+        title: `Status: ${updates.status}`,
+        description: `Status changed from "${existing.status}" to "${updates.status}" by ${currentUser.name}.`,
+        createdAt: nowIso,
+      };
+      setActivities((aPrev) => [act, ...aPrev]);
+
+      setAuditLogs((aPrev) => [
+        {
+          id: `log-${Date.now()}`,
+          userId: currentUser.id,
+          userName: currentUser.name,
+          entityType: 'LEAD',
+          entityId: existing.id,
+          entityName: updated.company,
+          action: 'Lead Status Updated',
+          oldValue: existing.status,
+          newValue: updates.status || '',
+          createdAt: nowIso,
+        },
+        ...aPrev,
+      ]);
+    }
+
+    // Check for stage changes for activity feed (if changed via updateLead)
+    if (updates.stage !== undefined && updates.stage !== existing.stage) {
+      const act: Activity = {
+        id: `act-${Date.now() + 1}`,
+        leadId: existing.id,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        type: 'STAGE_CHANGE',
+        title: `Stage: ${updates.stage.replace(/_/g, ' ')}`,
+        description: `Stage shifted from ${existing.stage.replace(/_/g, ' ')} to ${updates.stage.replace(/_/g, ' ')}.`,
+        createdAt: nowIso,
+      };
+      setActivities((aPrev) => [act, ...aPrev]);
+    }
+
+    // Check for deal value changes for audit
+    if (updates.dealValue !== undefined && updates.dealValue !== existing.dealValue) {
+      setAuditLogs((aPrev) => [
+        {
+          id: `log-${Date.now() + 2}`,
+          userId: currentUser.id,
+          userName: currentUser.name,
+          entityType: 'PRICING',
+          entityId: existing.id,
+          entityName: updated.company,
+          action: 'Deal Value Changed',
+          oldValue: `${existing.currency} ${existing.dealValue.toLocaleString()}`,
+          newValue: `${updated.currency} ${updated.dealValue.toLocaleString()}`,
+          createdAt: nowIso,
+        },
+        ...aPrev,
+      ]);
+    }
+
+    // Audit changes to core lead details (avoid duplicating status/stage/pricing logs)
+    const detailFields: [keyof Lead, string][] = [
+      ['company', 'company'],
+      ['name', 'contact name'],
+      ['phone', 'phone'],
+      ['whatsapp', 'WhatsApp'],
+      ['email', 'email'],
+      ['website', 'website'],
+      ['source', 'source'],
+      ['priority', 'priority'],
+      ['industry', 'industry'],
+      ['productServiceRequired', 'solution'],
+      ['requirement', 'requirement'],
+      ['estimatedBudget', 'budget'],
+      ['expectedPurchaseTimeline', 'timeline'],
+      ['decisionMaker', 'decision maker'],
+      ['expectedClosingDate', 'close date'],
+      ['probability', 'probability'],
+      ['paymentTerms', 'payment terms'],
+      ['competitorName', 'competitor'],
+      ['timezone', 'timezone'],
+      ['country', 'country'],
+      ['state', 'state'],
+      ['city', 'city'],
+      ['postalCode', 'pincode'],
+      ['fullAddress', 'address'],
+    ];
+    const changedLabels = detailFields
+      .filter(([key]) => updates[key] !== undefined && updates[key] !== existing[key])
+      .map(([, label]) => label);
+
+    if (changedLabels.length > 0 && !(updates.stage !== undefined && updates.stage !== existing.stage)) {
+      setAuditLogs((aPrev) => [
+        {
+          id: `log-${Date.now() + 3}`,
+          userId: currentUser.id,
+          userName: currentUser.name,
+          entityType: 'LEAD',
+          entityId: existing.id,
+          entityName: updated.company,
+          action: 'Lead Details Updated',
+          details: `Updated: ${changedLabels.join(', ')}`,
+          createdAt: nowIso,
+        },
+        ...aPrev,
+      ]);
+    }
   };
 
   const deleteLead = (id: string) => {
+    const target = leads.find((l) => l.id === id);
+    if (!target) return;
+
+    const removedFollowUps = followUps.filter((f) => f.leadId === id).length;
+    const removedMeetings = meetings.filter((m) => m.leadId === id).length;
+    const removedActivities = activities.filter((a) => a.leadId === id).length;
+    const removedPricing = pricingHistory.filter((p) => p.leadId === id).length;
+
     setLeads((prev) => prev.filter((l) => l.id !== id));
+    setFollowUps((prev) => prev.filter((f) => f.leadId !== id));
+    setMeetings((prev) => prev.filter((m) => m.leadId !== id));
+    setActivities((prev) => prev.filter((a) => a.leadId !== id));
+    setPricingHistory((prev) => prev.filter((p) => p.leadId !== id));
+
+    setAuditLogs((prev) => [
+      {
+        id: `log-${Date.now()}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        entityType: 'LEAD',
+        entityId: target.id,
+        entityName: target.company,
+        action: 'Lead Deleted',
+        oldValue: target.stage,
+        details: `Deleted "${target.company}" (${target.name}) along with ${removedFollowUps} follow-up(s), ${removedMeetings} meeting(s), ${removedActivities} activit(y/ies), and ${removedPricing} pricing entry/entries.`,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
   };
 
   // Drag and drop stage change with activity recording

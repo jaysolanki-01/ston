@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Calendar,
+  FileText,
+  Mail,
+  MessageCircle,
   MessageSquare,
+  Phone,
+  Send,
   X,
-  CheckCircle2,
 } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
-import { Lead, ActivityType } from '../../types';
+import { ActivityType, Lead } from '../../types';
 
 interface AddActivityModalProps {
   lead: Lead;
@@ -14,6 +19,20 @@ interface AddActivityModalProps {
   onActivityAdded?: () => void;
 }
 
+const ACTIVITY_OPTIONS: {
+  id: ActivityType;
+  label: string;
+  defaultTitle: string;
+  icon: React.ElementType;
+}[] = [
+  { id: 'CALL', label: 'Call', defaultTitle: 'Phone conversation', icon: Phone },
+  { id: 'WHATSAPP', label: 'WhatsApp', defaultTitle: 'WhatsApp message', icon: MessageCircle },
+  { id: 'EMAIL', label: 'Email', defaultTitle: 'Email communication', icon: Mail },
+  { id: 'MEETING', label: 'Meeting', defaultTitle: 'Meeting notes', icon: Calendar },
+  { id: 'PROPOSAL', label: 'Proposal', defaultTitle: 'Proposal sent', icon: Send },
+  { id: 'NOTE', label: 'Note', defaultTitle: 'Internal note', icon: FileText },
+];
+
 export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   lead,
   isOpen,
@@ -21,128 +40,175 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   onActivityAdded,
 }) => {
   const { addActivity } = useCRMData();
-
   const [type, setType] = useState<ActivityType>('CALL');
-  const [title, setTitle] = useState('Outbound Phone Call');
+  const [title, setTitle] = useState(ACTIVITY_OPTIONS[0].defaultTitle);
   const [description, setDescription] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const summaryRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setType('CALL');
+    setTitle(ACTIVITY_OPTIONS[0].defaultTitle);
+    setDescription('');
+    setSubmitted(false);
+    const t = setTimeout(() => summaryRef.current?.focus(), 20);
+    return () => clearTimeout(t);
+  }, [isOpen, lead.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const summaryError = submitted && !description.trim() ? 'Add a short summary of what happened.' : '';
+
+  const handleTypeChange = (next: ActivityType) => {
+    const prevDefault = ACTIVITY_OPTIONS.find((o) => o.id === type)?.defaultTitle;
+    const nextDefault = ACTIVITY_OPTIONS.find((o) => o.id === next)?.defaultTitle || 'Activity logged';
+    setType(next);
+    // Keep custom subjects the user typed; only swap when it's still an auto-filled default.
+    if (!title.trim() || title === prevDefault) {
+      setTitle(nextDefault);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitted(true);
     if (!description.trim()) {
-      alert('Please add a description of what transpired.');
+      summaryRef.current?.focus();
       return;
     }
 
     addActivity({
       leadId: lead.id,
       type,
-      title: title || `${type} Logged`,
-      description,
+      title: title.trim() || ACTIVITY_OPTIONS.find((o) => o.id === type)?.defaultTitle || 'Activity logged',
+      description: description.trim(),
     });
 
     onClose();
-    if (onActivityAdded) onActivityAdded();
-  };
-
-  const handleTypeChange = (selected: ActivityType) => {
-    setType(selected);
-    const defaultTitles: Partial<Record<ActivityType, string>> = {
-      CALL: 'Phone Conversation with Client',
-      WHATSAPP: 'WhatsApp Message Exchange',
-      EMAIL: 'Email Communication',
-      MEETING: 'Meeting Sync',
-      PROPOSAL: 'Proposal Dispatched',
-      QUOTATION: 'Quotation Shared',
-      FOLLOW_UP: 'Follow-up Check-in',
-      NOTE: 'Internal Sales Note',
-      PRICE_UPDATE: 'Price Revision Discussed',
-      STATUS_CHANGE: 'Status Milestone Update',
-      STAGE_CHANGE: 'Pipeline Movement',
-      ASSIGNMENT: 'Reassignment Note',
-    };
-    setTitle(defaultTitles[selected] || 'Activity Logged');
+    onActivityAdded?.();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/60 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold">
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal max-w-lg" role="dialog" aria-modal="true" aria-labelledby="aa-title">
+        <div className="modal-header">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
               <MessageSquare className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 tracking-tight">Log Client Interaction</h2>
-              <p className="text-xs text-slate-500">{lead.company} • {lead.name}</p>
+            </span>
+            <div className="min-w-0">
+              <h2 id="aa-title" className="text-base font-semibold text-ink">
+                Log activity
+              </h2>
+              <p className="text-sm text-slate-600 truncate">
+                {lead.company}
+                {lead.name ? ` · ${lead.name}` : ''}
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            aria-label="Close"
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Interaction Type</label>
-            <select
-              value={type}
-              onChange={(e) => handleTypeChange(e.target.value as ActivityType)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-semibold"
-            >
-              <option value="CALL">Call (Outbound / Inbound)</option>
-              <option value="WHATSAPP">WhatsApp Conversation</option>
-              <option value="EMAIL">Email Sent / Received</option>
-              <option value="MEETING">Meeting Notes</option>
-              <option value="NOTE">Internal Observation / Note</option>
-              <option value="PROPOSAL">Proposal / Catalogue Sent</option>
-            </select>
-          </div>
+        <form id="aa-form" onSubmit={handleSubmit} noValidate className="modal-body space-y-4">
+          <fieldset>
+            <legend className="label">Type</legend>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2" role="radiogroup">
+              {ACTIVITY_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = type === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleTypeChange(opt.id)}
+                    className={`flex flex-col items-center justify-center gap-1 rounded-lg border py-2.5 px-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                      active
+                        ? 'bg-brand border-brand text-white'
+                        : 'bg-white border-line text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Headline / Subject</label>
+            <label htmlFor="aa-subject" className="label">
+              Subject
+            </label>
             <input
+              id="aa-subject"
               type="text"
-              required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              placeholder="Short headline for the timeline"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Conversation Summary / Outcomes</label>
+            <label htmlFor="aa-summary" className="label">
+              Summary <span className="text-red-600" aria-hidden="true">*</span>
+            </label>
             <textarea
+              id="aa-summary"
+              ref={summaryRef}
               rows={4}
               required
+              aria-required="true"
+              aria-invalid={!!summaryError}
+              aria-describedby={summaryError ? 'aa-summary-e' : undefined}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What did the client say? Any objections, new decision makers, or specific requests?"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              placeholder="What did the client say? Any objections, budget clues, or next steps…"
+              className="textarea"
             />
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-lg cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs font-bold text-white bg-brand hover:bg-brand-dark rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Save to Timeline
-            </button>
+            {summaryError && (
+              <p id="aa-summary-e" className="text-sm text-red-600 mt-1">
+                {summaryError}
+              </p>
+            )}
           </div>
         </form>
+
+        <div className="modal-footer">
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-md">
+            Cancel
+          </button>
+          <button type="submit" form="aa-form" className="btn btn-primary btn-md">
+            Save activity
+          </button>
+        </div>
       </div>
     </div>
   );

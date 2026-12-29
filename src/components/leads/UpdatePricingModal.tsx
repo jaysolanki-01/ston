@@ -1,10 +1,5 @@
-import React, { useState } from 'react';
-import {
-  TrendingUp,
-  X,
-  History,
-  CheckCircle2,
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { History, TrendingUp, X } from 'lucide-react';
 import { useCRMData } from '../../contexts/CRMDataContext';
 import { Lead } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/timezone';
@@ -16,6 +11,8 @@ interface UpdatePricingModalProps {
   onPricingUpdated?: () => void;
 }
 
+const num = (s: string) => (s.trim() === '' ? 0 : Math.max(0, Number(s) || 0));
+
 export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
   lead,
   isOpen,
@@ -23,134 +20,210 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
   onPricingUpdated,
 }) => {
   const { addPricingEntry, pricingHistory } = useCRMData();
+  const amountRef = useRef<HTMLInputElement>(null);
 
-  const [newAmount, setNewAmount] = useState<number>(lead.latestPricePitched || lead.dealValue || 100000);
-  const [discountAmount, setDiscountAmount] = useState<number>(lead.discountOffered || 0);
+  const [amountInput, setAmountInput] = useState('');
+  const [discountInput, setDiscountInput] = useState('');
   const [notes, setNotes] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const initial = lead.latestPricePitched || lead.dealValue || 0;
+    setAmountInput(initial > 0 ? String(initial) : '');
+    setDiscountInput(lead.discountOffered ? String(lead.discountOffered) : '');
+    setNotes('');
+    setSubmitted(false);
+    const t = setTimeout(() => {
+      amountRef.current?.focus();
+      amountRef.current?.select();
+    }, 20);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, lead.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const amount = num(amountInput);
+  const rawDiscount = num(discountInput);
+  const discount = Math.min(rawDiscount, amount);
+  const netDealValue = Math.max(0, amount - discount);
+  const discountPct = amount > 0 ? Math.round((discount / amount) * 1000) / 10 : 0;
+  const weightedRevenue = Math.round(netDealValue * ((lead.probability || 0) / 100));
+  const currency = lead.currency || 'INR';
+
+  const amountError = submitted && amount <= 0 ? 'Enter a quoted price greater than 0.' : '';
   const leadPricingEntries = pricingHistory.filter((p) => p.leadId === lead.id);
-  const netDealValue = Math.max(0, newAmount - discountAmount);
-  const discountPct = newAmount > 0 ? ((discountAmount / newAmount) * 100).toFixed(1) : '0';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newAmount <= 0) {
-      alert('Please enter a valid price amount');
+    setSubmitted(true);
+    if (amount <= 0) {
+      amountRef.current?.focus();
       return;
     }
 
-    addPricingEntry(lead.id, newAmount, discountAmount, notes);
+    addPricingEntry(lead.id, amount, discount, notes.trim() || undefined);
     onClose();
-    if (onPricingUpdated) onPricingUpdated();
+    onPricingUpdated?.();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/60 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal max-w-xl" role="dialog" aria-modal="true" aria-labelledby="up-title">
+        <div className="modal-header">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-10 h-10 rounded-xl bg-brand-light text-brand flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
               <TrendingUp className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 tracking-tight">Record Pricing Pitched</h2>
-              <p className="text-xs text-slate-500">{lead.company} • Current: {formatCurrency(lead.dealValue, lead.currency)}</p>
+            </span>
+            <div className="min-w-0">
+              <h2 id="up-title" className="text-base font-semibold text-ink">
+                Update pricing
+              </h2>
+              <p className="text-sm text-slate-600 truncate">
+                {lead.company} · current {formatCurrency(lead.dealValue, currency)}
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            aria-label="Close"
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+        <form id="up-form" onSubmit={handleSubmit} noValidate className="modal-body space-y-4">
+          <div className="rounded-xl border border-line bg-slate-50 p-4 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Revised Price Pitched ({lead.currency || 'INR'})
+                <label htmlFor="up-amount" className="label">
+                  Quoted price ({currency}) <span className="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <input
+                  id="up-amount"
+                  ref={amountRef}
                   type="number"
+                  inputMode="numeric"
+                  min="0"
                   required
-                  value={newAmount}
-                  onChange={(e) => setNewAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm tabular-nums font-bold border border-slate-300 rounded-lg bg-white"
+                  aria-required="true"
+                  aria-invalid={!!amountError}
+                  aria-describedby={amountError ? 'up-amount-e' : undefined}
+                  value={amountInput}
+                  onChange={(e) => setAmountInput(e.target.value)}
+                  placeholder="e.g. 150000"
+                  className="input tabular-nums font-semibold bg-white"
                 />
+                {amountError && (
+                  <p id="up-amount-e" className="text-sm text-red-600 mt-1">
+                    {amountError}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Discount Concession (₹)
+                <label htmlFor="up-discount" className="label">
+                  Discount ({currency})
                 </label>
                 <input
+                  id="up-discount"
                   type="number"
-                  value={discountAmount}
-                  onChange={(e) => setDiscountAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm tabular-nums border border-slate-300 rounded-lg bg-white"
+                  inputMode="numeric"
+                  min="0"
+                  value={discountInput}
+                  onChange={(e) => setDiscountInput(e.target.value)}
+                  placeholder="0"
+                  className="input tabular-nums bg-white"
                 />
+                {rawDiscount > amount && amount > 0 && (
+                  <p className="text-xs text-amber-700 mt-1">
+                    Discount is capped at the quoted price.
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-emerald-200 text-xs">
-              <span className="text-slate-600">
-                Discount: <strong className="text-emerald-800">{discountPct}%</strong>
-              </span>
-              <span className="font-semibold text-slate-700">
-                New Net Deal Value:{' '}
-                <strong className="text-emerald-700 tabular-nums text-sm">
-                  {formatCurrency(netDealValue, lead.currency)}
-                </strong>
-              </span>
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-line text-sm">
+              <div>
+                <div className="text-xs text-slate-600">Discount</div>
+                <div className="font-semibold text-ink tabular-nums">{discountPct}%</div>
+              </div>
+              <div>
+                <div className="text-xs text-slate-600">New deal value</div>
+                <div className="font-semibold text-emerald-700 tabular-nums" aria-live="polite">
+                  {amount > 0 ? formatCurrency(netDealValue, currency) : '—'}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-slate-600">Weighted ({lead.probability || 0}%)</div>
+                <div className="font-semibold text-ink tabular-nums">
+                  {amount > 0 ? formatCurrency(weightedRevenue, currency) : '—'}
+                </div>
+              </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Pricing Context / Concession Reason
+            <label htmlFor="up-notes" className="label">
+              Notes <span className="text-slate-500 font-normal">(optional)</span>
             </label>
             <textarea
+              id="up-notes"
               rows={2}
-              required
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Client requested 5% concession in exchange for 3-year contract lockin..."
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              placeholder="e.g. 5% concession for a 2-year commitment…"
+              className="textarea"
             />
           </div>
 
-          {/* Previous Pricing History Table */}
           {leadPricingEntries.length > 0 && (
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <History className="w-3.5 h-3.5 text-slate-500" />
-                <span>Historical Pricing Ledger ({leadPricingEntries.length})</span>
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                <History className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Previous revisions ({leadPricingEntries.length})</span>
               </div>
-              <div className="border border-slate-200 rounded-lg overflow-hidden text-xs">
-                <table className="w-full text-left">
-                  <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+              <div className="table-container max-h-44 overflow-auto">
+                <table className="table text-xs">
+                  <thead>
                     <tr>
-                      <th className="px-3 py-1.5">Date</th>
-                      <th className="px-3 py-1.5">Amount</th>
-                      <th className="px-3 py-1.5">Discount</th>
-                      <th className="px-3 py-1.5">Added By</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Quoted</th>
+                      <th scope="col">Discount</th>
+                      <th scope="col">By</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody>
                     {leadPricingEntries.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50">
-                        <td className="px-3 py-1.5 text-slate-500">{formatDate(p.createdAt)}</td>
-                        <td className="px-3 py-1.5 tabular-nums font-bold text-slate-800">
+                      <tr key={p.id}>
+                        <td className="text-slate-600 whitespace-nowrap">{formatDate(p.createdAt)}</td>
+                        <td className="tabular-nums font-semibold text-ink whitespace-nowrap">
                           {formatCurrency(p.amount, p.currency)}
                         </td>
-                        <td className="px-3 py-1.5 text-slate-600">
+                        <td className="tabular-nums text-slate-600 whitespace-nowrap">
                           {p.discountAmount ? formatCurrency(p.discountAmount, p.currency) : '—'}
                         </td>
-                        <td className="px-3 py-1.5 text-slate-600">{p.createdByName}</td>
+                        <td className="text-slate-600 truncate max-w-[140px]">{p.createdByName}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -158,24 +231,16 @@ export const UpdatePricingModal: React.FC<UpdatePricingModalProps> = ({
               </div>
             </div>
           )}
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-lg cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Save Pricing Revision
-            </button>
-          </div>
         </form>
+
+        <div className="modal-footer">
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-md">
+            Cancel
+          </button>
+          <button type="submit" form="up-form" className="btn btn-primary btn-md">
+            Save pricing
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const { currentUser, isAdmin, users, pendingUsers, switchUser, logout, canImpersonate } = useAuth();
-  const { accessibleLeads, accessibleFollowUps } = useCRMData();
+  const { accessibleLeads, accessibleFollowUps, accessibleMeetings } = useCRMData();
 
   // Nav badges: follow-ups due today or overdue; sign-up requests waiting for an admin
   const dueFollowUps = accessibleFollowUps.filter(
@@ -219,7 +219,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             className="hidden sm:flex w-full max-w-md items-center gap-2 px-3 h-9 rounded-lg border border-line bg-slate-50 text-slate-600 text-sm hover:border-slate-300 hover:bg-white transition-colors cursor-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
-            <span className="flex-1 text-left">Search leads, clients, pages…</span>
+            <span className="flex-1 text-left">Search leads, follow-ups, meetings, team…</span>
             <kbd className="text-xs tabular-nums text-slate-600 bg-white border border-line rounded px-1.5">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
 
@@ -281,6 +281,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         isOpen={showGlobalSearch}
         onClose={() => setShowGlobalSearch(false)}
         leads={accessibleLeads}
+        followUps={accessibleFollowUps}
+        meetings={accessibleMeetings}
+        teamMembers={users}
+        isAdmin={isAdmin}
         onSelectLead={(leadId) => {
           if (onSelectLead) {
             onSelectLead(leadId);
